@@ -1,0 +1,189 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Try the simplest non-convergent sequence inside $[-1, 1]$: alternate back and forth with $a_n = (-1)^n$.\n\n- Terms: $-1, 1, -1, 1, -1, 1, \\dots$\n- Odd-indexed subsequence ($n_k = 2k - 1$): $a_1, a_3, a_5, \\dots = -1, -1, -1, \\dots \\to -1$.\n- Even-indexed subsequence ($n_k = 2k$): $a_2, a_4, a_6, \\dots = 1, 1, 1, \\dots \\to 1$.\n\nThis attempt fails immediately because it only uses two values, so both repeat infinitely often.",
+   "why": "Starting with the most familiar divergent sequence in $[-1, 1]$ lets us see immediately what goes wrong when we try to avoid convergent subsequences."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": [
+    "R1"
+   ],
+   "work": "To prevent values from repeating, try a sequence in $[-1, 1]$ whose terms are all distinct and jump back and forth: $a_n = (-1)^n \\frac{n}{n+1}$.\n\n- Terms: $-\\frac{1}{2}, \\frac{2}{3}, -\\frac{3}{4}, \\frac{4}{5}, -\\frac{5}{6}, \\frac{6}{7}, \\dots$\n- No number ever appears twice.\n- Yet the even terms $\\frac{2}{3}, \\frac{4}{5}, \\frac{6}{7}, \\dots$ converge to $1$, and the odd terms $-\\frac{1}{2}, -\\frac{3}{4}, -\\frac{5}{6}, \\dots$ converge to $-1$.\n\nEven without repeating a single value, we still got convergent subsequences.",
+   "why": "Since R1 failed by repeating values, the natural next attempt is a sequence in $[-1, 1]$ whose terms are all distinct."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": [
+    "R2"
+   ],
+   "work": "In R2, the terms only approached the two endpoints $-1$ and $1$. What if we spread infinitely many distinct terms evenly across the whole interval $[-1, 1]$ using dyadic fractions?\n\n- List the fractions with denominators $1, 2, 4, 8, \\dots$ in order:\n  $a_1 = 0, a_2 = -1, a_3 = 1, a_4 = -\\frac{1}{2}, a_5 = \\frac{1}{2}, a_6 = -\\frac{3}{4}, a_7 = -\\frac{1}{4}, a_8 = \\frac{1}{4}, a_9 = \\frac{3}{4}, a_{10} = -\\frac{7}{8}, \\dots, a_{14} = \\frac{1}{8}, \\dots, a_{17} = \\frac{7}{8}, \\dots$\n- Even though the terms are scattered everywhere across $[-1, 1]$, we can pick out $a_5 = \\frac{1}{2}, a_8 = \\frac{1}{4}, a_{14} = \\frac{1}{8}, \\dots \\to 0$, or $a_1 = 0, a_5 = \\frac{1}{2}, a_9 = \\frac{3}{4}, a_{17} = \\frac{7}{8}, \\dots \\to 1$.\n\nSpreading terms across the whole interval actually made them pile up everywhere.",
+   "why": "R2 failed because terms clustered at $-1$ and $1$, so we try spreading distinct terms across the entire interval to see if we can keep them from clustering anywhere."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1",
+    "R2",
+    "R3"
+   ],
+   "see": "In all three attempts—whether values repeat (R1), jump between distinct numbers near the ends (R2), or scatter across all of $[-1, 1]$ (R3)—infinitely many terms keep getting crowded together in some tight region, letting us pull out a convergent subsequence.",
+   "why": "If infinitely many terms inside the finite-length interval $[-1, 1]$ could avoid crowding together, they would have to stay some minimum positive distance apart, which is impossible because only finitely many spaced-out points can fit inside a box of length $2$."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "No sequence in $[-1, 1]$ can avoid having a convergent subsequence. More generally, we conjecture that for any bounded sequence $(a_n)$—meaning there exists $M > 0$ such that $|a_n| \\le M$, so all terms lie in $[-M, M]$—the terms are forced to pile up somewhere, yielding a convergent subsequence."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1"
+   ],
+   "we can": "Hunt down a place where infinitely many terms of $(a_n)$ are crowding together by cutting $[-M, M]$ into two closed halves, $[-M, 0]$ and $[0, M]$, and seeing how the terms split between them."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": [
+    "I1"
+   ],
+   "work": "Split $[-1, 1]$ into the two closed halves $[-1, 0]$ and $[0, 1]$ and test different sequences:\n\n1. For $a_n = (-1)^n \\frac{n}{n+1}$: $[-1, 0]$ receives all odd-indexed terms (infinitely many) and $[0, 1]$ receives all even-indexed terms (infinitely many).\n2. Try to starve both halves: put only $2$ terms in $[-1, 0]$ (say $a_1 = -0.5, a_2 = -0.2$) and only $5$ terms in $[0, 1]$ (say $a_3, \\dots, a_7$). That accounts for just $7$ terms; the remaining infinitely many terms $a_8, a_9, a_{10}, \\dots$ must still land somewhere in $[-1, 0]$ or $[0, 1]$, so at least one half must receive infinitely many.\n3. What about the boundary $0$, e.g., $a_n = 0$ for all $n$? Because we made both halves *closed* ($[-1, 0]$ and $[0, 1]$ both include $0$), no term can slip through the crack at the midpoint.",
+   "why": "Testing how terms distribute across two closed halves checks whether we are always guaranteed to keep infinitely many terms inside a smaller interval."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R4"
+   ],
+   "see": "Whenever we bisect a closed interval containing infinitely many terms of $(a_n)$ into two closed halves (both containing the midpoint), at least one of the two halves must contain infinitely many terms of $(a_n)$.",
+   "why": "If both closed halves held only finitely many terms of the sequence, adding their counts together would account for only finitely many terms in the whole interval, contradicting that the sequence has infinitely many terms."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "Given a bounded sequence $(a_n)$ with $a_n \\in [-M, M]$ for all $n \\in \\mathbb{N}$, bisecting $[-M, M]$ into $[-M, 0]$ and $[0, M]$ guarantees that at least one half contains $a_n$ for infinitely many indices $n \\in \\mathbb{N}$. We can select such a half and label it $I_1$."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C2"
+   ],
+   "we can": "Repeat this bisection step over and over—cutting $I_1$ into two closed halves to pick a half $I_2$ with infinitely many terms, then cutting $I_2$ to get $I_3$, and so on—while choosing one term of our subsequence from each shrinking interval."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": [
+    "I2"
+   ],
+   "work": "Run the repeated bisection and term-picking process on a concrete sequence in $[-1, 1]$: $a_n = (-1)^n\\left(\\frac{1}{3} + \\frac{1}{n+1}\\right)$.\n\nFirst several terms: $a_1 = -\\frac{5}{6} \\approx -0.833$, $a_2 = \\frac{2}{3} \\approx 0.667$, $a_3 = -\\frac{7}{12} \\approx -0.583$, $a_4 = \\frac{8}{15} \\approx 0.533$, $a_5 = -0.5$, $a_6 = \\frac{10}{21} \\approx 0.476$, $a_8 = \\frac{4}{9} \\approx 0.444$, $\\dots$, $a_{22} = \\frac{26}{69} \\approx 0.377$, $a_{24} = \\frac{28}{75} \\approx 0.373$, $\\dots$\n\n- **Step 1:** Bisect $[-1, 1]$ into $[-1, 0]$ and $[0, 1]$. Both contain infinitely many terms; choose $I_1 = [0, 1]$. Pick $n_1 = 2$, so $a_{n_1} = a_2 \\approx 0.667 \\in I_1$.\n- **Step 2:** Bisect $I_1 = [0, 1]$ into $[0, 0.5]$ and $[0.5, 1]$. Only $a_2$ and $a_4$ land in $[0.5, 1]$, while $a_6, a_8, a_{10}, \\dots$ all land in $[0, 0.5]$. Choose $I_2 = [0, 0.5]$. Pick an index $n_2 > 2$ in $I_2$: $n_2 = 6$, giving $a_{n_2} = a_6 \\approx 0.476 \\in I_2$.\n- **Step 3:** Bisect $I_2 = [0, 0.5]$ into $[0, 0.25]$ and $[0.25, 0.5]$. Here $[0, 0.25]$ has no terms, while $[0.25, 0.5]$ contains $a_6, a_8, a_{10}, \\dots$ (infinitely many). Choose $I_3 = [0.25, 0.5]$. Since we need $n_3 > n_2 = 6$, skip all indices $\\le 6$ and pick $n_3 = 8$, giving $a_{n_3} = a_8 \\approx 0.444 \\in I_3$.\n- **Step 4:** Bisect $I_3 = [0.25, 0.5]$ into $[0.25, 0.375]$ and $[0.375, 0.5]$. Only $a_6, a_8, \\dots, a_{22}$ ($9$ terms) lie in $[0.375, 0.5]$, whereas $a_{24}, a_{26}, a_{28}, \\dots$ lie in $[0.25, 0.375]$. Choose $I_4 = [0.25, 0.375]$. Skip indices $\\le 8$ and pick $n_4 = 24$, giving $a_{n_4} = a_{24} \\approx 0.373 \\in I_4$.",
+   "why": "Tracing four steps on an explicit sequence shows whether we can keep selecting strictly increasing indices $n_1 < n_2 < n_3 < \\cdots$ and what the sequence of intervals looks like."
+  },
+  {
+   "id": "R6",
+   "kind": "rough",
+   "from": [
+    "I2"
+   ],
+   "work": "Track the endpoints and lengths of the intervals $I_k$ for two different starting bounds $M$:\n\n- **For $M = 1$ (from R5, starting with $[-1, 1]$ of length $2$):**\n  - $I_1 = [0, 1]$, length $1 = 1 \\cdot (1/2)^0$\n  - $I_2 = [0, 0.5]$, length $0.5 = 1 \\cdot (1/2)^1$\n  - $I_3 = [0.25, 0.5]$, length $0.25 = 1 \\cdot (1/2)^2$\n  - $I_4 = [0.25, 0.375]$, length $0.125 = 1 \\cdot (1/2)^3$\n  - Notice $I_1 \\supseteq I_2 \\supseteq I_3 \\supseteq I_4$. Left endpoints move up ($0 \\le 0 \\le 0.25 \\le 0.25$), right endpoints move down ($1 \\ge 0.5 \\ge 0.5 \\ge 0.375$), and the point $\\frac{1}{3} \\approx 0.333$ lies inside every single one.\n\n- **For $M = 5$ (starting with $[-5, 5]$ of length $10$):**\n  - $I_1$: length $5 = 5 \\cdot (1/2)^0$\n  - $I_2$: length $2.5 = 5 \\cdot (1/2)^1$\n  - $I_3$: length $1.25 = 5 \\cdot (1/2)^2$\n  - $I_4$: length $0.625 = 5 \\cdot (1/2)^3$\n  - $I_{10}$: length $5 \\cdot (1/2)^9 = \\frac{5}{512} \\approx 0.0098$\n  - $I_{20}$: length $5 \\cdot (1/2)^{19} = \\frac{5}{524288} \\approx 0.0000095$",
+   "why": "Comparing the interval endpoints and lengths for $M = 1$ and $M = 5$ makes the nesting behavior and exact length formula easy to spot."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R5"
+   ],
+   "see": "At every step in R5, we are never stuck when trying to pick a term $a_{n_k} \\in I_k$ with a strictly larger index $n_k > n_{k-1}$ ($2 < 6 < 8 < 24$), because $I_k$ always holds infinitely many terms of $(a_n)$.",
+   "why": "If we ever ran out of terms in $I_k$ with index greater than $n_{k-1}$, then every term inside $I_k$ would have to come from the finite list $a_1, a_2, \\dots, a_{n_{k-1}}$, contradicting that $I_k$ contains infinitely many terms of $(a_n)$."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "Inductively, for each $k \\in \\mathbb{N}$ we construct a closed interval $I_k$ (a half of $I_{k-1}$ containing infinitely many terms of $(a_n)$) and select an index $n_k > n_{k-1}$ with $a_{n_k} \\in I_k$. Because $n_1 < n_2 < n_3 < \\cdots$, $(a_{n_k})$ is a valid subsequence of $(a_n)$ satisfying $a_{n_k} \\in I_k$ for all $k \\in \\mathbb{N}$."
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "from": [
+    "R5",
+    "R6"
+   ],
+   "see": "The closed intervals nest inside one another ($I_1 \\supseteq I_2 \\supseteq I_3 \\supseteq \\cdots$) with rising left endpoints and falling right endpoints closing in around at least one common point, while their lengths follow the formula $M(1/2)^{k-1}$ and rapidly shrink to $0$.",
+   "why": "Because each closed half sits inside the previous one with half its width, the left and right walls move inward toward each other without ever crossing, so the gap between them shrinks to zero and must close in on at least one point common to every interval (if they missed every point, there would be a gap in the real line between the climbing left endpoints and the falling right endpoints)."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O4"
+   ],
+   "so": "Since $I_1 \\supseteq I_2 \\supseteq I_3 \\supseteq \\cdots$ is a nested sequence of closed intervals, the Nested Interval Property guarantees there exists at least one real number $x \\in \\mathbb{R}$ contained in every $I_k$. (Equivalently, writing $I_k = [u_k, v_k]$, the left endpoints $(u_k)$ are increasing and bounded above by $v_1$, so by the Monotone Convergence Theorem $(u_k) \\to x$ for some $x \\in \\mathbb{R}$; since $u_m \\le u_k \\le v_m$ for all $k \\ge m$, the Order Limit Theorem yields $u_m \\le x \\le v_m$, so $x \\in I_m$ for every $m$.)"
+  },
+  {
+   "id": "C5",
+   "kind": "conclusion",
+   "from": [
+    "O4"
+   ],
+   "so": "Starting from $[-M, M]$ of length $2M$, after $k$ bisections the length of $I_k$ is $\\frac{2M}{2^k} = M\\left(\\frac{1}{2}\\right)^{k-1} = 2M\\left(\\frac{1}{2}\\right)^k$. Since $\\lim_{k \\to \\infty} \\left(\\frac{1}{2}\\right)^k = 0$ (by Example 2.5.3), the Algebraic Limit Theorem gives $\\lim_{k \\to \\infty} M\\left(\\frac{1}{2}\\right)^{k-1} = 0$."
+  },
+  {
+   "id": "I3",
+   "kind": "idea",
+   "from": [
+    "C3",
+    "C4",
+    "C5"
+   ],
+   "we can": "Take this common point $x$ as our candidate limit for the subsequence $(a_{n_k})$ and check whether trapping both $a_{n_k}$ and $x$ inside the shrinking interval $I_k$ lets us satisfy the $\\epsilon$-$N$ definition of convergence."
+  },
+  {
+   "id": "R7",
+   "kind": "rough",
+   "from": [
+    "I3"
+   ],
+   "work": "Test the $\\epsilon$-$N$ challenge using the fact that both $a_{n_k}$ and $x$ lie in $I_k$:\n\n- **Test 1 ($M = 1$ from R5, $x = \\frac{1}{3}$, challenge $\\epsilon = 0.2$):**\n  - At $k = 1$: $I_1 = [0, 1]$ has length $1$; $|a_{n_1} - x| = |\\frac{2}{3} - \\frac{1}{3}| \\approx 0.333 \\le 1$ (not yet $< 0.2$).\n  - At $k = 4$: $I_4 = [0.25, 0.375]$ has length $0.125 < 0.2$. Since both $x = \\frac{1}{3}$ and $a_{n_4} = \\frac{28}{75}$ sit inside $[0.25, 0.375]$, their distance cannot exceed the interval's length $0.125$; indeed $|a_{n_4} - x| = \\frac{1}{25} = 0.04 \\le 0.125 < 0.2$.\n  - For every $k \\ge 4$: $\\text{length}(I_k) = (1/2)^{k-1} \\le 0.125 < 0.2$, so $|a_{n_k} - x| \\le \\text{length}(I_k) < 0.2$.\n\n- **Test 2 ($M = 5$, unknown $x$, challenge $\\epsilon = 0.001$):**\n  - We want $5(1/2)^{k-1} < 0.001$. Trying $k = 14$ gives $5(1/2)^{13} = \\frac{5}{8192} \\approx 0.00061 < 0.001$.\n  - Even without knowing $x$ explicitly, for every $k \\ge 14$ both $a_{n_k}$ and $x$ lie inside $I_k$, so $|a_{n_k} - x| \\le 5(1/2)^{k-1} \\le \\frac{5}{8192} < 0.001$.",
+   "why": "Trying concrete tolerances $\\epsilon = 0.2$ and $\\epsilon = 0.001$ verifies that we only need the length of $I_k$ to dip below $\\epsilon$—without ever needing to compute $x$ explicitly."
+  },
+  {
+   "id": "O5",
+   "kind": "observation",
+   "from": [
+    "R7"
+   ],
+   "see": "For any tolerance $\\epsilon > 0$, once $k$ is large enough that the length of $I_k$ is less than $\\epsilon$, both $a_{n_k}$ and $x$ are trapped inside $I_k$, forcing $|a_{n_k} - x| < \\epsilon$ for that $k$ and every larger $k$ as well.",
+   "why": "Two points inside the same interval can never be farther apart than the interval's total length, so if $|a_{n_k} - x|$ were $\\epsilon$ or larger once $\\text{length}(I_k) < \\epsilon$, one of the two points would have to lie outside $I_k$."
+  },
+  {
+   "id": "C6",
+   "kind": "conclusion",
+   "from": [
+    "O5"
+   ],
+   "so": "Let $\\epsilon > 0$. Since $\\lim_{k \\to \\infty} M\\left(\\frac{1}{2}\\right)^{k-1} = 0$, there exists $N \\in \\mathbb{N}$ such that $M\\left(\\frac{1}{2}\\right)^{k-1} < \\epsilon$ whenever $k \\ge N$. For all $k \\ge N$, both $a_{n_k}$ and $x$ belong to $I_k$, so $|a_{n_k} - x| \\le M\\left(\\frac{1}{2}\\right)^{k-1} < \\epsilon$. Thus $(a_{n_k}) \\to x$. This proves the **Bolzano–Weierstrass Theorem (Theorem 2.5.5)**: every bounded sequence contains a convergent subsequence, so no sequence in $[-1, 1]$ without a convergent subsequence can exist."
+  }
+ ],
+ "prompt": "L7",
+ "shape_problems": []
+}

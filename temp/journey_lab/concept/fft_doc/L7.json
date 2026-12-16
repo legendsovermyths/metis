@@ -1,0 +1,109 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Take the example from the problem: $a = [1, 2, 3]$ and $b = [2, 4]$.\n\nList all $3 \\times 2 = 6$ pairs $(a[i], b[j])$ and their sums:\n- $(1, 2) \\to 3$\n- $(1, 4) \\to 5$\n- $(2, 2) \\to 4$\n- $(2, 4) \\to 6$\n- $(3, 2) \\to 5$\n- $(3, 4) \\to 7$\n\nCounting how many pairs produce each sum $s \\in \\{0, 1, \\dots, 7\\}$ gives:\n`[0, 0, 0, 1, 1, 2, 1, 1]`.\n\nChecking every pair directly takes $|a| \\cdot |b|$ steps—for length $10^5$, that is $10^{10}$ pairs, far too slow. Notice that the target complexity is $O(V \\log V)$, which depends on the *maximum value* $V$, not on the number of pairs.",
+   "why": "Start with the problem's small example to see what the output looks like and why enumerating all pairs directly fails for large arrays."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Try a small example with repeated values: $a = [1, 1, 2]$ and $b = [2, 2, 2, 3]$.\n\nFirst, list all $3 \\times 4 = 12$ index pairs by hand:\n- $i = 0$ ($a[0] = 1$): sums are $3, 3, 3, 4$\n- $i = 1$ ($a[1] = 1$): sums are $3, 3, 3, 4$\n- $i = 2$ ($a[2] = 2$): sums are $4, 4, 4, 5$\n\nTotal counts: $s = 3$ appears $6$ times, $s = 4$ appears $5$ times, $s = 5$ appears $1$ time ($6 + 5 + 1 = 12$).\n\nNow instead of tracking indices, count how often each value appears:\n- In $a$: value $0 \\to 0$, $1 \\to 2$, $2 \\to 1$ (frequency list `[0, 2, 1]`)\n- In $b$: value $0 \\to 0$, $1 \\to 0$, $2 \\to 3$, $3 \\to 1$ (frequency list `[0, 0, 3, 1]`)\n\nRebuild each sum count from these frequencies:\n- $s = 3$: only $1 + 2$, contributing $2 \\times 3 = 6$ pairs\n- $s = 4$: $1 + 3$ gives $2 \\times 1 = 2$ pairs, and $2 + 2$ gives $1 \\times 3 = 3$ pairs; total $= 2 \\cdot 1 + 1 \\cdot 3 = 5$ pairs\n- $s = 5$: only $2 + 3$, contributing $1 \\times 1 = 1$ pair",
+   "why": "Test an example with duplicates to see how repeated values affect the sum counts and why the complexity should depend on the value range $V$."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1",
+    "R2"
+   ],
+   "see": "The positions and ordering of elements inside $a$ and $b$ do not matter—only the frequency of each value matters. For any target sum $s$, the number of pairs summing to $s$ is found by taking every pair of values $(u, v)$ with $u + v = s$, multiplying the frequency of $u$ in $a$ by the frequency of $v$ in $b$, and adding those products together (as in R2, where $s = 4$ gets $2 \\cdot 1 + 1 \\cdot 3 = 5$).",
+   "why": "Every copy of $u$ in $a$ can pair independently with every copy of $v$ in $b$ to make $u + v = s$, so if we did not multiply their frequencies and sum across all splits $u + v = s$, we would either miss valid index pairs or double-count them."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "Define the frequency arrays $f_a[0 \\dots V]$ and $f_b[0 \\dots V]$, where $f_a[u]$ is the number of occurrences of $u$ in $a$ and $f_b[v]$ is the number of occurrences of $v$ in $b$ (both built in $O(|a| + |b| + V)$ time). Then for every $s \\in \\{0, 1, \\dots, 2V\\}$, the exact number of pairs $(i, j)$ with $a[i] + b[j] = s$ is\n$$c[s] = \\sum_{u + v = s} f_a[u] \\cdot f_b[v]$$\n(with $f_a[u] = 0$ or $f_b[v] = 0$ whenever an index exceeds $V$). Evaluating this formula directly for all $s$ still takes $O(V^2)$ time."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1"
+   ],
+   "we can": "Look at the structure of $c[s] = \\sum_{u+v=s} f_a[u] \\cdot f_b[v]$: we need indices $u$ and $v$ to add together while their associated counts $f_a[u]$ and $f_b[v]$ multiply together and accumulate into slot $u + v$. Multiplying two polynomials does this exact operation automatically, because multiplying $f_a[u] x^u$ by $f_b[v] x^v$ adds the exponents to $x^{u+v}$ and multiplies the coefficients to $f_a[u] f_b[v]$. So we can encode $f_a$ and $f_b$ as the coefficients of two polynomials $A(x)$ and $B(x)$ and multiply them."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": "I1",
+   "work": "Apply the polynomial encoding to the problem example $a = [1, 2, 3]$ and $b = [2, 4]$:\n- $f_a = [0, 1, 1, 1] \\implies A(x) = 1x^1 + 1x^2 + 1x^3$\n- $f_b = [0, 0, 1, 0, 1] \\implies B(x) = 1x^2 + 1x^4$\n\nExpand the product term by term:\n$$A(x)B(x) = (x + x^2 + x^3)(x^2 + x^4) = x^3 + x^5 + x^4 + x^6 + x^5 + x^7$$\n\nCollect like powers of $x$:\n$$A(x)B(x) = 1x^3 + 1x^4 + 2x^5 + 1x^6 + 1x^7$$\n\nReading the coefficients for $x^0, x^1, \\dots, x^7$ gives `[0, 0, 0, 1, 1, 2, 1, 1]`, which matches the counts from R1 exactly.",
+   "why": "Check whether multiplying the frequency polynomials really produces the pairwise sum counts on the problem's example."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": "I1",
+   "work": "Test the same encoding when there are duplicate values and when $0$ appears in the arrays.\n\n**Case 1 (duplicates from R2):** $a = [1, 1, 2]$, $b = [2, 2, 2, 3]$.\n- $A(x) = 2x^1 + 1x^2$, $B(x) = 3x^2 + 1x^3$\n- Multiply: $(2x + x^2)(3x^2 + x^3) = 6x^3 + 2x^4 + 3x^4 + 1x^5 = 6x^3 + 5x^4 + 1x^5$\n- Coefficients for $x^0 \\dots x^5$: `[0, 0, 0, 6, 5, 1]`, matching R2.\n\n**Case 2 (zeros included):** $a = [0, 0, 2]$, $b = [0, 1]$.\n- Direct pairs: $(0,0)$ twice $\\to 0$; $(0,1)$ twice $\\to 1$; $(2,0)$ once $\\to 2$; $(2,1)$ once $\\to 3$. Counts: `[2, 2, 1, 1]`.\n- Polynomials: $A(x) = 2x^0 + 0x^1 + 1x^2 = 2 + x^2$, $B(x) = 1x^0 + 1x^1 = 1 + x$.\n- Multiply: $(2 + x^2)(1 + x) = 2 + 2x + 1x^2 + 1x^3$.\n- Coefficients for $x^0 \\dots x^3$: `[2, 2, 1, 1]`, an exact match.",
+   "why": "Verify that duplicates (coefficients greater than $1$) and zero values (the constant term $x^0$) work cleanly without any special cases."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R3",
+    "R4"
+   ],
+   "see": "In all three cases—distinct elements, repeated elements, and arrays containing $0$—the coefficient of $x^s$ in $A(x)B(x)$ equals the exact number of pairs $(i, j)$ with $a[i] + b[j] = s$, and the product polynomial has degree at most $2V$.",
+   "why": "Expanding $A(x)B(x)$ pairs every term $f_a[u]x^u$ with every term $f_b[v]x^v$ to add $f_a[u]f_b[v]$ to the coefficient of $x^{u+v}$, whereas if values were placed in coefficients instead of exponents, multiplying terms would never group pairs by their sum."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "Represent arrays $a$ and $b$ by their frequency polynomials\n$$A(x) = \\sum_{u=0}^{V} f_a[u] x^u \\quad \\text{and} \\quad B(x) = \\sum_{v=0}^{V} f_b[v] x^v,$$\neach of degree at most $V$. Then their product $C(x) = A(x)B(x) = \\sum_{s=0}^{2V} c[s] x^s$ has degree at most $2V$, and for every $s \\in \\{0, 1, \\dots, 2V\\}$ the coefficient $c[s] = [x^s]C(x)$ is the exact number of pairs $(i, j)$ with $a[i] + b[j] = s$."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C2"
+   ],
+   "we can": "Use our $O(N \\log N)$ FFT polynomial multiplication pipeline (or exact NTT) to multiply $A(x)$ and $B(x)$, and check the padded transform size, operation count, and numerical precision under the problem's constraints ($|a| = |b| = 10^5$, $V = 10^5$)."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": "I2",
+   "work": "Plug in the constraints $|a| = |b| = 10^5$ and $V = 10^5$:\n\n1. **Transform size and padding:**\n   - $\\deg(A) \\le 10^5$ and $\\deg(B) \\le 10^5$, so $\\deg(C) \\le 2 \\cdot 10^5$, meaning $C(x)$ has $2V + 1 = 200{,}001$ coefficients.\n   - The smallest power of $2$ at least $200{,}001$ is $N = 2^{18} = 262{,}144$ (since $2^{17} = 131{,}072 < 200{,}001 \\le 262{,}144$). Note $N < 4V$.\n\n2. **Work count:**\n   - Building $f_a$ and $f_b$ and zero-padding to length $N$: $\\approx 2 \\cdot 10^5 + 2N$ steps.\n   - Each FFT of size $N$ takes $N \\log_2 N = 262{,}144 \\times 18 \\approx 4.7 \\times 10^6$ butterfly operations (3 FFTs total: two forward, one inverse), versus $10^{10}$ pairs for brute force.\n\n3. **Worst-case coefficient size and exactness:**\n   - If every element of $a$ is $0$ and every element of $b$ is $0$, then $c[0] = 10^5 \\times 10^5 = 10^{10}$.\n   - This overflows 32-bit signed integers ($\\approx 2.15 \\times 10^9$) and wraps around a single small NTT prime like $7{,}340{,}033$ or $998{,}244{,}353$.\n   - It fits easily in 64-bit integers ($\\approx 9.2 \\times 10^{18}$) and well below the 53-bit mantissa limit of 64-bit `double` ($2^{53} \\approx 9.0 \\times 10^{15}$), so rounding real parts after complex FFT recovers the exact integer counts. (Alternatively, two NTT-friendly primes with CRT whose product exceeds $10^{10}$, such as $7{,}340{,}033 \\times 998{,}244{,}353 \\approx 7.3 \\times 10^{15}$, also compute every count exactly.)",
+   "why": "Check the concrete sizes, runtime, and worst-case values for $V = 10^5$ so there are no padding wrap-around bugs or overflow errors."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R5"
+   ],
+   "see": "Zero-padding to the next power of $2$ at least $2V + 1$ keeps the transform length $N$ strictly below $4V$ ($262{,}144$ for $V = 10^5$), reducing the work from $10^{10}$ pairs to a few million butterfly operations, while the worst-case count $10^{10}$ fits safely in 64-bit integers and within 64-bit floating-point FFT rounding accuracy (or two-prime NTT with CRT).",
+   "why": "Rounding $2V + 1$ up to a power of $2$ multiplies the size by at most a constant factor under $4$ so FFT runs in $O(V \\log V)$, whereas padding to less than $2V + 1$ would alias high sums onto low sums and using 32-bit integers or a single small NTT prime would overflow the $10^{10}$ maximum count."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "We compute all pairwise sum counts in $O(|a| + |b| + V \\log V)$ time—which is $O(V \\log V)$ for $|a|, |b| \\le V$—as follows:\n1. Build the frequency arrays $f_a[0 \\dots V]$ and $f_b[0 \\dots V]$ in $O(|a| + |b| + V)$ time.\n2. Choose the smallest power of two $N \\ge 2V + 1$ (for $V = 10^5$, $N = 2^{18} = 262{,}144$) and zero-pad both frequency arrays to length $N$ to form $A(x) = \\sum_{u=0}^{V} f_a[u] x^u$ and $B(x) = \\sum_{v=0}^{V} f_b[v] x^v$.\n3. Multiply $A(x)$ and $B(x)$ in $O(N \\log N) = O(V \\log V)$ time using FFT (forward FFT on $A$ and $B$, pointwise multiply, inverse FFT, and round the real parts to 64-bit integers—or use multi-prime NTT with CRT whose modulus product exceeds $|a|\\cdot|b|$).\n4. Output the coefficient $c[s]$ of $x^s$ for each $s \\in \\{0, 1, \\dots, 2V\\}$ as the exact number of pairs $(i, j)$ with $a[i] + b[j] = s$."
+  }
+ ],
+ "shape_problems": []
+}

@@ -1,0 +1,204 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "try": "Simulate the first sample array by hand, writing each second both as raw numbers and as runs of equal values (blocks).",
+   "work": "Start with (2, 0), (1, 1), (3, 0), (5, 1), meaning [0, 0, 1, 0, 0, 0, 1, 1, 1, 1, 1].\nt=0: (2, 0), (1, 1), (3, 0), (5, 1).\nDelete index 1 and every element that differs from the one before it (the first copy of each block):\nt=1: [0, 0, 0, 1, 1, 1, 1]. Here (1, 1) vanished, so (1, 0) and (2, 0) touched and joined into (3, 0). Blocks: (3, 0), (4, 1).\nt=2: [0, 0, 1, 1, 1]. Blocks: (2, 0), (3, 1).\nt=3: [0, 1, 1]. Blocks: (1, 0), (2, 1).\nt=4: [1]. Blocks: (1, 1).\nt=5: empty. Strength is 5."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1"
+   ],
+   "see": "Each second, every block shrinks by 1, any block that hits 0 disappears, and touching blocks of the same color join into one block.",
+   "why": "A maximal run of equal values (a block) has its first element either at index 1 or different from the element right before it. Every other element inside the block equals the element right before it. So each second deletes the first element of every block and nothing else. After those deletions, any blocks separated only by vanished blocks now sit next to each other; if they have the same value (color), they form one maximal run."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "We can track the array directly as a list of blocks (count, color), where each second subtracts 1 from every count, removes zeros, and merges adjacent same-color blocks."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1"
+   ],
+   "next": "Since we need the answer for every prefix, compare how a prefix evolves alone versus when another block is appended to its right."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": "I1",
+   "try": "Compare prefixes 2, 3, and 4 of the first sample second by second, keeping a bar between the old prefix and the new block.",
+   "work": "Prefix 2 alone: (2, 0), (1, 1).\nt=0: (2, 0), (1, 1) -> t=1: (1, 0) -> t=2: empty.\nPrefix 3 = Prefix 2 | (3, 0):\nt=0: (2, 0), (1, 1) | (3, 0)\nt=1: (1, 0) | (2, 0)  [they touch and share color 0]\nt=2: empty | (2, 0)   [only the front 0 from Prefix 2 dies]\nt=3: empty | (1, 0)\nt=4: empty.\n\nPrefix 3 alone: t=0: (2, 0), (1, 1), (3, 0) -> t=1: (3, 0) -> t=2: (2, 0) -> t=3: (1, 0) -> t=4: empty.\nPrefix 4 = Prefix 3 | (5, 1):\nt=0: (2, 0), (1, 1), (3, 0) | (5, 1)\nt=1: (3, 0) | (4, 1)\nt=2: (2, 0) | (3, 1)\nt=3: (1, 0) | (2, 1)\nt=4: empty | (1, 1)\nt=5: empty.\nIn every case, the left side of the bar at each second is identical to running that prefix alone."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R2"
+   ],
+   "see": "Appending new blocks to the right of a prefix never changes which elements of the prefix survive at any second.",
+   "why": "Use induction on time $t$. At $t = 0$, the prefix elements are identical with or without a suffix on the right. Going from time $t$ to $t+1$, whether an element inside the prefix is deleted depends only on whether it is the first surviving element of the whole array or differs from the surviving element immediately to its left. That left neighbor, if it exists, is also inside the prefix. So the exact same elements of the prefix survive at time $t+1$."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "Every prefix $P$ has a fixed evolution independent of future blocks, so we only need to understand how a newly appended block $B = (a, b)$ reacts to $P$."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C2"
+   ],
+   "next": "Trace a new block sitting to the right of a prefix that changes its rightmost color over time, to see what part of the prefix actually affects the new block."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": "I2",
+   "try": "Take prefix 4 of the second sample, P = (4, 6), (1, 3), (4, 6), (4, 0), record P's rightmost surviving color at each second, and track the appended block B = (7, 6).",
+   "work": "Run P alone:\nt=0: (4, 6), (1, 3), (4, 6), (4, 0) -> rightmost color of P is 0\nt=1: (6, 6), (3, 0) -> rightmost is 0\nt=2: (5, 6), (2, 0) -> rightmost is 0\nt=3: (4, 6), (1, 0) -> rightmost is 0\nt=4: (3, 6) -> rightmost is 6\nt=5: (2, 6) -> rightmost is 6\nt=6: (1, 6) -> rightmost is 6\nt=7: empty -> none.\n\nNow watch B = (7, 6) sitting to the right of P:\nt=0->1: P's right is 0 != 6, so B loses 1 (7 -> 6)\nt=1->2: P's right is 0 != 6, B loses 1 (6 -> 5)\nt=2->3: P's right is 0 != 6, B loses 1 (5 -> 4)\nt=3->4: P's right is 0 != 6, B loses 1 (4 -> 3)\nt=4->5: P's right is 6 == 6, B's front element matches it and survives! B stays 3\nt=5->6: P's right is 6 == 6, B stays 3\nt=6->7: P's right is 6 == 6, B stays 3\nt=7->8: P is empty, B loses 1 (3 -> 2)\nt=8->9: P is empty, B loses 1 (2 -> 1)\nt=9->10: P is empty, B loses 1 (1 -> 0, B dies at t=10)."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R3"
+   ],
+   "see": "During second $t \\to t+1$, a new block $B = (a, b)$ loses 0 elements if the rightmost surviving element of $P$ at time $t$ has color $b$, and loses 1 element otherwise.",
+   "why": "Every element of $B$ has color $b$, so no element of $B$ after its leftmost surviving element can ever differ from its left neighbor. Only $B$'s leftmost surviving element can be deleted. Its left neighbor at time $t$ is the rightmost surviving element of $P$ at time $t$ (if $P$ is non-empty). If $P$ is non-empty and that rightmost element has color $b$, $B$'s leftmost element matches it and is shielded, so $B$ loses 0 elements. If $P$ is empty or its rightmost element has a color other than $b$, $B$'s leftmost element is deleted, so $B$ loses 1 element."
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "from": [
+    "R2",
+    "R3"
+   ],
+   "see": "Everything a suffix appended after $P$ ever depends on is the right-edge timeline $r_P(t)$: the color of the rightmost surviving element of $P$ at each time $t \\ge 0$ (or empty).",
+   "why": "By the same induction as before, $P$'s surviving elements at every time $t$ do not depend on any suffix $S$ appended on the right, so $r_P(t)$ is completely fixed by $P$. Inside $P + S$, at each step $t \\to t+1$, every element of $S$ other than $S$'s leftmost surviving element only compares against its left neighbor inside $S$. Only $S$'s leftmost surviving element looks into $P$, and it only compares against $r_P(t)$. Thus two prefixes with the same timeline $r_P(t)$ behave identically for every possible future suffix $S$, and $P$'s strength is the first time $t$ where $r_P(t)$ is empty."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O3",
+    "O4"
+   ],
+   "so": "We only need to maintain the right-edge timeline $r_P(t)$ of the current prefix; when $B = (a, b)$ arrives, it loses 1 element per second when $r_P(t) \\neq b$ and 0 elements when $r_P(t) = b$, dying at some death time $D$."
+  },
+  {
+   "id": "I3",
+   "kind": "idea",
+   "from": [
+    "C3"
+   ],
+   "next": "See how the timeline $r_P(t)$ changes into $r_{P+B}(t)$ after adding $B = (a, b)$, so we can represent the timeline compactly."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": "I3",
+   "try": "Build the new timeline $r_{P+B}(t)$ in three cases: B outlives P, B dies strictly before P ends, and B dies at the exact moment a same-color interval starts in P.",
+   "work": "Case A (from R3): r_P is 0 on [0, 4), 6 on [4, 7), empty on [7, inf). Add B = (7, 6), which dies at D = 10.\nFor t in [0, 10), B is alive to the right of P, so the rightmost element has color 6. For t >= 10, both are empty.\nNew timeline: 6 on [0, 10).\n\nCase B (continue sample 2): r_P is 6 on [0, 10). Add B = (6, 3).\nOn [0, 6), 6 != 3 so B loses 6 elements and dies at D = 6.\nFor t in [0, 6), B is alive -> color 3. For t in [6, 10), B is dead, leaving P -> color 6.\nNew timeline: 3 on [0, 6), 6 on [6, 10).\n\nCase C (boundary tie): P = (5, 6), (2, 0), so r_P is 0 on [0, 2), 6 on [2, 5). Add B = (2, 6).\nOn [0, 2), 0 != 6 so B loses 2 elements and dies at D = 2.\nFor t in [0, 2), B is alive -> color 6. For t in [2, 5), B is dead -> r_P gives color 6!\nCheck raw array: t=0: (5,6),(2,0),(2,6) -> t=1: (4,6),(1,0),(1,6) -> t=2: (3,6) -> t=5: empty.\nThe two color-6 intervals [0, 2) and [2, 5) touch and join into one interval: 6 on [0, 5)."
+  },
+  {
+   "id": "O5",
+   "kind": "observation",
+   "from": [
+    "R4"
+   ],
+   "see": "Appending $B = (a, b)$ with death time $D$ overwrites $r_P(t)$ with color $b$ on $[0, D)$ and leaves $r_P(t)$ unchanged on $[D, \\infty)$, joining with a color-$b$ interval if one starts at $D$.",
+   "why": "For every time $t$ with $0 \\le t < D$, $B$ still has at least one surviving element, and all elements of $B$ lie to the right of $P$, so the rightmost surviving element of $P + B$ belongs to $B$ and has color $b$. For every $t \\ge D$, all elements of $B$ have vanished, so the surviving array is just the surviving part of $P$, giving $r_{P+B}(t) = r_P(t)$. If $r_P$ has color $b$ immediately starting at $D$, it touches $[0, D)$ and merges into one maximal constant-color interval."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O5"
+   ],
+   "so": "The timeline $r_P(t)$ is always a list of maximal constant-color intervals $[0, t_1), [t_1, t_2), \\dots, [t_{k-1}, t_k)$ with $0 < t_1 < t_2 < \\dots < t_k$ and distinct adjacent colors, and the strength of $P$ is $t_k$."
+  },
+  {
+   "id": "I4",
+   "kind": "idea",
+   "from": [
+    "C3",
+    "C4"
+   ],
+   "next": "Since $a_i$ can be $10^9$, figure out how to jump across whole intervals of $r_P(t)$ at once to find $D$ and update the interval list."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": "I4",
+   "try": "Walk through a multi-interval timeline and a boundary-tie timeline one interval at a time, tracking interval start cur_t, remaining size rem, and projected death time death = cur_t + rem.",
+   "work": "Example 1: P = (15, 1), (10, 6), (5, 2), (4, 6), (3, 0).\nIts intervals (color, end_t) from earliest to latest are: (0, 3), (6, 4), (2, 5), (6, 10), (1, 15).\nAdd B = (8, 6). Start: cur_t = 0, rem = 8, death = 8.\n1. (0, 3): color 0 != 6, len = 3 <= 8 (end_t 3 <= death 8). B loses 3: rem = 5, cur_t = 3. death = 3 + 5 = 8 (unchanged). Drop (0, 3).\n2. (6, 4): color 6 == 6, len = 1. B is shielded: rem stays 5, cur_t = 4. death = 4 + 5 = 9 (equals 8 + 4 - 3). Drop (6, 4).\n3. (2, 5): color 2 != 6, len = 1 <= 5 (end_t 5 <= death 9). B loses 1: rem = 4, cur_t = 5. death = 5 + 4 = 9 (unchanged). Drop (2, 5).\n4. (6, 10): color 6 == 6, len = 5. B is shielded: rem stays 4, cur_t = 10. death = 10 + 4 = 14 (equals 9 + 10 - 5). Drop (6, 10).\n5. (1, 15): color 1 != 6, len = 5 > 4 (end_t 15 > death 14). B dies at 14, inside [10, 15). Stop! Keep (1, 15) and put (6, 14) in front.\nResult: (6, 14), (1, 15). Direct array check: t=3 merges 6s into (6,6), t=5 merges into (9,6) dying at 14, (15,1) dies at 15. Matches!\n\nExample 2 (boundary tie): intervals (0, 2), (6, 5), (1, 9). Add B = (2, 6). Start: cur_t = 0, rem = 2, death = 2.\n1. (0, 2): 0 != 6, end_t 2 <= death 2. Drop, cur_t = 2, rem = 0, death = 2.\n2. (6, 5): 6 == 6. Same formula gives death = 2 + 5 - 2 = 5, cur_t = 5, rem = 0. Drop (6, 5).\n3. (1, 9): 1 != 6, end_t 9 > death 5. Stop! Put (6, 5) in front of (1, 9).\nResult: (6, 5), (1, 9). Matches!"
+  },
+  {
+   "id": "O6",
+   "kind": "observation",
+   "from": [
+    "R5"
+   ],
+   "see": "Storing each interval as (color, end_t) from earliest to latest and tracking cur_t = 0 and death = a, each front interval (c, end_t) has three exact cases: if c == b, set death = death + end_t - cur_t, cur_t = end_t, and remove it; else if end_t <= death, set cur_t = end_t and remove it; else stop and insert (b, death) in front.",
+   "why": "Let $\\text{rem} = \\text{death} - \\text{cur\\_t}$. Initially $\\text{cur\\_t} = 0$ and $\\text{rem} = a > 0$. Maintain the invariant that at the start of each step, $\\text{cur\\_t}$ is the start time of the current front interval, $\\text{rem} \\ge 0$, the new timeline has color $b$ on $[0, \\text{cur\\_t})$, and if $\\text{rem} > 0$ then $B$ has $\\text{rem}$ elements left at time $\\text{cur\\_t}$ (while if $\\text{rem} = 0$, $B$ is already dead by $\\text{cur\\_t}$).\nCase 1 ($c = b$): If $\\text{rem} > 0$, $B$ is shielded for $\\text{end\\_t} - \\text{cur\\_t}$ seconds, so it still has $\\text{rem}$ elements at $\\text{end\\_t}$, moving $\\text{death} = \\text{cur\\_t} + \\text{rem}$ to $\\text{end\\_t} + \\text{rem} = \\text{death} + \\text{end\\_t} - \\text{cur\\_t}$. If $\\text{rem} = 0$, the interval $[\\text{cur\\_t}, \\text{end\\_t})$ has color $b$ and joins with $[0, \\text{cur\\_t})$; the same formula sets $\\text{death} = \\text{end\\_t}$, keeping $\\text{rem} = 0$. Either way we drop the interval and set $\\text{cur\\_t} = \\text{end\\_t}$.\nCase 2 ($c \\neq b$ and $\\text{end\\_t} \\le \\text{death}$): Since $\\text{end\\_t} > \\text{cur\\_t}$, this only happens when $\\text{rem} = \\text{death} - \\text{cur\\_t} \\ge \\text{end\\_t} - \\text{cur\\_t} > 0$. Across $[\\text{cur\\_t}, \\text{end\\_t})$, $B$ loses $\\text{end\\_t} - \\text{cur\\_t}$ elements, leaving $\\text{death} - \\text{end\\_t} \\ge 0$ elements at $\\text{end\\_t}$. Thus $\\text{death}$ does not change, $B$ covers the whole interval with color $b$, and we drop it with $\\text{cur\\_t} = \\text{end\\_t}$.\nCase 3 ($c \\neq b$ and $\\text{end\\_t} > \\text{death}$): $B$ dies at time $\\text{death}$ strictly before $\\text{end\\_t}$ (or already died at $\\text{cur\\_t} = \\text{death}$). The remaining part $[\\text{death}, \\text{end\\_t})$ keeps color $c \\neq b$ and the exact same endpoint $\\text{end\\_t}$, so we leave $(c, \\text{end\\_t})$ untouched, stop, and insert $(b, \\text{death})$ in front of it.\nIf all intervals are removed, $B$ loses its remaining $\\text{rem}$ elements against an empty prefix and dies at $\\text{cur\\_t} + \\text{rem} = \\text{death}$, so inserting $(b, \\text{death})$ gives the exact timeline $[0, \\text{death})$. Because $0 < \\text{death} < \\text{end\\_t}$ whenever we stop and $b \\neq c$, strictly increasing endpoints and distinct adjacent colors are preserved."
+  },
+  {
+   "id": "C5",
+   "kind": "conclusion",
+   "from": [
+    "O6"
+   ],
+   "so": "Since every update only inspects, removes, and inserts at the earliest-time front of the interval list, we can store the timeline in a stack of (color, end_t) pairs with the earliest interval on top."
+  },
+  {
+   "id": "I5",
+   "kind": "idea",
+   "from": [
+    "C4",
+    "C5"
+   ],
+   "next": "Run the stack procedure on a full test case to check how many pushes and pops happen in total and where each prefix's answer sits."
+  },
+  {
+   "id": "R6",
+   "kind": "rough",
+   "from": "I5",
+   "try": "Run the stack algorithm on the entire second sample: (4, 6), (1, 3), (4, 6), (4, 0), (7, 6), (6, 3), counting pushes, pops, and reading the bottom end_t each time.",
+   "work": "Write stack from bottom (latest) to top (earliest):\n1. (4, 6): 0 pops, push (6, 4). Stack: [(6, 4)]. Bottom = 4.\n2. (1, 3): top (6, 4) has 6 != 3 and 4 > 1 -> stop. 0 pops, push (3, 1). Stack: [(6, 4), (3, 1)]. Bottom = 4.\n3. (4, 6): pop (3, 1) (cur_t=1), pop (6, 4) (death=4+4-1=7, cur_t=4), push (6, 7). 2 pops, 1 push. Stack: [(6, 7)]. Bottom = 7.\n4. (4, 0): top (6, 7) has 6 != 0 and 7 > 4 -> stop. 0 pops, push (0, 4). Stack: [(6, 7), (0, 4)]. Bottom = 7.\n5. (7, 6): pop (0, 4) (cur_t=4), pop (6, 7) (death=7+7-4=10, cur_t=7), push (6, 10). 2 pops, 1 push. Stack: [(6, 10)]. Bottom = 10.\n6. (6, 3): top (6, 10) has 6 != 3 and 10 > 6 -> stop. 0 pops, push (3, 6). Stack: [(6, 10), (3, 6)]. Bottom = 10.\nTotal for 6 blocks: 6 pushes, 4 pops. Bottom values: 4, 4, 7, 7, 10, 10 (matches sample output)."
+  },
+  {
+   "id": "O7",
+   "kind": "observation",
+   "from": [
+    "R6"
+   ],
+   "see": "Across all $n$ blocks, every block performs 1 push and each pushed entry is popped at most once, giving $O(n)$ total time, and the answer after each block is the end_t at the bottom of the stack.",
+   "why": "Each step of the while loop either pops the top entry or breaks out immediately. Since each of the $n$ prefixes pushes exactly one entry onto the stack, at most $n$ entries are ever pushed, so at most $n$ pops can happen across the entire run. That makes the total time $O(n)$ and the stack space $O(n)$. Because interval endpoints strictly increase from top to bottom, the latest interval always sits at the bottom of the stack, so its $\\text{end\\_t}$ is the strength of the current prefix (which also equals the maximum $\\text{death}$ computed so far, since stopping leaves the old bottom with $\\text{end\\_t} > \\text{death}$ in place, while popping the old bottom only happens when the new $\\text{death}$ is at least that old bottom's $\\text{end\\_t}$)."
+  },
+  {
+   "id": "C6",
+   "kind": "conclusion",
+   "from": [
+    "O7",
+    "C4",
+    "C5"
+   ],
+   "so": "Maintain a stack of (color, end_t) pairs (earliest interval on top, using 64-bit integers for end_t since sums of $a_i$ can reach $3 \\cdot 10^{14}$). For each block $(a_i, b_i)$, set $\\text{death} = a_i$ and $\\text{cur\\_t} = 0$, and while the stack is non-empty inspect its top $(c, \\text{end\\_t})$: if $c = b_i$, set $\\text{death} = \\text{death} + \\text{end\\_t} - \\text{cur\\_t}$, $\\text{cur\\_t} = \\text{end\\_t}$, and pop; else if $\\text{end\\_t} \\le \\text{death}$, set $\\text{cur\\_t} = \\text{end\\_t}$ and pop; else stop. Push $(b_i, \\text{death})$ onto the stack and output the bottom element's $\\text{end\\_t}$ as the strength of prefix $i$. The full algorithm takes $O(n)$ time and $O(n)$ space."
+  }
+ ],
+ "shape_problems": []
+}

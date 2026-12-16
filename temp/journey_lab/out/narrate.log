@@ -1,0 +1,44 @@
+[narrate] L3 1/21 R1: Shrinking the Lock Problem
+[narrate] L2 1/22 R1: Testing the two-coin claim
+[narrate] L3 2/21 R2: A Tiny Race With No Repeats
+[narrate] L2 2/22 O1: Why '1 Head' Weighs Twice as Much
+[narrate] L3 3/21 O1: Rows of the Same Length
+[narrate] L2 3/22 C1: Why Claim (a) Breaks Down and the True Probabilities
+[narrate] L3 4/21 C1: The Multiplication Rule
+[narrate] L2 4/22 C2: The Naive Definition of Probability
+[narrate] L3 5/21 I1: Stretching the Rule to Three Steps
+[narrate] L2 5/22 I1: Putting the Formula to Work on 'At Least One Head'
+[narrate] L3 6/21 R3: Adding a Third Medal to the Race
+[narrate] L2 6/22 R2: Counting 'At Least One Head' and Its Complement
+[narrate] L3 7/21 R4: Adding a Third Position to the Lock
+[narrate] L2 7/22 O2: Two Sides of the Same Sample Space
+[narrate] L3 8/21 O2: Spotting the Three-Step Pattern
+[narrate] L2 8/22 C3: The Complement Rule
+[narrate] L3 9/21 C2: Exact Counts for the Race and the Standard Lock
+[narrate] L3 10/21 I2: What if the tree branches unevenly?
+[narrate] L2 9/22 R3: Testing the 50-50 Rule on Mars
+[narrate] L3 11/21 R5: Testing the modified lock
+[narrate] L2 10/22 O3: The 50-50 Rule Collides with Itself
+[narrate] L2 11/22 C4: Why the 50-50 Mars argument fails
+[narrate] L3 12/21 O3: Why a single product fails on the modified lock
+[narrate] L2 12/22 R4: Trying to Count in an Infinite Sample Space
+[narrate] L3 13/21 C3: Limits of the Multiplication Rule
+[narrate] L2 13/22 O4: Why Infinite Sample Spaces Break Equal-Mass Counting
+[narrate] L3 14/21 I3: Moving from 3 out of 10 to k out of n
+[narrate] L2 14/22 C5: The Exact Conditions for Counting
+[narrate] L2 15/22 I4: When Are Outcomes Actually Equally Likely?
+[narrate] L3 15/21 R6: Testing repetition on concrete pools
+[narrate] L2 16/22 R5: Coins and Shuffled Cards
+[narrate] L3 16/21 O4: Why Repetition Gives a Power
+[narrate] L2 17/22 R6: Building Equal Likelihood in a Survey
+[narrate] L3 17/21 C4: Sampling with Replacement and Counting Subsets
+[narrate] L2 18/22 R7: Testing a Suspicious Die
+[narrate] L2 19/22 O5: How Equal Likelihood Is Earned
+[narrate] L3 18/21 R7: Testing Ordered Choices Without Repeats
+[narrate] L2 20/22 C6: Three Settings Where Naive Counting Works
+[narrate] L3 19/21 O5: Where the Descending Product Stops
+[narrate] L2 21/22 I3: Checking the Finite-Size Requirement
+[narrate] L3 20/21 C5: Theorem 1.4.8: Sampling Without Replacement
+[narrate] L2 22/22 I2: Testing the Mars Rule in Pebble World
+[narrate] L3 21/21 C6: Lining Up Every Object: Permutations
+[view] /Users/anirudhsingh/Desktop/Projects/Metis/temp/journey_lab/out/Introduction_to_Probability__1_Probability_and_counting/index.html

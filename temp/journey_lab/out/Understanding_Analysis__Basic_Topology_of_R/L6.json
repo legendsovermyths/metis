@@ -1,0 +1,141 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Test $K = (0, 1)$. Try a sequence that creeps toward a missing endpoint:\n\n$$x_n = \\frac{1}{n+1} \\quad \\Longrightarrow \\quad \\frac{1}{2},\\; \\frac{1}{3},\\; \\frac{1}{4},\\; \\frac{1}{5},\\; \\dots$$\n\nEvery term lies in $(0, 1)$, and $x_n \\to 0$. Pick any subsequence—for instance, the even-indexed terms $\\frac{1}{3}, \\frac{1}{5}, \\frac{1}{7}, \\dots$. Since the whole sequence converges to $0$, *every* subsequence must also converge to $0$. But $0 \\notin (0, 1)$, so no subsequence converges to a limit inside $(0, 1)$.\n\nThe same happens at the other end with $y_n = 1 - \\frac{1}{n+1}$ ($\\frac{1}{2}, \\frac{2}{3}, \\frac{3}{4}, \\frac{4}{5}, \\dots$), where every subsequence converges to $1 \\notin (0, 1)$. So $(0, 1)$ fails.",
+   "why": "Start by testing $(0, 1)$, which is almost identical to $[0, 1]$ except for missing its two endpoints, to see if those missing points break the property."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Test $K = [0, \\infty)$. Notice $[0, \\infty)$ is closed (its complement $(-\\infty, 0)$ is open, so by Theorem 3.2.13 it has no missing limit points). Try a sequence that marches rightward:\n\n$$x_n = n \\quad \\Longrightarrow \\quad 1,\\; 2,\\; 3,\\; 4,\\; 5,\\; \\dots$$\n\nPick any subsequence $(x_{n_k})$, such as $2, 4, 6, 8, \\dots$ or $1, 4, 9, 16, \\dots$. Because $1 \\le n_1 < n_2 < n_3 < \\dots$ are strictly increasing integers, we always have $x_{n_k} = n_k \\ge k$. Thus $(x_{n_k})$ grows arbitrarily large and is unbounded. Since every convergent sequence must be bounded, no subsequence converges to *any* real number. So $[0, \\infty)$ fails.",
+   "why": "Test $[0, \\infty)$ to see whether a closed set with no missing limit points can still fail if it stretches out forever."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Test $K = \\mathbf{Z}$. First note that $\\mathbf{Z}$ is closed: around each integer $m$, the neighborhood $(m - \\frac{1}{2}, m + \\frac{1}{2})$ contains no other integers, and every non-integer has a small neighborhood missing $\\mathbf{Z}$ entirely, so $\\mathbf{Z}$ has no limit points at all and vacuously contains all of them.\n\nNow try a sequence in $\\mathbf{Z}$ that moves farther from $0$ at every step:\n\n$$x_n = (-1)^n \\cdot n \\quad \\Longrightarrow \\quad -1,\\; 2,\\; -3,\\; 4,\\; -5,\\; 6,\\; \\dots$$\n\nFor any subsequence $(x_{n_k})$, we have $|x_{n_k}| = n_k \\ge k$, so the subsequence is unbounded and cannot converge. (Notice that if a sequence in $\\mathbf{Z}$ were forced to stay inside $[-5, 5]$, it could only take the $11$ values $\\{-5, -4, \\dots, 5\\}$, so some integer would repeat infinitely often, giving a constant—hence convergent—subsequence.) So $\\mathbf{Z}$ fails solely because we can send terms arbitrarily far from $0$.",
+   "why": "Test $\\mathbf{Z}$, another closed set made entirely of isolated points, to see whether it breaks in the same way as $[0, \\infty)$."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1"
+   ],
+   "see": "In R1, $(0, 1)$ fails the subsequence property because it is missing limit points ($0$ and $1$): we can build a sequence inside $(0, 1)$ converging to $0$, and every subsequence is forced to converge to $0$ outside the set.",
+   "why": "If a set fails to contain one of its limit points, we can always send a sequence inside the set straight to that missing point, and because every subsequence of a convergent sequence shares the same limit, no subsequence could stay inside the set."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "First, let us name the property in the problem (Definition 3.3.1): a set $K \\subseteq \\mathbf{R}$ is *compact* if every sequence in $K$ has a subsequence that converges to a limit in $K$.\n\nWe conclude that **every compact set $K \\subseteq \\mathbf{R}$ must be closed**. *Proof:* Let $x$ be any limit point of $K$. By Theorem 3.2.5, there exists a sequence $(x_n) \\subseteq K$ (with $x_n \\neq x$) such that $\\lim x_n = x$. Because $K$ is compact, $(x_n)$ has a subsequence $(x_{n_k})$ converging to some limit in $K$. Since every subsequence of a convergent sequence converges to the same limit, $\\lim x_{n_k} = x$, which implies $x \\in K$. Thus $K$ contains all of its limit points, so $K$ is closed. In particular, $(0, 1)$ is not compact because it is not closed."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R2",
+    "R3"
+   ],
+   "see": "In R2 and R3, even though $[0, \\infty)$ and $\\mathbf{Z}$ are both closed, they still fail because their points reach arbitrarily large distances from $0$, allowing sequences like $1, 2, 3, \\dots$ and $-1, 2, -3, 4, \\dots$ whose every subsequence is unbounded and therefore cannot converge.",
+   "why": "Whenever a set is not trapped within some fixed distance of $0$, we can keep picking terms farther and farther out so that no subsequence can remain bounded or converge, whereas trapping the set inside a finite window would prevent any sequence from escaping to infinity."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "Let us formalize staying within a fixed distance of $0$ (Definition 3.3.3): a set $A \\subseteq \\mathbf{R}$ is *bounded* if there exists $M > 0$ such that $|a| \\le M$ for all $a \\in A$.\n\nWe conclude that **every compact set $K \\subseteq \\mathbf{R}$ must be bounded**. *Proof:* Suppose for contradiction that $K$ is compact but not bounded. Then for each $n \\in \\mathbf{N}$, the number $M = n$ is not a bound for $K$, so there exists $x_n \\in K$ with $|x_n| > n$. Since $K$ is compact, $(x_n)$ must have a convergent subsequence $(x_{n_k})$. However, because $n_1 < n_2 < \\dots$, we have $|x_{n_k}| > n_k \\ge k$ for all $k \\in \\mathbf{N}$, so $(x_{n_k})$ is unbounded—contradicting the fact that every convergent sequence is bounded. Hence $K$ is bounded. In particular, $[0, \\infty)$ and $\\mathbf{Z}$ are not compact because neither is bounded."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1",
+    "C2"
+   ],
+   "we can": "We now know that being closed and bounded are both *necessary* for compactness. Could being closed and bounded be *sufficient* as well—meaning they completely characterize compact sets in $\\mathbf{R}$? Let's test this on closed and bounded sets, trying both a general closed interval and a disconnected set with isolated points to see whether any sequence can still escape or whether Bolzano–Weierstrass plus closedness always wins."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": [
+    "I1"
+   ],
+   "work": "Test the closed and bounded interval $K = [-3, 5]$ with an oscillating sequence that does not converge on its own:\n\n$$x_n = 1 + (-1)^n\\left(4 - \\frac{1}{n}\\right)$$\n\nComputing the first several terms:\n- $x_1 = 1 - 3 = -2$\n- $x_2 = 1 + 3.5 = 4.5$\n- $x_3 = 1 - \\frac{11}{3} \\approx -2.667$\n- $x_4 = 1 + 3.75 = 4.75$\n- $x_5 = 1 - 3.8 = -2.8$\n- $x_6 = 1 + \\frac{23}{6} \\approx 4.833$\n\nEvery term stays inside $[-3, 5]$, so $|x_n| \\le 5$; that makes $(x_n)$ a bounded sequence, so Bolzano–Weierstrass guarantees a convergent subsequence. Here the even terms $4.5, 4.75, 4.833\\dots$ converge to $5 \\in [-3, 5]$, and the odd terms $-2, -2.667, -2.8\\dots$ converge to $-3 \\in [-3, 5]$. Because $[-3, 5]$ is closed, neither limit can fall outside $[-3, 5]$.",
+   "why": "Try a closed interval other than $[0, 1]$ with a sequence bouncing toward both boundaries to see exactly which properties guarantee a convergent subsequence inside the set."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": [
+    "I1"
+   ],
+   "work": "Test a closed and bounded set that is *not* an interval:\n\n$$K = \\{0\\} \\cup \\left\\{\\frac{1}{m} : m \\in \\mathbf{N}\\right\\} = \\left\\{0,\\; 1,\\; \\frac{1}{2},\\; \\frac{1}{3},\\; \\frac{1}{4},\\; \\dots\\right\\}$$\n\nEvery element satisfies $|x| \\le 1$ (so $K$ is bounded), and by Example 3.2.9 its only limit point is $0 \\in K$ (so $K$ is closed). Try a mixed sequence in $K$:\n\n$$1,\\; \\frac{1}{2},\\; 1,\\; \\frac{1}{3},\\; 1,\\; \\frac{1}{4},\\; 1,\\; \\frac{1}{5},\\; \\dots$$\n\nSince $|x_n| \\le 1$, Bolzano–Weierstrass guarantees a convergent subsequence. Look at the two convergent subsequences here:\n1. The odd terms $1, 1, 1, \\dots$ converge to $1 \\in K$ (note $1$ is an *isolated* point, not a limit point, yet it still lies in $K$). \n2. The even terms $\\frac{1}{2}, \\frac{1}{3}, \\frac{1}{4}, \\dots$ converge to $0 \\in K$ (a limit point of $K$).\n\nNotice that in *both* cases, the convergent subsequence is automatically a Cauchy sequence inside $K$, and because $K$ is closed, Theorem 3.2.8 forces its limit to belong to $K$—no interval structure was needed at all!",
+   "why": "Check a closed and bounded set full of gaps and isolated points to verify that the argument doesn't secretly rely on $K$ being an interval or on the limit being a limit point."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R4",
+    "R5"
+   ],
+   "see": "In both R4 (a closed interval) and R5 (a gapped set with isolated points), the same two-step mechanism works for any sequence in $K$: boundedness of $K$ makes the sequence bounded so Bolzano–Weierstrass extracts a convergent subsequence, and closedness of $K$ keeps that subsequence's limit inside $K$ whether it lands on an isolated point or a limit point.",
+   "why": "Because every convergent subsequence is a Cauchy sequence contained in $K$, closedness forces its limit to stay in $K$ without needing any special shape like an interval, and only dropping boundedness or closedness could break one of these two steps."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "We conclude that **every closed and bounded set $K \\subseteq \\mathbf{R}$ is compact**. *Proof:* Let $(x_n)$ be any sequence in $K$. Because $K$ is bounded, there exists $M > 0$ such that $|x_n| \\le M$ for all $n \\in \\mathbf{N}$, so $(x_n)$ is a bounded sequence. By the Bolzano–Weierstrass Theorem, $(x_n)$ has a convergent subsequence $(x_{n_k})$ with limit $x \\in \\mathbf{R}$. Since every convergent sequence is Cauchy, $(x_{n_k})$ is a Cauchy sequence contained in $K$. Because $K$ is closed, Theorem 3.2.8 guarantees that $x \\in K$. Hence $K$ is compact.\n\nCombining this with C1 and C2 yields **Theorem 3.3.4 (Characterization of Compactness in $\\mathbf{R}$)**: a set $K \\subseteq \\mathbf{R}$ is compact if and only if it is closed and bounded. In particular, every closed interval $[c, d]$ is closed (Example 3.2.9) and bounded (by $M = \\max(|c|, |d|) + 1 > 0$), so every closed interval $[c, d]$ is compact (**Example 3.3.2**)."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C3"
+   ],
+   "we can": "Now we can test the remaining set from the problem, the Cantor set $C$. Checking arbitrary sequences inside $C$ directly looks intimidating, but thanks to Theorem 3.3.4 we don't need to touch sequences at all—we only have to inspect the construction of $C$ to see whether $C$ is bounded and closed."
+  },
+  {
+   "id": "R6",
+   "kind": "rough",
+   "from": [
+    "I2"
+   ],
+   "work": "Write out the first few stages in the construction $C = \\bigcap_{n=0}^{\\infty} C_n$:\n- $C_0 = [0, 1]$ ($1$ closed interval)\n- $C_1 = [0, \\frac{1}{3}] \\cup [\\frac{2}{3}, 1]$ ($2$ closed intervals)\n- $C_2 = [0, \\frac{1}{9}] \\cup [\\frac{2}{9}, \\frac{1}{3}] \\cup [\\frac{2}{3}, \\frac{7}{9}] \\cup [\\frac{8}{9}, 1]$ ($4$ closed intervals)\n- $C_3 = [0, \\frac{1}{27}] \\cup [\\frac{2}{27}, \\frac{1}{9}] \\cup \\dots \\cup [\\frac{26}{27}, 1]$ ($8$ closed intervals)\n\nCheck boundedness: sample points of $C$ like $0, \\frac{1}{27}, \\frac{2}{9}, \\frac{2}{3}, \\frac{8}{9}, 1$ all lie inside $C_0 = [0, 1]$, and in fact $C \\subseteq C_0 = [0, 1]$, so $|x| \\le 1$ for every $x \\in C$.\n\nCheck closedness: every closed interval $[a, b]$ is closed. At stage $n$, $C_n$ is a *finite* union of $2^n$ closed intervals ($1, 2, 4, 8, \\dots$), and by Theorem 3.2.14(i) a finite union of closed sets is closed, so $C_0, C_1, C_2, C_3, \\dots$ are all closed. Then $C = \\bigcap_{n=0}^{\\infty} C_n$ is an intersection of these closed sets, which by Theorem 3.2.14(ii) is also closed.",
+   "why": "Examine the explicit stages $C_0, C_1, C_2, C_3$ of the Cantor set to check boundedness and closedness using our theorems on unions and intersections of closed sets."
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "from": [
+    "R6"
+   ],
+   "see": "In R6, every stage $C_n$ sits inside $[0, 1]$ and is a finite union of closed intervals ($1, 2, 4, 8, \\dots$), and $C$ is formed by intersecting all of these closed sets, so $C$ remains both trapped inside $[0, 1]$ and closed.",
+   "why": "Removing open middle thirds leaves closed intervals at every stage and taking an intersection of closed sets can never lose closedness, whereas removing closed middle thirds would have broken closedness immediately at $C_1$."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O4"
+   ],
+   "so": "We conclude that **the Cantor set $C$ is compact**. *Proof:* First, $C \\subseteq C_0 = [0, 1]$, so $|x| \\le 1$ for all $x \\in C$; thus $C$ is bounded (with $M = 1$). Second, for each $n \\ge 0$, $C_n$ is a finite union of $2^n$ closed intervals, so $C_n$ is closed by Theorem 3.2.14(i). Therefore $C = \\bigcap_{n=0}^{\\infty} C_n$ is an intersection of closed sets, which is closed by Theorem 3.2.14(ii). By Theorem 3.3.4, since $C$ is closed and bounded, $C$ is compact.\n\nSummary for all four test sets:\n- $(0, 1)$: bounded but not closed $\\implies$ **not compact**.\n- $[0, \\infty)$: closed but not bounded $\\implies$ **not compact**.\n- $\\mathbf{Z}$: closed but not bounded $\\implies$ **not compact**.\n- Cantor set $C$: closed and bounded $\\implies$ **compact**."
+  }
+ ],
+ "prompt": "L6",
+ "shape_problems": []
+}

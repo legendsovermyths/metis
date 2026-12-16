@@ -1,0 +1,135 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Take $P(x) = 1 + 2x + 3x^2 + 4x^3$ ($n = 4$) and evaluate it at four arbitrary distinct points $x \\in \\{1, 2, 3, 5\\}$ using Horner's form $P(x) = 1 + x(2 + x(3 + 4x))$:\n\n- **$x = 1$:** $4 \\xrightarrow{\\cdot 1 + 3} 7 \\xrightarrow{\\cdot 1 + 2} 9 \\xrightarrow{\\cdot 1 + 1} 10$\n- **$x = 2$:** $4 \\xrightarrow{\\cdot 2 + 3} 11 \\xrightarrow{\\cdot 2 + 2} 24 \\xrightarrow{\\cdot 2 + 1} 49$\n- **$x = 3$:** $4 \\xrightarrow{\\cdot 3 + 3} 15 \\xrightarrow{\\cdot 3 + 2} 47 \\xrightarrow{\\cdot 3 + 1} 142$\n- **$x = 5$:** $4 \\xrightarrow{\\cdot 5 + 3} 23 \\xrightarrow{\\cdot 5 + 2} 117 \\xrightarrow{\\cdot 5 + 1} 586$\n\nPutting powers, terms, and Horner intermediates side by side:\n\n| $x$ | Powers $(x, x^2, x^3)$ | Terms $(1, 2x, 3x^2, 4x^3)$ | Horner steps | $P(x)$ |\n| :---: | :---: | :---: | :---: | :---: |\n| $1$ | $(1, 1, 1)$ | $(1, 2, 3, 4)$ | $4 \\to 7 \\to 9 \\to 10$ | $10$ |\n| $2$ | $(2, 4, 8)$ | $(1, 4, 12, 32)$ | $4 \\to 11 \\to 24 \\to 49$ | $49$ |\n| $3$ | $(3, 9, 27)$ | $(1, 6, 27, 108)$ | $4 \\to 15 \\to 47 \\to 142$ | $142$ |\n| $5$ | $(5, 25, 125)$ | $(1, 10, 75, 500)$ | $4 \\to 23 \\to 117 \\to 586$ | $586$ |\n\nTotal work across the $4$ points: $4 \\times 3 = 12$ multiplications and $4 \\times 3 = 12$ additions.",
+   "why": "Before trying to speed anything up, let's watch Horner's method run on arbitrary points for $P(x) = 1 + 2x + 3x^2 + 4x^3$ to see exactly where the wasted work is."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1"
+   ],
+   "see": "Looking across the four rows of the table, every point is a completely isolated island: none of the powers $(x, x^2, x^3)$, terms, or Horner intermediates from $x = 1, 2, 3$ help us compute $P(5)$, so Horner's method pays the full $3$ multiplications and $3$ additions from scratch on every row.",
+   "why": "Because the polynomial's coefficients $(1, 2, 3, 4)$ are fixed by the input, the only way two distinct points could share arithmetic is if their powers were algebraically linked—without such a link, every point has to redo all the work on its own."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "Evaluating a length-$n$ polynomial at $n$ arbitrary distinct points with Horner's method takes $n(n - 1)$ multiplications and $n(n - 1)$ additions, or $\\Theta(n^2)$ time with zero shared work (and Lagrange interpolation back from $n$ arbitrary points is likewise $\\Theta(n^2)$, keeping the entire Evaluate–Multiply–Interpolate blueprint at $O(n^2)$). Because point-value form is an internal workspace whose only requirements are that the $n$ points be distinct and shared by $A$, $B$, and $C$, choosing the evaluation points is our one degree of freedom: to share computation, we must choose $n$ distinct points whose powers overlap or cancel cleanly."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1"
+   ],
+   "we can": "What is the simplest way to make two *distinct* real numbers share powers? Pick a nonzero number $x$ and its negative $-x$, because squaring erases the minus sign. Let's replace arbitrary points with opposite pairs $\\{x, -x\\}$ and see how much work overlaps."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": "I1",
+   "work": "Evaluate $P(x) = 1 + 2x + 3x^2 + 4x^3$ at two opposite pairs $\\{1, -1, 2, -2\\}$ and compare the terms inside each pair:\n\n| $x$ | Powers $(x, x^2, x^3)$ | Terms $(1, 2x, 3x^2, 4x^3)$ | Even-power sum | Odd-power sum | $P(x)$ |\n| :---: | :---: | :---: | :---: | :---: | :---: |\n| $1$ | $(1, 1, 1)$ | $(1, +2, 3, +4)$ | $1 + 3 = 4$ | $+(2 + 4) = +6$ | $4 + 6 = 10$ |\n| $-1$ | $(-1, 1, -1)$ | $(1, -2, 3, -4)$ | $1 + 3 = 4$ | $-(2 + 4) = -6$ | $4 - 6 = -2$ |\n| $2$ | $(2, 4, 8)$ | $(1, +4, 12, +32)$ | $1 + 12 = 13$ | $+(4 + 32) = +36$ | $13 + 36 = 49$ |\n| $-2$ | $(-2, 4, -8)$ | $(1, -4, 12, -32)$ | $1 + 12 = 13$ | $-(4 + 32) = -36$ | $13 - 36 = -23$ |\n\nLook closer at the pair $\\{2, -2\\}$ (where $x^2 = 4$) after pulling one $x$ out of the odd-power sum:\n- Even-power sum: $1 + 3(4) = 13$\n- Odd-power sum: $\\pm 2 \\cdot (2 + 4(4)) = \\pm 2 \\cdot 18 = \\pm 36$\n\nBoth $1 + 3y$ and $2 + 4y$ are degree-$1$ polynomials evaluated at the single squared point $y = 4$ (and similarly at $y = 1$ for $\\{1, -1\\}$).",
+   "why": "Let's test opposite pairs on our $n = 4$ example $P(x) = 1 + 2x + 3x^2 + 4x^3$ and see which parts of the calculation repeat between $x$ and $-x$."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": "I1",
+   "work": "Check a larger even length $n = 6$ with $Q(x) = 2 + x + 5x^2 + 3x^3 + x^4 + 2x^5$ at the opposite pair $\\{2, -2\\}$ (where $x^2 = 4$):\n\n- At $x = 2$, the terms are $(2, +2, 20, +24, 16, +64)$:\n  - Even-index terms: $2 + 5(4) + 1(4^2) = 2 + 20 + 16 = 38$\n  - Odd-index terms: $2\\bigl(1 + 3(4) + 2(4^2)\\bigr) = 2(1 + 12 + 32) = 2 \\cdot 45 = 90$\n  - $Q(2) = 38 + 90 = 128$\n- At $x = -2$, the terms are $(2, -2, 20, -24, 16, -64)$:\n  - Even-index terms: $2 + 5(4) + 1(4^2) = 38$\n  - Odd-index terms: $-2\\bigl(1 + 3(4) + 2(4^2)\\bigr) = -2 \\cdot 45 = -90$\n  - $Q(-2) = 38 - 90 = -52$\n\nAgain, both $Q(2)$ and $Q(-2)$ come from evaluating two length-$3$ polynomials, $2 + 5y + y^2$ and $1 + 3y + 2y^2$, at the single point $y = 2^2 = 4$.",
+   "why": "Let's try a degree-$5$ ($n = 6$) polynomial at an opposite pair to be sure the separation into two half-length polynomials in $x^2$ works beyond $n = 4$."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R2",
+    "R3"
+   ],
+   "see": "For any opposite pair $\\{x, -x\\}$, the even-power terms are completely identical and the odd-power terms simply negate. Once we factor a single $x$ out of the odd-power terms, both the even group and the odd group become half-length polynomials evaluated at the exact same squared point $x^2$, and adding or subtracting them immediately produces both $P(x)$ and $P(-x)$.",
+   "why": "Every even power $(-x)^{2k} = (x^2)^k$ ignores the minus sign while every odd power $(-x)^{2k+1} = -x(x^2)^k$ just flips sign uniformly, whereas if odd powers didn't all carry the same single factor of $\\pm x$ we could not recover both values by just adding and subtracting two shared numbers."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "For any length-$n$ polynomial $P(x) = \\sum_{j=0}^{n-1} a_j x^j$ with $n$ even, splitting by index parity defines two length-$(n/2)$ polynomials:\n$$P_{\\text{even}}(y) = a_0 + a_2 y + a_4 y^2 + \\dots + a_{n-2} y^{n/2 - 1}, \\qquad P_{\\text{odd}}(y) = a_1 + a_3 y + a_5 y^2 + \\dots + a_{n-1} y^{n/2 - 1}.$$\nChoosing $n/2$ opposite pairs $\\{\\pm x_0, \\pm x_1, \\dots, \\pm x_{n/2 - 1}\\}$ (with every $x_k \\neq 0$ and all $x_k^2$ distinct so all $n$ points are distinct) gives the even–odd split identities:\n$$P(x_k) = P_{\\text{even}}(x_k^2) + x_k \\cdot P_{\\text{odd}}(x_k^2), \\qquad P(-x_k) = P_{\\text{even}}(x_k^2) - x_k \\cdot P_{\\text{odd}}(x_k^2).$$"
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "This reduces evaluating $1$ polynomial of size $n$ at $n$ opposite-paired points into evaluating $2$ polynomials ($P_{\\text{even}}$ and $P_{\\text{odd}}$) of size $n/2$ at only $n/2$ squared points $\\{x_0^2, x_1^2, \\dots, x_{n/2 - 1}^2\\}$, plus an $O(n)$ combine step: from $u_k = P_{\\text{even}}(x_k^2)$ and $v_k = P_{\\text{odd}}(x_k^2)$, compute $t_k = x_k \\cdot v_k$, then $P(x_k) = u_k + t_k$ and $P(-x_k) = u_k - t_k$ for each $k \\in \\{0, \\dots, n/2 - 1\\}$."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C2",
+    "C3"
+   ],
+   "we can": "We just halved one size-$n$ evaluation into two size-$(n/2)$ evaluations plus $O(n)$ combine work. If we can repeat this exact opposite-pair split recursively on $P_{\\text{even}}$ and $P_{\\text{odd}}$, the runtime will satisfy $T(n) = 2T(n/2) + O(n) = O(n \\log n)$! Let's try running Level 1 of the recursion on our $n = 4$ example and test whether any choice of real points can keep opposite pairs alive."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": "I2",
+   "work": "Continue our $n = 4$ example $P(x) = 1 + 2x + 3x^2 + 4x^3$ at $\\{1, -1, 2, -2\\}$ down to **Level 1**:\n\n- Level 0 squares $\\{1, -1, 2, -2\\}$ down to the $2$-point set $y \\in \\{1^2, 2^2\\} = \\{1, 4\\}$.\n- At Level 1, we need to evaluate $P_{\\text{even}}(y) = 1 + 3y$ and $P_{\\text{odd}}(y) = 2 + 4y$ at $y \\in \\{1, 4\\}$.\n- Try to apply the opposite-pair trick again: we would need $4 = -1$, which is false! Squaring $\\{1, 4\\}$ anyway gives $\\{1^2, 4^2\\} = \\{1, 16\\}$—still $2$ distinct points with zero overlap.\n- Forced to evaluate at $y = 1$ and $y = 4$ separately:\n  - $P_{\\text{even}}(1) = 1 + 3(1) = 4$, $P_{\\text{even}}(4) = 1 + 3(4) = 13$ ($2$ mults, $2$ adds)\n  - $P_{\\text{odd}}(1) = 2 + 4(1) = 6$, $P_{\\text{odd}}(4) = 2 + 4(4) = 18$ ($2$ mults, $2$ adds)\n- Combine back at Level 0 ($2$ squaring mults + $2$ combine mults + $4$ adds/subs):\n  - $P(1) = 4 + 1(6) = 10$, $P(-1) = 4 - 1(6) = -2$\n  - $P(2) = 13 + 2(18) = 49$, $P(-2) = 13 - 2(18) = -23$\n\nLevel 1 stalled completely—we had to drop back to direct evaluation on $\\{1, 4\\}$.",
+   "why": "Let's literally run Level 1 of the recursion on $P(x) = 1 + 2x + 3x^2 + 4x^3$ to see what happens to the squared point set $\\{1, 4\\}$."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": "I2",
+   "work": "Maybe $\\{1, -1, 2, -2\\}$ was just a bad starting set? Try other real choices and larger even $n$:\n\n- **Fractions/other reals ($n = 4$):** $\\{\\frac{1}{2}, -\\frac{1}{2}, 3, -3\\} \\xrightarrow{\\text{square}} \\{\\frac{1}{4}, 9\\}$ — both are strictly positive, so they cannot be opposites.\n- **Trying $x = 0$ ($n = 4$):** $\\{0, -0, 1, -1\\}$ collapses to only $3$ distinct points $\\{0, 1, -1\\}$ because $-0 = 0$; even if $0$ were handled separately, every remaining nonzero square is still strictly positive.\n- **Larger even $n$ ($n = 8$):** $\\{\\pm 1, \\pm 2, \\pm 3, \\pm 4\\} \\xrightarrow{\\text{square}} \\{1, 4, 9, 16\\}$ — all $4$ squared points are strictly positive, so zero opposite pairs exist at Level 1. Falling back to Horner on two length-$4$ polynomials at $4$ points costs $2 \\times (4 \\times 3) = 24$ mults (plus $8$ linear mults $= 32$) vs $8 \\times 7 = 56$ mults directly. At $n = 100$: $2 \\times (50 \\times 49) + 100 = 5000$ mults vs $100 \\times 99 = 9900$ directly—just about half!\n- **Working backward for $n = 4$:** To make Level 1 an opposite pair like $\\{1, -1\\}$, Level 0 needs $x_0^2 = 1$ (so $x_0 = \\pm 1$) **and** $x_1^2 = -1$. Checking all real numbers: positive squared is positive, negative squared is positive, $0^2 = 0$; no real number satisfies $x_1^2 = -1$.",
+   "why": "Let's test whether a cleverer real point set (including fractions, $0$, or larger $n$) can keep opposite pairs alive at Level 1, and see how much speedup one stalled level actually gives."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R4",
+    "R5"
+   ],
+   "see": "No matter which real opposite pairs we start with, one round of squaring turns every nonzero point into a strictly positive real number, so Level 1 can never contain an opposite pair (and $0$ cannot even form a distinct pair since $-0 = 0$). Forced back to isolated evaluation at Level 1, the quadratic work only drops by roughly a factor of $2$ (from $56$ to $32$ mults at $n = 8$, and from $9900$ to $5000$ at $n = 100$).",
+   "why": "On the real line, squaring any nonzero number destroys its sign and lands strictly to the right of $0$, whereas to pair points as negatives again at Level 1 we would need some squares to land strictly negative."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "The real number line can sustain at most **one** level of recursive halving. Formally, for every nonzero $x \\in \\mathbb{R}$, we have $x^2 > 0$, so after a single level of squaring every point in $\\{x_0^2, x_1^2, \\dots, x_{n/2 - 1}^2\\}$ is strictly positive; two positive real numbers $u, v > 0$ satisfy $u + v > 0$ and can never form an opposite pair $u = -v$ (and $x = 0$ cannot pair with a distinct negative since $-0 = 0$, leaving all remaining squares strictly positive)."
+  },
+  {
+   "id": "C5",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "Because the recursion dies after one level on $\\mathbb{R}$ and must fall back to $\\Theta((n/2)^2)$ isolated evaluation on both $P_{\\text{even}}$ and $P_{\\text{odd}}$, the total cost is\n$$2 \\cdot \\Theta\\!\\left((n/2)^2\\right) + O(n) = \\frac{1}{2}\\,\\Theta(n^2) + O(n) = \\Theta(n^2).$$\nThus no set of real points can use opposite-pair halving to reach $O(n \\log n)$; on $\\mathbb{R}$, the trick buys only a constant factor-of-$2$ speedup."
+  },
+  {
+   "id": "I3",
+   "kind": "idea",
+   "from": [
+    "C4",
+    "C5"
+   ],
+   "we can": "Our backward check showed the exact property we are missing: to keep opposite pairs alive across all $\\log_2 n$ levels of recursion, we need numbers whose squares can be negative (like $x^2 = -1$ so that Level 1 can be $\\{1, -1\\}$). Since $\\mathbb{R}$ forbids $x^2 < 0$, achieving $O(n \\log n)$ means stepping off the real number line into a number system where $x^2 = -1$ has solutions—the complex numbers."
+  }
+ ],
+ "shape_problems": []
+}

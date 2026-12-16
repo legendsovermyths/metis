@@ -1,0 +1,64 @@
+[lens]
+  saved out/lens.json
+[lens_pick]
+  saved out/lens_pick.json
+[argument]
+Traceback (most recent call last):
+  File "/Users/anirudhsingh/Desktop/Projects/Metis/temp/explainer_lab/pipeline.py", line 161, in <module>
+    RUN[s]()
+    ~~~~~~^^
+  File "/Users/anirudhsingh/Desktop/Projects/Metis/temp/explainer_lab/pipeline.py", line 91, in st_argument
+    save("argument", ask_json(prompt("argument"), argument_input(), "argument"))
+                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/anirudhsingh/Desktop/Projects/Metis/temp/explainer_lab/llm.py", line 90, in ask_json
+    raw = _text(resp)
+  File "/Users/anirudhsingh/Desktop/Projects/Metis/temp/explainer_lab/llm.py", line 50, in _text
+    raise RuntimeError(f"no text in response: {json.dumps(resp)[:500]}")
+RuntimeError: no text in response: {"candidates": [{"content": {"role": "model", "parts": [{"text": ""}]}, "finishReason": "CONTINUATION", "continuationToken": "AY89a19lF9/XXIzps0dpeps3Nz5j/minQ/HDZYK4LlCgxvRqjTN7JXq53r3f5pS3ybMFtVtOpNETqKMlOvsqRLuFiGYGC9MZhkvkCvENECXsj0YnmTWHZwMoB1zBs3tckY6OS4TruUux1I8mhapZllTpx/gKYFT9B/FTkems7aE7wKjtDtiFcucfyDbFF0Qfmdrzouy7P9epq8A3D2geNUMxr8qhG9g+yadeKnhBj1RGDoml5IyTxWlw4Ak3mpybHgfslKo1Bk5o96X9JR4N8Klp21Cz5F7RFbEizADfnH7ZuVypD9FG1Y+ObmPwWIGap3ivzUxLdSY3ypnLqhIGPvU4Pu1SyTp8NthlVk6poNPkV2BUtPUKHS
+[skeleton]
+  saved out/skeleton.json
+[argument]
+  wrote 8 nodes
+  saved out/argument.json
+[critique]
+Traceback (most recent call last):
+  File "/Users/anirudhsingh/Desktop/Projects/Metis/temp/explainer_lab/pipeline.py", line 197, in <module>
+    RUN[s]()
+    ~~~~~~^^
+  File "/Users/anirudhsingh/Desktop/Projects/Metis/temp/explainer_lab/pipeline.py", line 130, in st_critique
+    review = ask_json(prompt("critic"), base() + sec("Argument", nodes), f"critic_{r}")
+  File "/Users/anirudhsingh/Desktop/Projects/Metis/temp/explainer_lab/llm.py", line 90, in ask_json
+    raw = _text(resp)
+  File "/Users/anirudhsingh/Desktop/Projects/Metis/temp/explainer_lab/llm.py", line 50, in _text
+    raise RuntimeError(f"no text in response: {json.dumps(resp)[:500]}")
+RuntimeError: no text in response: {"candidates": [{"content": {"role": "model", "parts": [{"text": ""}]}, "finishReason": "CONTINUATION", "continuationToken": "AY89a1+lYVJOZKAqkl6D35dzPOyQA8yCoc5iF2RCv16Ld/FBq/HmJXOi7LWzhz1OJvUDtm0y3F7T3i/wi/g2a2Rug5Q5PUC3MaaSPCjdF5qZ/d9fJ/hHChzngX7oV6nZjHFOHysb6ymdbtbXd2y4W0L+sCUdJNKVu5RzAB0uuaLDBxRaLm/wAomFj0eSypPwA57fcfCAWINBrYgall78UIsZaScugEUktd2oKUYgsdYeVruVAlpTbAAq/Qwjhvfn3HnIbNoh8dwD6TpQF7he1lMR+eHvympnVhzXExgt3phPW2XM9dT1JS0f2bnkzAuh0x/m09iiP4rD0t2xc69X34QLEJwWRLXC5cR4KLtnFglflGLiPCoPKT
+[critique]
+  round 1: 5 issues, 3 major, 0 structural
+  saved out/critique.json
+  round 2: 6 issues, 5 major, 1 structural
+Traceback (most recent call last):
+  File "/Users/anirudhsingh/Desktop/Projects/Metis/temp/explainer_lab/pipeline.py", line 200, in <module>
+    RUN[s]()
+    ~~~~~~^^
+  File "/Users/anirudhsingh/Desktop/Projects/Metis/temp/explainer_lab/pipeline.py", line 143, in st_critique
+    fixed = ask_json(prompt("skeleton") + "\n\n" + prompt("fix"),
+                     argument_input() + sec("Your plan", plan_only(nodes))
+                     + sec("The written argument", nodes) + sec("Review", issues), f"replan_{r}")
+  File "/Users/anirudhsingh/Desktop/Projects/Metis/temp/explainer_lab/llm.py", line 91, in ask_json
+    raw = _text(resp)
+  File "/Users/anirudhsingh/Desktop/Projects/Metis/temp/explainer_lab/llm.py", line 50, in _text
+    raise RuntimeError(f"no text in response: {json.dumps(resp)[:500]}")
+RuntimeError: no text in response: {"candidates": [{"content": {"role": "model", "parts": [{"text": ""}]}, "finishReason": "CONTINUATION", "continuationToken": "AY89a1920ScDwqx65knpKJtub1aqRWTxjS/gXAn+W55GEHFbzHhYXuv/AB+1pF6SFuBViltVyvMCCLIAUsxhV6pgdaeBTq28xMoM2uJ1kFxwM/IiTv29vcoBZpXxpiL8LGHaWC6Zu9gRVn8F8RQKgXxHQtdOulJj0VVgVpVcs3+OU0FTqGCFOhayIMLggpC8/ubTRgzWLv5xZxnBowlLhLrfMuv69K096dIPw2KqzQgje1uvygvOWwBJQpIwQWkzk8YD2uA0mWcqFKgl8kHDvGcuQq6RZ7b8QLRBSRQOPmB1FdQUAN37P7cDX5pCRZNd/mh+8Gpg/kWLrqt1E7qNw9pVdUB39V2Dk6+f4XiVvRsfgpcxNn20fH
+[critique]
+  saved out/critique.json
+  round 3: 3 issues, 0 major
+  saved out/critique.json
+[narrate]
+  8 steps
+  saved out/narrate.json
+[skeptic]
+  saved out/skeptic.json
+[revise]
+  revised 5 of 8 steps
+  saved out/revise.json
+done. build the viewer with: .venv/bin/python viewer.py

@@ -1,0 +1,153 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Take $A(x) = 1 + 2x$ and $B(x) = 3 + x$ (both degree $1$).\n\n- **Addition in coefficient form:** $(A + B)(x) = (1 + 3) + (2 + 1)x = 4 + 3x$. Only matching powers combine ($2$ additions).\n- **Multiplication in coefficient form:**\n  - $c_0 = a_0 b_0 = 1 \\cdot 3 = 3$\n  - $c_1 = a_0 b_1 + a_1 b_0 = 1 \\cdot 1 + 2 \\cdot 3 = 7$\n  - $c_2 = a_1 b_1 = 2 \\cdot 1 = 2$\n  - So $C(x) = A(x)B(x) = 3 + 7x + 2x^2$.\n\nEvery coefficient of $A$ multiplied every coefficient of $B$: $2 \\times 2 = 4$ multiplications here, and for degree $d$ (which has $d + 1$ coefficients), every term $a_i x^i$ pairs with every term $b_j x^j$ to feed into $c_k = \\sum_{i+j=k} a_i b_j$, forcing $(d + 1)^2$ pairings.",
+   "why": "I want to see concretely why coefficient multiplication takes $\\Theta(d^2)$ time while addition is only $O(d)$."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Instead of expanding symbols, evaluate $A(x) = 1 + 2x$, $B(x) = 3 + x$, $(A+B)(x) = 4 + 3x$, and $C(x) = 3 + 7x + 2x^2$ at a few numbers, say $x = 0, 1, 2$:\n\n- At $x = 0$: $A(0) = 1$, $B(0) = 3$.\n  - Sum: $1 + 3 = 4$, and $(A+B)(0) = 4$.\n  - Product: $1 \\cdot 3 = 3$, and $C(0) = 3$.\n- At $x = 1$: $A(1) = 3$, $B(1) = 4$.\n  - Sum: $3 + 4 = 7$, and $(A+B)(1) = 4 + 3 = 7$.\n  - Product: $3 \\cdot 4 = 12$, and $C(1) = 3 + 7 + 2 = 12$.\n- At $x = 2$: $A(2) = 5$, $B(2) = 5$.\n  - Sum: $5 + 5 = 10$, and $(A+B)(2) = 4 + 6 = 10$.\n  - Product: $5 \\cdot 5 = 25$, and $C(2) = 3 + 14 + 8 = 25$.\n\nAt each $x$-value, computing $C(x)$ from $A(x)$ and $B(x)$ took just **one** multiplication—no cross-terms at all.",
+   "why": "Since multiplying coefficient arrays mixes every entry with every other entry, I want to check what happens when we look at the polynomials as functions evaluated at concrete numbers instead."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1",
+    "R2"
+   ],
+   "see": "In coefficient form (R1), multiplication is slow because different powers of $x$ mix into cross-terms like $a_0 b_1 + a_1 b_0$. When we instead look at the values of $A$ and $B$ at the same inputs $x = 0, 1, 2$ (R2), every cross-term disappears: both addition and multiplication happen directly entry-by-entry.",
+   "why": "At a fixed input $x_k$, a polynomial is just a single number, so if $(AB)(x_k)$ did not equal $A(x_k) \\cdot B(x_k)$, plugging $x_k$ in before multiplying would disagree with plugging $x_k$ in after multiplying."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "If two polynomials $A$ and $B$ are represented by their values at the **exact same** $n$ inputs $x_0, x_1, \\dots, x_{n-1}$—that is, as pairs $\\{(x_k, A(x_k))\\}_{k=0}^{n-1}$ and $\\{(x_k, B(x_k))\\}_{k=0}^{n-1}$—then the values of $A + B$ and $A \\cdot B$ at those same inputs are given pointwise by $(A + B)(x_k) = A(x_k) + B(x_k)$ and $(AB)(x_k) = A(x_k) \\cdot B(x_k)$. Both operations perform exactly $n$ arithmetic operations, taking strictly $O(n)$ time."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1"
+   ],
+   "we can": "Use a list of coordinate pairs $\\{(x_k, P(x_k))\\}$—called the **point-value representation**—as our alternative representation of a polynomial! Before we rely on it, we must figure out how many points are needed to pin down a polynomial of degree at most $d$ so that no information is lost."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": "I1",
+   "work": "Test how many points pin down low-degree polynomials:\n\n- **Degree $0$ ($P(x) = a_0$):**\n  - $1$ point $(2, 5)$ forces $a_0 = 5$, so $P(x) = 5$ uniquely.\n- **Degree $1$ ($P(x) = a_0 + a_1 x$):**\n  - $1$ point $(0, 1)$ is not enough: both $1 + 2x$ and $1 + 5x$ pass through $(0, 1)$. Their difference is $3x$, which is $0$ at $x = 0$.\n  - $2$ points with a repeated $x$-value, like $(1, 3)$ and $(1, 3)$, still only give $a_0 + a_1 = 3$, satisfied by both $1 + 2x$ and $3 + 0x$.\n  - $2$ points with **distinct** $x$-values, $(0, 1)$ and $(1, 3)$, give $a_0 = 1$ and $a_0 + a_1 = 3 \\implies a_1 = 2$, uniquely recovering $A(x) = 1 + 2x$.",
+   "why": "Starting with degrees $0$ and $1$ lets me test directly how many points—and what conditions on their $x$-coordinates—are required to determine a polynomial uniquely."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": "I1",
+   "work": "Now test **degree $2$** ($P(x) = a_0 + a_1 x + a_2 x^2$) using our product $C(x) = 3 + 7x + 2x^2$:\n\n- **Only $2$ distinct points**, $(0, 3)$ and $(1, 12)$:\n  - $C(x) = 3 + 7x + 2x^2$ passes through both.\n  - $Q(x) = 3 + 9x$ (degree $\\le 2$) also gives $Q(0) = 3$ and $Q(1) = 12$.\n  - $R(x) = 3 + 8x + x^2$ also gives $R(0) = 3$ and $R(1) = 12$.\n  - Notice the difference $C(x) - Q(x) = 2x^2 - 2x = 2x(x - 1)$ is a nonzero degree-$2$ polynomial that equals $0$ at both $x = 0$ and $x = 1$.\n- **$3$ distinct points**, $(0, 3)$, $(1, 12)$, and $(2, 25)$:\n  - $a_0 = 3$\n  - $a_0 + a_1 + a_2 = 12 \\implies a_1 + a_2 = 9$\n  - $a_0 + 2a_1 + 4a_2 = 25 \\implies 2a_1 + 4a_2 = 22 \\implies a_1 + 2a_2 = 11$\n  - Subtracting gives $a_2 = 2$, then $a_1 = 7$, $a_0 = 3$, uniquely recovering $C(x) = 3 + 7x + 2x^2$.",
+   "why": "I want to see whether the pattern continues to degree $2$ and understand what specifically allows multiple polynomials to share too few points."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R3",
+    "R4"
+   ],
+   "see": "Degree $0$ needed $1$ point, degree $1$ needed $2$ distinct points, and degree $2$ needed $3$ distinct points. Whenever we used $d$ or fewer points (or repeated an $x$-value), multiple polynomials of degree at most $d$ fit the data because their difference could vanish at all of those $x$-values—like $3x$ at $x=0$ in R3 and $2x(x-1)$ at $x=0, 1$ in R4.",
+   "why": "If two different polynomials of degree at most $d$ agreed at $d + 1$ distinct points, their difference would be a nonzero polynomial of degree at most $d$ that hits zero $d + 1$ times, which is impossible because a degree-$d$ polynomial can only have at most $d$ roots."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "**Uniqueness of point-value form:** Given $d + 1$ distinct inputs $x_0, x_1, \\dots, x_d$ and outputs $y_0, y_1, \\dots, y_d$, there is **at most one** polynomial $P(x)$ of degree at most $d$ with $P(x_k) = y_k$ for all $k$.\n\n*Proof:* Suppose $P$ and $Q$ both have degree at most $d$ and agree at all $d + 1$ distinct points. Let $D(x) = P(x) - Q(x)$. Then $\\deg(D) \\le d$, yet $D(x_k) = 0$ for all $d + 1$ distinct inputs $x_k$. Since a nonzero polynomial of degree at most $d$ can have at most $d$ roots, $D(x)$ must be identically zero, so $P(x) = Q(x)$.\n\nMoreover, $m \\le d$ points are never enough: adding any nonzero multiple of $\\prod_{j=0}^{m-1}(x - x_j)$ produces a different polynomial of degree at most $d$ with the exact same values at all $m$ points."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C1",
+    "C2"
+   ],
+   "we can": "Combine pointwise multiplication (C1) with the uniqueness threshold (C2) and test how many shared points we actually need to store $A$ and $B$ so that their **product** $C(x) = A(x)B(x)$ is uniquely determined."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": "I2",
+   "work": "Test multiplying two degree-$d$ polynomials in point-value form for $d = 1$ and $d = 2$:\n\n- **Case $d = 1$:** $A(x) = 1 + 2x$ and $B(x) = 3 + x$. Individually, each only needs $2$ points.\n  - Try storing only $2$ shared points at $x = 0, 1$: $A \\to (1, 3)$, $B \\to (3, 4)$, so $C = AB \\to (3, 12)$. This fails to pin down $C$: both $3 + 7x + 2x^2$ and $3 + 9x$ hit $(0, 3)$ and $(1, 12)$.\n  - Store $3$ shared points at $x = 0, 1, 2$: $A \\to (1, 3, 5)$, $B \\to (3, 4, 5)$, so $C \\to (3, 12, 25)$. Since $\\deg(C) = 1 + 1 = 2$, $3$ points uniquely determine $C(x) = 3 + 7x + 2x^2$.\n- **Case $d = 2$:** $A(x) = 1 + x^2$ and $B(x) = 1 + 2x^2$, so $C(x) = 1 + 3x^2 + 2x^4$ (degree $2 + 2 = 4$). Individually, $A$ and $B$ only need $3$ points.\n  - Try $3$ shared points $x = -1, 0, 1$: $A \\to (2, 1, 2)$, $B \\to (3, 1, 3)$, so $C \\to (6, 1, 6)$. Ambiguous! The quadratic $1 + 5x^2$ also hits $(-1, 6), (0, 1), (1, 6)$.\n  - Try $4$ shared points $x = -1, 0, 1, 2$: $A(2) = 5, B(2) = 9 \\implies C(2) = 45$. Still ambiguous! Adding $x(x+1)(x-1)(x-2)$ gives a different degree-$4$ polynomial agreeing at all $4$ points.\n  - Try $5$ shared points $x = -2, -1, 0, 1, 2$: $A(-2) = 5, B(-2) = 9 \\implies C(-2) = 45$. With $5 = 4 + 1$ distinct points, $C(x) = 1 + 3x^2 + 2x^4$ is uniquely determined.",
+   "why": "Since $A$ and $B$ each only need $d + 1$ points on their own, I want to check whether $d + 1$ points are enough for their product or if we have to evaluate them at extra points."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R5"
+   ],
+   "see": "Storing only $d + 1$ points for $A$ and $B$ is not enough to identify their product $C = AB$: for $d = 1$ we needed $3$ shared points instead of $2$, and for $d = 2$ we needed $5$ shared points instead of $3$ (even $4$ was not enough).",
+   "why": "Multiplying two polynomials adds their degrees, so if we don't evaluate $A$ and $B$ at enough shared points to cover the higher degree of their product, the pointwise product will be too short to uniquely pin down $C$."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "For polynomials $A$ of degree $d_A$ and $B$ of degree $d_B$, their product $C = AB$ has degree $d_A + d_B$, so uniquely determining $C$ requires evaluating $A$ and $B$ at the exact same $n \\ge d_A + d_B + 1$ distinct points. In particular, for two degree-$d$ polynomials, the **exact minimum** number of entries needed is $n = 2d + 1$ shared distinct points. Using $2d + 1$ points, both pointwise addition and pointwise multiplication take $2d + 1 = O(d)$ arithmetic operations."
+  },
+  {
+   "id": "I3",
+   "kind": "idea",
+   "from": [
+    "C2"
+   ],
+   "we can": "Check the other half of losslessness: uniqueness (C2) proves two polynomials cannot collide on $d + 1$ distinct points, so no information is lost when evaluating. To show that **every** list of $d + 1$ target values actually defines a degree-$\\le d$ polynomial (existence)—and to see how to recover the polynomial without solving a giant linear system—let's try building simple degree-$d$ \"switch\" polynomials that equal $1$ at one chosen $x_k$ and $0$ at every other $x_j$."
+  },
+  {
+   "id": "R6",
+   "kind": "rough",
+   "from": "I3",
+   "work": "Build degree-$2$ switch polynomials for $x_0 = 0, x_1 = 1, x_2 = 2$, and use them to recover the polynomial through $(0, 3)$, $(1, 12)$, $(2, 25)$:\n\n- **Switch $L_0(x)$ ($1$ at $x=0$, and $0$ at $x=1, 2$):**\n  - Start with $(x - 1)(x - 2)$ so it vanishes at $1$ and $2$. At $x = 0$, this equals $(0 - 1)(0 - 2) = 2$, so divide by $2$:\n    $$L_0(x) = \\frac{(x - 1)(x - 2)}{(0 - 1)(0 - 2)} = \\frac{(x - 1)(x - 2)}{2}$$\n  - Check: $L_0(0) = 1$, $L_0(1) = 0$, $L_0(2) = 0$.\n- **Switch $L_1(x)$ ($1$ at $x=1$, and $0$ at $x=0, 2$):**\n  - Start with $(x - 0)(x - 2)$. At $x = 1$, this equals $(1 - 0)(1 - 2) = -1$, so divide by $-1$:\n    $$L_1(x) = \\frac{(x - 0)(x - 2)}{(1 - 0)(1 - 2)} = -x(x - 2)$$\n  - Check: $L_1(0) = 0$, $L_1(1) = 1$, $L_1(2) = 0$.\n- **Switch $L_2(x)$ ($1$ at $x=2$, and $0$ at $x=0, 1$):**\n  - $$L_2(x) = \\frac{(x - 0)(x - 1)}{(2 - 0)(2 - 1)} = \\frac{x(x - 1)}{2}$$\n  - Check: $L_2(0) = 0$, $L_2(1) = 0$, $L_2(2) = 1$.\n- **Combine with targets $y_0 = 3, y_1 = 12, y_2 = 25$:**\n  $$P(x) = 3 L_0(x) + 12 L_1(x) + 25 L_2(x)$$\n  - Check values immediately: $P(0) = 3(1) + 0 + 0 = 3$, $P(1) = 0 + 12(1) + 0 = 12$, $P(2) = 0 + 0 + 25(1) = 25$.\n  - Expand to check coefficients:\n    $$P(x) = \\left(\\frac{3}{2}x^2 - \\frac{9}{2}x + 3\\right) + (-12x^2 + 24x) + \\left(\\frac{25}{2}x^2 - \\frac{25}{2}x\\right) = 3 + 7x + 2x^2$$\n  - It recovers our exact product $C(x) = 3 + 7x + 2x^2$!",
+   "why": "Trying the switch-polynomial idea on our actual three points $(0, 3), (1, 12), (2, 25)$ lets me see if the construction works cleanly and reproduces $C(x)$."
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "from": [
+    "R6"
+   ],
+   "see": "For each point $x_k$, multiplying $(x - x_j)$ over all $j \\neq k$ automatically creates a degree-$d$ polynomial that vanishes at every other input, and dividing by the constant $\\prod_{j \\neq k}(x_k - x_j)$ normalizes its value at $x_k$ to $1$. Scaling each switch polynomial by its target $y_k$ and summing builds a polynomial of degree at most $d$ that hits every target point without any term interfering with the others.",
+   "why": "Because all the $x$-values are distinct, none of the denominators $x_k - x_j$ can be zero, and if any other term failed to vanish at $x_m$, the sum at $x_m$ would be corrupted instead of returning exactly $y_m$."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O4"
+   ],
+   "so": "**Existence (Lagrange interpolation) and losslessness:** Given any $d + 1$ distinct inputs $x_0, x_1, \\dots, x_d$ and any target values $y_0, y_1, \\dots, y_d$, the polynomial\n$$P(x) = \\sum_{k=0}^{d} y_k \\prod_{\\substack{j=0 \\\\ j \\neq k}}^{d} \\frac{x - x_j}{x_k - x_j}$$\nis well-defined (distinct $x_k$ guarantee nonzero denominators), has degree at most $d$, and satisfies $P(x_k) = y_k$ for all $k$. Together with uniqueness (C2), this proves a one-to-one correspondence between coefficient vectors of degree at most $d$ and point-value vectors at any $d + 1$ distinct points—so **no information is lost** in switching between the two representations."
+  },
+  {
+   "id": "I4",
+   "kind": "idea",
+   "from": [
+    "C1",
+    "C2",
+    "C3",
+    "C4"
+   ],
+   "we can": "Turn this lossless equivalence into a three-step **Evaluate–Multiply–Interpolate** blueprint for multiplying two polynomials given in coefficient form:\n1. **Evaluate:** Convert $A$ and $B$ from coefficient form to point-value form at $n \\ge \\deg(A) + \\deg(B) + 1$ (for two degree-$d$ polynomials, $n = 2d + 1$) shared distinct points.\n2. **Multiply:** Compute $C(x_k) = A(x_k) \\cdot B(x_k)$ for $k = 0, \\dots, n - 1$ in strictly $O(n)$ time.\n3. **Interpolate:** Convert the $n$ point-values of $C$ back into coefficient form, which is guaranteed to recover the unique exact product.\n\nThe multiplication step is now linear, so beating $\\Theta(d^2)$ overall comes down entirely to finding fast algorithms for Steps 1 and 3."
+  }
+ ],
+ "shape_problems": []
+}

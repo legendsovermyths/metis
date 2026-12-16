@@ -1,0 +1,168 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Ignore wildcards first and test a tiny 3-letter alphabet `a = 1, b = 2, c = 3` with text $T = \\text{`cabbac`}$ ($[3, 1, 2, 2, 1, 3]$) and pattern $P = \\text{`ab`}$ ($[1, 2]$).\n\nReversing $P$ as in L8 gives $A(x) = 3 + 1x + 2x^2 + 2x^3 + 1x^4 + 3x^5$ and $B(x) = 2 + 1x$. For each starting index $i$, the sliding dot product is $c_{1+i} = a_i \\cdot 1 + a_{i+1} \\cdot 2$:\n- $i = 0$ (`ca`, mismatch): $3\\cdot 1 + 1\\cdot 2 = 5$\n- $i = 1$ (`ab`, **match**): $1\\cdot 1 + 2\\cdot 2 = 5$\n- $i = 2$ (`bb`, mismatch): $2\\cdot 1 + 2\\cdot 2 = 6$\n- $i = 3$ (`ba`, mismatch): $2\\cdot 1 + 1\\cdot 2 = 4$\n- $i = 4$ (`ac`, mismatch): $1\\cdot 1 + 3\\cdot 2 = 7$\n\nThe mismatch `ca` scores $5$, identical to the true match `ab`.",
+   "why": "We already know from L8 that reversing a pattern turns a sliding dot product into a single polynomial multiplication, so let's see if mapping letters directly to integers lets us spot exact matches."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": [
+    "R1"
+   ],
+   "work": "Keep `a = 1, b = 2, c = 3`, but encode text letters as $f(c) = c$ and pattern letters as $g(c) = 1/c$ so every matching pair multiplies to $c \\cdot (1/c) = 1$ and any match of length $m = 2$ sums to $2$.\n\nTest $P = \\text{`bb`}$ (reversed $B(x) = \\frac{1}{2} + \\frac{1}{2}x$) against $T = \\text{`acbb`}$ ($A(x) = 1 + 3x + 2x^2 + 2x^3$). Then $c_{1+i} = a_i \\cdot \\frac{1}{2} + a_{i+1} \\cdot \\frac{1}{2}$:\n- $i = 0$ (`ac`, mismatch): $1 \\cdot \\frac{1}{2} + 3 \\cdot \\frac{1}{2} = 0.5 + 1.5 = 2$\n- $i = 1$ (`cb`, mismatch): $3 \\cdot \\frac{1}{2} + 2 \\cdot \\frac{1}{2} = 1.5 + 1 = 2.5$\n- $i = 2$ (`bb`, **match**): $2 \\cdot \\frac{1}{2} + 2 \\cdot \\frac{1}{2} = 1 + 1 = 2$\n\nEven though every matching pair contributes $1$, the mismatch `ac` still hits $2$ because $0.5 + 1.5 = 2$.",
+   "why": "In R1 different letters contributed different squares to the dot product, so let's normalize every match to contribute $1$ by using reciprocals $1/c$ in the pattern."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1",
+    "R2"
+   ],
+   "see": "In both R1 and R2, mismatches falsely produce the exact same sum as a true match: `ca` ties `ab` at $5$ ($3 + 2 = 1 + 4$), and `ac` ties `bb` at $2$ ($0.5 + 1.5 = 1 + 1$) because one mismatch gave a number bigger than $1$ ($1.5$) that compensated for the other mismatch giving a number smaller than $1$ ($0.5$).",
+   "why": "If any mismatch is allowed to contribute more than a match's value of $1$, an oversized mismatch can cancel an undersized one to hit the target sum $m$, whereas if every mismatch were strictly smaller than $1$, no combination of mismatches could ever reach $m$."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "Reversing $P$ turns the sliding dot product $c_{m-1+i} = \\sum_{j=0}^{m-1} f(T[i+j]) g(P[j])$ into the $(m-1+i)$-th coefficient of a single product $C(x) = A(x)B(x)$, where $a_i = f(T[i])$ and $b_i = g(P[m-1-i])$. To prevent false positives, we want encodings $f, g$ such that $f(x)g(x) = 1$ for every letter $x$, while every mismatch $x \\ne y$ gives a product strictly less than $1$, ensuring $c_{m-1+i} = m$ if and only if every position matches."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1"
+   ],
+   "we can": "Try assigning distinct real numbers $f(x)$ with $g(x) = 1/f(x)$ so that every mismatch product $f(x)/f(y)$ stays strictly below $1$, and see how many letters fit on the real line."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": [
+    "I1"
+   ],
+   "work": "Start by fixing $f(\\text{`a`}) = 1$, so $g(\\text{`a`}) = 1$.\n- Try $f(\\text{`b`}) = 2$ ($g(\\text{`b`}) = 0.5$): $f(\\text{`a`})g(\\text{`b`}) = 0.5 < 1$, **but** $f(\\text{`b`})g(\\text{`a`}) = 2 > 1$. Fails.\n- Try $f(\\text{`b`}) = -1$ ($g(\\text{`b`}) = -1$): $f(\\text{`a`})g(\\text{`b`}) = -1 < 1$ and $f(\\text{`b`})g(\\text{`a`}) = -1 < 1$. Works for $2$ letters!\n- Now try adding a third letter `c` with any real number $f(\\text{`c`}) = r \\notin \\{1, -1\\}$ and $g(\\text{`c`}) = 1/r$:\n  - $r = 0.5$: $f(\\text{`a`})g(\\text{`c`}) = 1 / 0.5 = 2 > 1$.\n  - $r = -0.5$: $f(\\text{`b`})g(\\text{`c`}) = (-1)/(-0.5) = 2 > 1$.\n  - $r = 3$: $f(\\text{`c`})g(\\text{`a`}) = 3 / 1 = 3 > 1$.\n  - $r = -3$: $f(\\text{`c`})g(\\text{`b`}) = (-3)/(-1) = 3 > 1$.\n\nEvery third real number creates a mismatch product greater than $1$.",
+   "why": "Let's test concrete real values for two and three letters to see if we can keep all mismatch ratios $f(x)/f(y)$ below $1$."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R3"
+   ],
+   "see": "On the real line, $+1$ and $-1$ both work together because each has absolute value $1$, whereas every third real number $r \\notin \\{1, -1\\}$ produces a mismatch product strictly greater than $1$ against either $+1$ or $-1$.",
+   "why": "Since the two opposite mismatch ratios $f(x)/f(y)$ and $f(y)/f(x)$ multiply to $1$, avoiding a ratio above $1$ forces all letter values to have absolute value $1$, and the real line only has two such numbers."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "Keeping every pairwise product bounded in magnitude by $1$ while satisfying $f(x)g(x) = 1$ requires $|f(x)| = 1$ and $g(x) = f(x)^{-1}$ for every letter $x$. Over $\\mathbb{R}$, $|z| = 1$ has only two solutions ($\\pm 1$), which is not enough for a $26$-letter alphabet."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C2"
+   ],
+   "we can": "Move from the real line to the complex unit circle $|z| = 1$—where we already have as many roots of unity as we want and where FFT naturally operates—mapping each letter to a distinct point $z = \\cos\\theta + i\\sin\\theta$ in the text and its inverse (conjugate) $\\bar{z} = \\cos\\theta - i\\sin\\theta$ in the reversed pattern."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": [
+    "I2"
+   ],
+   "work": "Test a 4-letter alphabet `{a, b, c, d}` placed on the unit circle at the 4th roots of unity:\n- Text $f$: `a` $\\mapsto 1$, `b` $\\mapsto i$, `c` $\\mapsto -1$, `d` $\\mapsto -i$.\n- Reversed pattern $g = \\bar{f}$: `a` $\\mapsto 1$, `b` $\\mapsto -i$, `c` $\\mapsto -1$, `d` $\\mapsto i$.\n\nPairwise products $f(x)g(y)$:\n- Matches: $1(1) = 1$, $i(-i) = 1$, $(-1)(-1) = 1$, $(-i)(i) = 1$.\n- Sample mismatches: `a,b` $\\to 1(-i) = -i$ (real part $0$); `c,b` $\\to (-1)(-i) = i$ (real part $0$); `a,c` $\\to 1(-1) = -1$ (real part $-1$).\n\nRetry the R2 trap $P = \\text{`bb`}$ ($B(x) = -i - ix$) against $T = \\text{`acbb`}$ ($A(x) = 1 - x + ix^2 + ix^3$):\n- $i = 0$ (`ac`, mismatch): $1(-i) + (-1)(-i) = -i + i = 0$\n- $i = 1$ (`cb`, mismatch): $(-1)(-i) + i(-i) = i + 1 = 1 + i$\n- $i = 2$ (`bb`, **match**): $i(-i) + i(-i) = 1 + 1 = 2$\n\nOnly the true match `bb` gives $2$.",
+   "why": "Let's test complex unit-circle encoding on 4 letters first—especially on the `ac` vs `bb` trap that broke R2—to see how matches and mismatches behave."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": [
+    "I2"
+   ],
+   "work": "Test a 6-letter alphabet placed every $60^\\circ$ ($\\frac{2\\pi}{6}$) on the unit circle so some mismatches have *positive* real parts:\n- `a` ($0^\\circ$): $1$; `b` ($60^\\circ$): $\\frac{1}{2} + \\frac{\\sqrt{3}}{2}i$; `f` ($300^\\circ$): $\\frac{1}{2} - \\frac{\\sqrt{3}}{2}i$.\n\nMatch $P = \\text{`aa`}$ (reversed $B(x) = 1 + x$) against $T = \\text{`bfaa`}$ ($A(x) = (\\frac{1}{2} + \\frac{\\sqrt{3}}{2}i) + (\\frac{1}{2} - \\frac{\\sqrt{3}}{2}i)x + x^2 + x^3$):\n- $i = 0$ (`bf`, two mismatches with opposite angles): $(\\frac{1}{2} + \\frac{\\sqrt{3}}{2}i)\\cdot 1 + (\\frac{1}{2} - \\frac{\\sqrt{3}}{2}i)\\cdot 1 = 1 + 0i = 1$\n- $i = 1$ (`fa`, one mismatch, one match): $(\\frac{1}{2} - \\frac{\\sqrt{3}}{2}i)\\cdot 1 + 1\\cdot 1 = 1.5 - \\frac{\\sqrt{3}}{2}i$\n- $i = 2$ (`aa`, **match**): $1\\cdot 1 + 1\\cdot 1 = 2$\n\nEven when the two mismatches in `bf` cancel their imaginary parts completely, their real parts only add to $0.5 + 0.5 = 1 < 2$. And increasing from $4$ letters (R4) to $6$ letters still uses just a single pair of polynomials $A(x), B(x)$.",
+   "why": "Check whether two mismatches with positive real parts and canceling imaginary parts can fool the sum, and verify that larger alphabets still only need one polynomial product."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R4",
+    "R5"
+   ],
+   "see": "In both R4 and R5, every matching pair produces $z \\cdot \\bar{z} = 1$, while every mismatch lands on another point of the unit circle whose real part is strictly less than $1$ (such as $0$, $-1$, or $0.5$); even when imaginary parts cancel out (like `bf` vs `aa` in R5), the real part of the sum stays strictly below $m$, and packing more letters onto the unit circle never increases the number of polynomials beyond one pair.",
+   "why": "Every point on the unit circle other than $1$ lies strictly to the left of $x = 1$, so a sum of $m$ unit-circle points can only reach real part $m$ if every single point is $1$, meaning no mismatch occurred anywhere."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "Mapping the $26$ lowercase letters to integers in $\\{0, \\dots, 25\\}$, encode $T$ as $A(x) = \\sum_{i=0}^{n-1} a_i x^i$ with $a_i = \\cos(\\alpha_i) + i\\sin(\\alpha_i)$ where $\\alpha_i = \\frac{2\\pi T[i]}{26}$, and encode the reversed pattern $P$ as $B(x) = \\sum_{i=0}^{m-1} b_i x^i$ with $b_i = \\cos(\\beta_i) - i\\sin(\\beta_i)$ where $\\beta_i = \\frac{2\\pi P[m-1-i]}{26}$."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "In $C(x) = A(x)B(x)$, the coefficient $c_{m-1+i} = \\sum_{j=0}^{m-1} a_{i+j} b_{m-1-j}$ equals $\\sum_{j=0}^{m-1} (\\cos(\\alpha_{i+j} - \\beta_j) + i\\sin(\\alpha_{i+j} - \\beta_j))$, where $\\beta_j = \\frac{2\\pi P[j]}{26}$. Each match contributes $\\cos^2(\\alpha_{i+j}) + \\sin^2(\\alpha_{i+j}) = 1$, while each mismatch has $\\alpha_{i+j} \\ne \\beta_j \\pmod{2\\pi}$ and thus real part $\\cos(\\alpha_{i+j} - \\beta_j) < 1$. Hence $c_{m-1+i} = m$ if and only if $P$ matches $T$ exactly at index $i$."
+  },
+  {
+   "id": "I3",
+   "kind": "idea",
+   "from": [
+    "C4"
+   ],
+   "we can": "Bring wildcards `*` back into $P$: at a wildcard position $j$, we want the term $a_{i+j} \\cdot b_{m-1-j}$ to be completely unaffected by which letter $T[i+j]$ appears in the text, which happens if we simply set $b_{m-1-j} = 0$."
+  },
+  {
+   "id": "R6",
+   "kind": "rough",
+   "from": [
+    "I3"
+   ],
+   "work": "Test the problem's example $T = \\text{`abccaacc`}$ and $P = \\text{`a*c`}$ ($m = 3$, $x = 1$ wildcard) using the 4-letter unit-circle encoding (`a` $\\mapsto 1$, `b` $\\mapsto i$, `c` $\\mapsto -1$ for $T$; conjugates `a` $\\mapsto 1$, `b` $\\mapsto -i$, `c` $\\mapsto -1$ and `*` $\\mapsto 0$ for reversed $P$) to keep the arithmetic clean.\n\n- $A(x)$ coefficients: $a = [1, i, -1, -1, 1, 1, -1, -1]$.\n- Reversed $P = \\text{`c*a`}$ gives $B(x)$ coefficients: $b = [-1, 0, 1]$.\n- For each starting index $i \\in \\{0, \\dots, 5\\}$, $c_{2+i} = a_i(1) + a_{i+1}(0) + a_{i+2}(-1)$:\n  - $i = 0$ (`abc`, **match**): $1(1) + i(0) + (-1)(-1) = 1 + 0 + 1 = 2$\n  - $i = 1$ (`bcc`, mismatch): $i(1) + (-1)(0) + (-1)(-1) = i + 0 + 1 = 1 + i$\n  - $i = 2$ (`cca`, mismatch): $(-1)(1) + (-1)(0) + 1(-1) = -1 + 0 - 1 = -2$\n  - $i = 3$ (`caa`, mismatch): $(-1)(1) + 1(0) + 1(-1) = -1 + 0 - 1 = -2$\n  - $i = 4$ (`aac`, **match**): $1(1) + 1(0) + (-1)(-1) = 1 + 0 + 1 = 2$\n  - $i = 5$ (`acc`, **match**): $1(1) + (-1)(0) + (-1)(-1) = 1 + 0 + 1 = 2$\n\nThe value $m - x = 3 - 1 = 2$ appears at indices $0$, $4$, and $5$—the exact matches from the problem statement.",
+   "why": "Verify on the problem's own example that zeroing out wildcard coefficients makes the wildcard match any letter while keeping all non-wildcard mismatches below the new target."
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "from": [
+    "R6"
+   ],
+   "see": "In R6, setting the wildcard coefficient to $0$ makes the middle position contribute $0$ whether the text holds `a`, `b`, or `c`, leaving the two non-wildcard positions to contribute $1$ on a match and a unit-circle value with real part strictly less than $1$ on a mismatch, so $c_{2+i}$ hits $2$ exclusively at the true matches $i = 0, 4, 5$.",
+   "why": "Multiplying by $0$ erases wildcard positions from the sum without changing the unit-circle bound on the remaining $m - x$ fixed characters, so their sum can reach $m - x$ if and only if every fixed character matches."
+  },
+  {
+   "id": "C5",
+   "kind": "conclusion",
+   "from": [
+    "O4"
+   ],
+   "so": "Extend the pattern encoding by setting $b_i = 0$ whenever $P[m-1-i] = *$ (and $b_i = \\cos(\\beta_i) - i\\sin(\\beta_i)$ otherwise). If $P$ contains $x$ wildcards, then $c_{m-1+i}$ is the sum of $x$ zeros and $m - x$ unit-circle complex numbers, each with real part at most $1$ and equal to $1$ if and only if $T[i+j] = P[j]$. Thus $P$ matches $T$ at starting index $i$ if and only if $c_{m-1+i} = m - x$."
+  },
+  {
+   "id": "C6",
+   "kind": "conclusion",
+   "from": [
+    "O3",
+    "O4"
+   ],
+   "so": "Padding $A(x)$ and $B(x)$ to the next power of $2$ at least $n + m - 1$ and computing $C(x) = A(x)B(x)$ with a single complex FFT multiplication finds all matching starting indices $i \\in \\{0, \\dots, n-m\\}$ in $O(n \\log n)$ time, completely independent of the alphabet size. In floating-point arithmetic, since any single mismatch over $26$ letters reduces $\\operatorname{Re}(c_{m-1+i})$ by at least $1 - \\cos(2\\pi/26) \\approx 0.029$, checking $|c_{m-1+i} - (m - x)| < \\varepsilon$ (e.g. $\\varepsilon = 10^{-6}$) reliably identifies all matches."
+  }
+ ],
+ "shape_problems": []
+}

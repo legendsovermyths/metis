@@ -1,0 +1,274 @@
+{
+ "title": "3 Random variables and their distributions",
+ "lessons": [
+  {
+   "id": "L1",
+   "title": "Random Variables as Functions on the Sample Space",
+   "question": "Alice and Bob play coin-flipping rounds with a fixed total of 10 dollars between them (Alice starts with 4 dollars, Bob with 6, and each round the winner takes 1 dollar from the loser). Suppose you only know how to work with events—subsets of the sample space S of all possible sequences of rounds—such as the event A_{j,k} that Alice has j dollars after k rounds. Try using only events like A_{j,k} to describe: (1) Alice's wealth in euros after k rounds if 1 dollar equals 0.92 euros; (2) the difference between Alice's wealth and Bob's wealth after k rounds; and (3) the event that the game ends after exactly r rounds. Notice where event notation breaks down—you cannot multiply a set by 0.92 or subtract two sets! What mathematical object, built directly on the sample space S so that it is completely clear where the randomness comes from, lets you do ordinary arithmetic on numerical outcomes and still compute probabilities? Test your construction on a simpler experiment—two fair coin tosses with sample space S = {HH, HT, TH, TT}—by writing down explicit mappings for the number of Heads, the number of Tails, and a 1-or-0 score that records whether the first toss lands Heads.",
+   "lands_on": [
+    "Definition 3.1.1 (Random variable): given an experiment with sample space S, a random variable (r.v.) is a deterministic function X : S -> R assigning a real number X(s) to each outcome s in S.",
+    "Source of randomness: the mapping X itself is deterministic (labeling each pebble/outcome in S with a real number), while the randomness comes from choosing an outcome s in S according to the probability function P.",
+    "Example 3.1.2 (Coin tosses): expressing the number of Heads X, the number of Tails Y = 2 - X, and the 1/0 indicator I of Heads on the first toss as functions on S = {HH, HT, TH, TT}, and seeing how algebraic relations like Y = 2 - X hold pointwise for every outcome s."
+   ],
+   "why": "Trying to do algebra on events fails because events are subsets, not numbers, while a vague phrase like 'a variable with random values' hides where randomness lives and what operations are valid. To combine numerical summaries algebraically while keeping P grounded on S, the student is forced to define a random variable as a deterministic function from S to R.",
+   "uses": [],
+   "given": [
+    "Sample space S, events, and probability function P from Chapters 1 and 2."
+   ],
+   "pages": [
+    1,
+    4
+   ]
+  },
+  {
+   "id": "L2",
+   "title": "Discrete Distributions and Probability Mass Functions",
+   "question": "Roll two fair 6-sided dice. Consider three random variables on this experiment: X (the number on the top face of the first die), Z = 7 - X (the number on the bottom face of the first die), and T = X + Y (the sum of the two top faces). First, compare X and Z: for every number k, how does the probability that X equals k compare to the probability that Z equals k, and yet what is P(X = Z)? Second, suppose a friend refuses to show you the full 36-outcome sample space of an experiment, and will give you only one compact function on the real numbers that must let you answer any probability question about T—such as P(1 <= T <= 4) or P(T is even). What function do you ask for, what does {T = t} mean as an event so that taking its probability is legal, and what two criteria must every such function always satisfy?",
+   "lands_on": [
+    "Definition 3.2.1 (Discrete random variable and support): an r.v. X is discrete if P(X = a_j for some j) = 1 for a finite or countably infinite list a_1, a_2, ...; its support is the set of values x with P(X = x) > 0.",
+    "Definition 3.2.2 (Probability mass function) and 3.2.3: the PMF of a discrete r.v. X is p_X(x) = P(X = x), where {X = x} = {s in S : X(s) = x} is an event (we take probabilities of events, never P(X)).",
+    "Distinction between an r.v. and its distribution (Examples 3.2.4 and 3.2.5): different r.v.s can share the exact same PMF—such as X and 7 - X for a die roll even though P(X = 7 - X) = 0—and the PMF of the sum T of two dice is symmetric: P(T = t) = P(T = 14 - t).",
+    "Theorem 3.2.7 (Valid PMFs): a PMF p_X is positive on its support x_1, x_2, ..., zero elsewhere, and satisfies sum_j p_X(x_j) = 1.",
+    "Example 3.2.8: knowing the PMF of a discrete r.v. X determines P(X in B) for every set B of real numbers by summing p_X(x) over x in B, and hence determines the distribution of X."
+   ],
+   "why": "Comparing X with 7 - X forces the student to separate a random variable from its probability profile. Wanting to compute P(T in B) for any set B without returning to S forces them to collect the probabilities of the disjoint events {T = t} into the PMF, whose disjoint union over the support immediately yields nonnegativity and summing to 1.",
+   "uses": [
+    "L1"
+   ],
+   "given": [],
+   "pages": [
+    4,
+    9
+   ]
+  },
+  {
+   "id": "L3",
+   "title": "Bernoulli and Binomial Distributions",
+   "question": "Suppose you perform n independent flips of a biased coin that lands Heads with probability p (0 < p < 1), and let X be the total number of Heads. (a) First take n = 1: what is the PMF of X, and how does any event A in any experiment produce a random variable with this exact same PMF? (b) Now find the PMF of X for general n (try n = 4 with p = 1/3 first if helpful), identify its support, and prove that your PMF is valid by checking that it sums to 1. (c) Without doing any algebra at all—purely by reinterpreting what the coin flips are counting—determine the distribution of n - X, then verify your answer using the PMF. Use this to explain why the PMF for n = 10 and p = 1/2 is perfectly symmetric about 5.",
+   "lands_on": [
+    "Definition 3.3.1 (Bernoulli distribution): X ~ Bern(p) if P(X = 1) = p and P(X = 0) = 1 - p for 0 < p < 1, forming a family of distributions indexed by the parameter p.",
+    "Definition 3.3.2 (Indicator random variable) and Story 3.3.3 (Bernoulli trial): the indicator I_A equals 1 if A occurs and 0 otherwise, with I_A ~ Bern(P(A)), modeling success or failure in a single Bernoulli trial.",
+    "Story 3.3.4 (Binomial distribution): the number of successes X in n independent Bernoulli trials each with success probability p has the Binomial distribution X ~ Bin(n, p), with Bern(p) as the special case Bin(1, p).",
+    "Theorem 3.3.5 (Binomial PMF): P(X = k) = C(n, k) p^k (1 - p)^(n - k) for k = 0, 1, ..., n (and 0 otherwise), valid because it sums to 1 by the binomial theorem.",
+    "Theorem 3.3.7 and Corollary 3.3.8: if X ~ Bin(n, p) and q = 1 - p, then n - X ~ Bin(n, q) (proved by swapping the roles of success and failure or via PMF); consequently, for even n and p = 1/2, the distribution of X is symmetric about n/2."
+   ],
+   "why": "Enumerating all 2^n sequences is infeasible for general n, forcing the student to group outcomes by the count k of successes and multiply C(n, k) by p^k (1 - p)^(n - k). Banning algebra in part (c) forces them to see that a distribution's story—here swapping success and failure—solves structural questions cleanly without algebraic slog.",
+   "uses": [
+    "L1",
+    "L2"
+   ],
+   "given": [
+    "The notation X ~ Dist meaning 'X has distribution Dist', and the binomial theorem."
+   ],
+   "pages": [
+    10,
+    13
+   ]
+  },
+  {
+   "id": "L4",
+   "title": "Hypergeometric Distribution and Tag Symmetry",
+   "question": "Consider three scenarios: (i) You draw 5 balls without replacement from an urn of 6 white and 4 black balls and count the white balls drawn. (ii) In a forest of N elk, m are captured, tagged, and released; later n elk are recaptured at random and you count how many are tagged. (iii) You are dealt a 5-card poker hand from a standard 52-card deck and count the Aces. First, try applying the Binomial PMF from L3 to scenario (i)—why does it fail? Second, find the exact PMF for the number of white balls X drawn without replacement in a sample of size n from w white and b black balls, specify carefully which integers k lie in the support of X, and prove that the PMF sums to 1. Finally, prove without expanding a single factorial that drawing n balls from an urn of w white and b black balls gives the exact same distribution for the number of white balls drawn as drawing w balls from an urn of n white and (w + b - n) black balls.",
+   "lands_on": [
+    "Story 3.4.1 (Hypergeometric distribution): drawing n balls without replacement from an urn of w white and b black balls (all C(w + b, n) samples equally likely), the number of white balls X has distribution HGeom(w, b, n).",
+    "Theorem 3.4.2 (Hypergeometric PMF): P(X = k) = C(w, k) C(b, n - k) / C(w + b, n) for integers k satisfying 0 <= k <= w and 0 <= n - k <= b (and 0 otherwise), summing to 1 by Vandermonde's identity.",
+    "Two-sets-of-tags isomorphism (Examples 3.4.3 and 3.4.4): urn draws, elk capture-recapture HGeom(m, N - m, n), and poker Aces HGeom(4, 48, 5) share the structure of counting items carrying both of two tags where one set of tags is assigned uniformly at random.",
+    "Theorem 3.4.5 (Hypergeometric symmetry): HGeom(w, b, n) and HGeom(n, w + b - n, w) are identical distributions, proved cleanly by swapping the two sets of tags.",
+    "3.4.6 (Binomial vs. Hypergeometric): both count successes in n Bernoulli trials, but Binomial trials are independent (with replacement) whereas Hypergeometric trials are dependent (without replacement)."
+   ],
+   "why": "Trying the Binomial PMF fails immediately because sampling without replacement makes the draws dependent. Placing the urn, elk, and poker scenarios side by side and forbidding factorials in the final proof forces the student to abstract the two-sets-of-tags story and swap the two roles.",
+   "uses": [
+    "L2",
+    "L3"
+   ],
+   "given": [
+    "Vandermonde's identity from Chapter 1: sum_k C(w, k) C(b, n - k) = C(w + b, n)."
+   ],
+   "pages": [
+    13,
+    16
+   ]
+  },
+  {
+   "id": "L5",
+   "title": "Discrete Uniform Distribution and Symmetry in Sampling",
+   "question": "A hat contains 100 slips of paper numbered 1, 2, ..., 100, and 5 slips are drawn one at a time. When sampling without replacement, the first slip drawn is obviously equally likely to be any number from 1 to 100. What about the third slip drawn—or in general the jth slip drawn (1 <= j <= 5)—if you have not seen any of the other draws? Many people suspect the third draw cannot have the same distribution because two slips are already missing from the hat! Determine the exact PMF of the jth draw both with replacement and without replacement, and find a simple formula for the probability that a uniformly chosen number from any finite nonempty set C lands in a subset A of C. Then compare the probability that the number 100 is drawn at least once when sampling with replacement versus without replacement, and explain intuitively why one must be larger than the other (and only slightly larger).",
+   "lands_on": [
+    "Story 3.5.1 (Discrete Uniform distribution): choosing a number X uniformly at random from a finite nonempty set C gives X ~ DUnif(C), with PMF P(X = x) = 1/|C| for x in C and P(X in A) = |A|/|C| for any A subset of C.",
+    "Example 3.5.2 (Random slips of paper): whether sampling with or without replacement, the jth draw Y_j unconditionally has the DUnif(1, 2, ..., 100) distribution by symmetry (imagined as 5 people drawing simultaneously), even though the draws without replacement are dependent.",
+    "Comparison of finding a target slip: P(100 drawn at least once) is 1 - (99/100)^5 approx 0.049 with replacement (by complements) versus 5/100 = 0.05 without replacement (by disjointness of {Y_j = 100})."
+   ],
+   "why": "Chronological thinking makes the 3rd draw without replacement look hopelessly entangled with the first two draws. Dropping the irrelevant time order (imagining simultaneous draws) forces the symmetry insight that each individual draw is unconditionally Discrete Uniform, and directly yields the clean disjoint sum 5/100.",
+   "uses": [
+    "L2"
+   ],
+   "given": [],
+   "pages": [
+    16,
+    18
+   ]
+  },
+  {
+   "id": "L6",
+   "title": "Cumulative Distribution Functions",
+   "question": "Suppose you spin a balanced pointer on a circular dial marked continuously from 0 to 1 and record the exact real number U where it stops. What is P(U = x) for any single real number x, such as x = 0.5? Since P(U = x) = 0 for every x, the PMF collapses to the zero function and tells you nothing! Yet we want a single function F(x), defined for every real number x, that works for both continuous spins like U and discrete counts like X ~ Bin(4, 1/2), and completely specifies the distribution. (a) What event involving X and x should F(x) measure so that it works for both U and X? (b) Sketch your function F(x) for X ~ Bin(4, 1/2) across all real numbers x, paying close attention to what happens right at the integers 0, 1, 2, 3, 4 (from the left versus from the right), and explain how to recover the PMF from F and F from the PMF. (c) What universal properties must every valid F(x) satisfy? Prove them for any discrete r.v. taking values in {0, 1, 2, ...}.",
+   "lands_on": [
+    "Definition 3.6.1 (Cumulative distribution function): for any r.v. X (discrete or not), the CDF is F_X(x) = P(X <= x) for all x in R.",
+    "Example 3.6.2 (PMF and CDF conversion for discrete r.v.s): F_X(x) is the sum of p_X(t) over support values t <= x; conversely, the CDF of a discrete r.v. is a step function whose jump height at x equals p_X(x) and whose flat regions lie outside the support.",
+    "Theorem 3.6.3 (Valid CDFs): every CDF F is increasing (x_1 <= x_2 implies F(x_1) <= F(x_2)), right-continuous (F(a) = lim_{x -> a+} F(x)), and satisfies lim_{x -> -infty} F(x) = 0 and lim_{x -> infty} F(x) = 1.",
+    "Three equivalent ways to specify a discrete distribution: PMF, CDF, and story."
+   ],
+   "why": "Testing the PMF on a continuous spinner makes it identically zero, forcing the student to replace point events {X = x} with cumulative events {X <= x}. Plotting P(X <= x) for Bin(4, 1/2) makes the step-function jumps and right-continuity unavoidable and leads directly to the three axioms of a valid CDF.",
+   "uses": [
+    "L2",
+    "L3"
+   ],
+   "given": [
+    "When accumulating probability up to a threshold x, the standard convention is inclusive (<= x rather than < x); the floor notation floor(x) denotes the greatest integer <= x, and lim_{x -> a+} denotes a right-hand limit."
+   ],
+   "pages": [
+    18,
+    21
+   ]
+  },
+  {
+   "id": "L7",
+   "title": "Functions of Random Variables and Avoiding Category Errors",
+   "question": "A particle starts at 0 on a number line and takes n independent steps, each +1 (right) or -1 (left) with equal probability 1/2. Let X be the number of steps to the right, Y be the particle's final position, and D = |Y| be its distance from 0 after n steps (assume n is even, and try n = 4 first). (a) Express Y in terms of X and find the PMF of Y. A classmate claims that to get the PMF of 2X you should simply multiply the PMF of X by 2—what goes catastrophically wrong with that claim, and what actually happens to the PMF graph of 2X? (b) Now find the PMF of D = |Y| for even n. Why does the one-to-one relabeling from part (a) fail here, and what general formula gives the PMF of g(X) for any function g : R -> R? (c) Finally, how does the same idea make sense of M = max(X_1, X_2) for two fair die rolls X_1 and X_2, and what is the PMF of M?",
+   "lands_on": [
+    "Definition 3.7.1 (Function of an r.v.): for an r.v. X and g : R -> R, g(X) is the r.v. formed by composition s |-> g(X(s)).",
+    "One-to-one transformation rule and Example 3.7.2 (Random walk): expressing Y = 2X - n where X ~ Bin(n, 1/2) gives P(Y = k) = P(X = (n + k)/2) = C(n, (n + k)/2) (1/2)^n for k in {-n, 2 - n, ..., n}.",
+    "Theorem 3.7.3 (PMF of g(X)) and Example 3.7.4 (Random walk distance): for any discrete r.v. X and g : R -> R, P(g(X) = y) = sum_{x : g(x) = y} P(X = x), applied to D = |Y|.",
+    "Definition 3.7.5 (Function of two r.v.s) and Example 3.7.6: g(X, Y) maps s |-> g(X(s), Y(s)) on a common sample space, yielding the PMF of max(X, Y) for two fair dice: P(max(X, Y) = k) = (2k - 1)/36 for k = 1, ..., 6.",
+    "3.7.7 (Category errors and sympathetic magic) and Figure 3.12: distinguishing distributions, random variables, events, and numbers—multiplying X by 2 stretches the PMF horizontally rather than multiplying PMF heights by 2, and equal distributions do not imply equal random variables."
+   ],
+   "why": "Multiplying a PMF by 2 violates summing to 1, immediately exposing the category error of confusing an r.v. with its distribution. Moving from Y = 2X - n (one-to-one) to D = |Y| (two-to-one) forces summing probabilities over preimages, and max(X_1, X_2) extends composition cleanly to functions of multiple r.v.s.",
+   "uses": [
+    "L1",
+    "L2",
+    "L3"
+   ],
+   "given": [],
+   "pages": [
+    21,
+    27
+   ]
+  },
+  {
+   "id": "L8",
+   "title": "Independence of Random Variables and i.i.d.",
+   "question": "Roll two fair 6-sided dice, letting X be the first roll and Y be the second roll. Intuitively, X and Y give no information about each other, whereas X + Y and X - Y clearly do (check P(X + Y = 12, X - Y = 1) versus P(X + Y = 12)P(X - Y = 1)). (a) How should we define when two random variables X and Y are independent using probabilities of events, in a way that works for all random variables (not just discrete ones), and what simpler equivalent condition works when X and Y are discrete? (b) When you extend your definition to n random variables X_1, ..., X_n, recall that for n events we had to check pairwise, three-way, ..., up to n-way equalities; why does a single universal equality for X_1, ..., X_n automatically guarantee pairwise independence here? (c) If X and Y are independent, explain why X^2 and Y^4—or any g(X) and h(Y)—must also be independent. (d) Finally, construct a concrete pair of random variables for each of the four boxes in a 2 x 2 table: independent vs. dependent, crossed with identically distributed vs. not identically distributed.",
+   "lands_on": [
+    "Definition 3.8.1 (Independence of two r.v.s): X and Y are independent if P(X <= x, Y <= y) = P(X <= x)P(Y <= y) for all x, y in R, which for discrete r.v.s is equivalent to P(X = x, Y = y) = P(X = x)P(Y = y) for all x, y in their supports.",
+    "Definition 3.8.2 (Independence of many r.v.s) and 3.8.3: X_1, ..., X_n are independent if P(X_1 <= x_1, ..., X_n <= x_n) = prod_i P(X_i <= x_i) for all x_1, ..., x_n in R (and infinitely many r.v.s are independent if every finite subset is); letting all other x_k -> infty yields pairwise independence, though pairwise independence does not imply mutual independence.",
+    "Example 3.8.4: for two fair dice X, Y, X + Y and X - Y are dependent since P(X + Y = 12, X - Y = 1) = 0 != (1/36)(5/36).",
+    "Theorem 3.8.5 (Functions of independent r.v.s): if X and Y are independent, then any function of X is independent of any function of Y.",
+    "Definition 3.8.6 (i.i.d.) and 3.8.7 (i. vs. i.d.): random variables that are both independent and identically distributed are called i.i.d., while 'independent' and 'identically distributed' are completely unrelated properties (all four combinations occur)."
+   ],
+   "why": "Checking a single incompatible pair like (X + Y = 12, X - Y = 1) forces factorization across all thresholds, and requiring generality beyond discrete r.v.s forces the CDF formulation. Letting unneeded x_k -> infty explains why one universal equation suffices for n r.v.s, and filling the 2 x 2 grid permanently separates independence from identical distribution.",
+   "uses": [
+    "L2",
+    "L6",
+    "L7"
+   ],
+   "given": [
+    "Definition of independence of two or more events from Chapter 2."
+   ],
+   "pages": [
+    27,
+    29
+   ]
+  },
+  {
+   "id": "L9",
+   "title": "Sums of Independent Bernoulli and Binomial Random Variables",
+   "question": "Suppose Alice flips a coin with Heads probability p independently n times and counts her Heads (X), while Bob independently flips an identically biased coin m times and counts his Heads (Y). What is the distribution of their combined total X + Y? First, prove your answer directly from the PMFs of X and Y by conditioning on the value of X using the Law of Total Probability. Then find two dramatically shorter proofs of the exact same result: one by decomposing X and Y into sums of simpler building-block random variables, and another using no algebra at all. Finally, explain what goes wrong if Alice and Bob have different Heads probabilities p_1 != p_2, or if X and Y are not independent.",
+   "lands_on": [
+    "Theorem 3.8.8 (Bernoulli representation of Binomial): if X ~ Bin(n, p), we can represent X = X_1 + ... + X_n where X_1, ..., X_n are i.i.d. Bern(p) indicator r.v.s.",
+    "Theorem 3.8.9 (Sum of independent Binomials): if X ~ Bin(n, p) and Y ~ Bin(m, p) are independent, then X + Y ~ Bin(n + m, p), established by three proofs: (1) LOTP with Vandermonde's identity, (2) representation as a sum of n + m i.i.d. Bern(p) r.v.s, and (3) the Binomial story."
+   ],
+   "why": "The direct LOTP calculation works only after fighting through a convolution and invoking Vandermonde's identity. Demanding an algebraic shortcut forces the student to express Bin(n, p) as a sum of i.i.d. Bern(p) indicators, uniting Bernoulli, Binomial, and i.i.d. into one clean representation.",
+   "uses": [
+    "L3",
+    "L7",
+    "L8"
+   ],
+   "given": [
+    "Law of Total Probability from Chapter 2, and Vandermonde's identity from Chapter 1."
+   ],
+   "pages": [
+    29,
+    30
+   ]
+  },
+  {
+   "id": "L10",
+   "title": "Conditional PMFs and Conditional Independence",
+   "question": "Compare two games. In Game 1 (Matching Pennies), Alice and Bob independently flip fair pennies; let X be 1 for Heads and -1 for Tails for Alice, define Y similarly for Bob, and let Z = XY (so Z = 1 if they match and -1 if they differ). In Game 2 (Mystery Twin), you play two tennis matches against one of two identical twins chosen at random—you will not learn which twin it is until after both matches. Against Twin 1 you win each match independently with probability 1/2; against Twin 0 you win each match independently with probability 3/4. Let Z be the indicator of playing Twin 1, and let X and Y be the indicators of winning matches 1 and 2. In Game 1, are X and Y independent before learning Z, and what happens once you are told Z = 1? Now answer the exact same two questions for Game 2—explicitly check whether P(Y = 1 | X = 1) equals P(Y = 1)! Using these two games, how should we formally define the distribution of X given Z = z, and what does it mean for X and Y to be independent given Z?",
+   "lands_on": [
+    "Definition 3.8.10 (Conditional independence of r.v.s): X and Y are conditionally independent given Z if P(X <= x, Y <= y | Z = z) = P(X <= x | Z = z) P(Y <= y | Z = z) for all x, y in R and all z in the support of Z (equivalently P(X = x, Y = y | Z = z) = P(X = x | Z = z) P(Y = y | Z = z) in the discrete case).",
+    "Definition 3.8.11 (Conditional PMF): for discrete r.v.s X and Z, the conditional PMF of X given Z = z is P(X = x | Z = z) viewed as a function of x for fixed z.",
+    "Examples 3.8.12, 3.8.13, and 3.8.14: independence does not imply conditional independence (Matching Pennies; Two Friends calling), and conditional independence does not imply unconditional independence (Mystery Twin opponent, where observing X = 1 updates belief about Z and raises P(Y = 1 | X = 1))."
+   ],
+   "why": "Students routinely assume independence survives conditioning or follows from conditional independence. Juxtaposing Matching Pennies with Mystery Twin refutes both directions concretely and forces precise definitions of the conditional PMF and conditional independence given Z.",
+   "uses": [
+    "L2",
+    "L3",
+    "L8"
+   ],
+   "given": [
+    "Conditional probability and Bayes' rule from Chapter 2."
+   ],
+   "pages": [
+    30,
+    31
+   ]
+  },
+  {
+   "id": "L11",
+   "title": "Binomial to Hypergeometric by Conditioning",
+   "question": "A scientist tests a random sample of n women and m men for a disease to study whether men and women have the same disease rate. Suppose the number of diseased women is X ~ Bin(n, p_1) and the number of diseased men is Y ~ Bin(m, p_2), independently. Even under the hypothesis that there is no gender difference (p_1 = p_2 = p), there is a major obstacle: the true disease rate p is unknown! Suppose the data reveal a combined total of X + Y = r diseased people in the sample. Assuming p_1 = p_2 = p, compute the conditional PMF P(X = x | X + Y = r). What astonishing thing happens to the unknown parameter p, which named distribution from an earlier lesson unexpectedly emerges, and can you explain by a story why that distribution had to appear?",
+   "lands_on": [
+    "Example 3.9.1 (Fisher exact test): organizing the counts into a 2 x 2 table with fixed row sums (r and n + m - r) and column sums (n and m) to test whether p_1 = p_2 without knowing the common value p.",
+    "Theorem 3.9.2: if X ~ Bin(n, p) and Y ~ Bin(m, p) are independent, then the conditional distribution of X given X + Y = r is HGeom(n, m, r)—completely free of the parameter p—proved both via Bayes' rule with X + Y ~ Bin(n + m, p) and via the Hypergeometric story (all sets of r diseased people among the n + m individuals are equally likely)."
+   ],
+   "why": "Not knowing p seems to block any probability calculation until conditioning on X + Y = r forces p^r(1 - p)^(n + m - r) to cancel out via Bayes' rule and Theorem 3.8.9, unexpectedly revealing the Hypergeometric PMF and linking independent Binomials directly to the two-tags urn story.",
+   "uses": [
+    "L3",
+    "L4",
+    "L9",
+    "L10"
+   ],
+   "given": [
+    "Bayes' rule from Chapter 2."
+   ],
+   "pages": [
+    31,
+    33
+   ]
+  },
+  {
+   "id": "L12",
+   "title": "Hypergeometric to Binomial as a Limit",
+   "question": "An urn contains w white balls and b black balls, where the fraction of white balls is p = w / (w + b) = 0.4, and you draw n = 5 balls without replacement, letting X be the number of white balls drawn. Compute P(X = 2) when the total number of balls N = w + b is 10, 100, and 10,000, and compare these numbers to P(Y = 2) for Y ~ Bin(5, 0.4). Now prove mathematically that for any fixed n and p in (0, 1), if X ~ HGeom(w, b, n) and N = w + b -> infty with w / N = p fixed, then the PMF of X converges to the Bin(n, p) PMF for every k. Explain why this makes intuitive sense from the stories of the two distributions—and yet, given that in the birthday problem drawing 1,200 balls with replacement from 1,000,000 has roughly a 51% chance of at least one repeat, explain why the Binomial approximation can still be very good there.",
+   "lands_on": [
+    "Theorem 3.9.3: if X ~ HGeom(w, b, n) and N = w + b -> infty with p = w / (w + b) fixed, then P(X = k) -> C(n, k) p^k (1 - p)^(n - k), the Bin(n, p) PMF.",
+    "Algebraic proof using Theorem 3.4.5 to factor out C(n, k) and divide numerator and denominator by N^n so all 1/N terms vanish in the limit.",
+    "Story intuition and practical approximation: when N is large relative to n, sampling without replacement closely resembles sampling with replacement, and even when a few coincidences are likely (as in the birthday problem), the approximation remains accurate as long as the vast majority of draws are distinct."
+   ],
+   "why": "Numerical comparison reveals the Hypergeometric PMF approaching the Binomial PMF as N grows, and proving it forces rewriting the Hypergeometric PMF with Theorem 3.4.5 and scaling by N^n so the dependence terms O(1/N) vanish. Confronting the birthday problem sharpens intuition for when and why the approximation holds in practice.",
+   "uses": [
+    "L3",
+    "L4"
+   ],
+   "given": [
+    "The birthday problem from Chapter 1."
+   ],
+   "pages": [
+    33,
+    34
+   ]
+  }
+ ],
+ "plan_problems": []
+}

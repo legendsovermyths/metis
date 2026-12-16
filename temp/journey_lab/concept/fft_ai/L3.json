@@ -1,0 +1,160 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Start at the bottom of the recursion ($n = 1$) with the single point $\\{1\\}$ and climb upward by taking square roots:\n\n- **$n = 1$:** $\\{1\\}$. Notice $1^1 = 1$.\n- **$n = 2$:** Which complex numbers square to $1$? Solve $z^2 = 1 \\implies z \\in \\{1, -1\\}$.\n  - Opposite pair: $(1, -1)$.\n  - Squaring collapses both onto $1$, and every point satisfies $z^2 = 1$.\n- **$n = 4$:** Which complex numbers square to $1$ or $-1$?\n  - $z^2 = 1 \\implies z = 1, -1$.\n  - $z^2 = -1 \\implies z = i, -i$.\n  - Together: $\\{1, i, -1, -i\\}$.\n  - Opposite pairs: $(1, -1)$ and $(i, -i)$.\n  - Squaring collapses $\\{1, -1\\} \\to 1$ and $\\{i, -i\\} \\to -1$.\n  - Check $4$-th powers: $1^4 = 1$, $(-1)^4 = 1$, $i^4 = (i^2)^2 = (-1)^2 = 1$, $(-i)^4 = (-1)^2 = 1$. Every point satisfies $z^4 = 1$.",
+   "why": "Since squaring each level must collapse onto the level below it until reaching {1}, working backward by taking square roots directly reveals the required point sets for small n."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": [
+    "R1"
+   ],
+   "work": "Climb one more level to $n = 8$ by taking square roots of $\\{1, i, -1, -i\\}$:\n\n- $z^2 = 1 \\implies z = 1, -1$.\n- $z^2 = -1 \\implies z = i, -i$.\n- $z^2 = i$: write $z = a + bi$ with $a, b \\in \\mathbb{R}$. Then $(a + bi)^2 = (a^2 - b^2) + 2abi = i$, so $a^2 = b^2$ and $2ab = 1$. Thus $a = b = \\pm\\frac{\\sqrt{2}}{2}$, giving\n  $$z = \\frac{\\sqrt{2}}{2} + \\frac{\\sqrt{2}}{2}i \\quad\\text{and}\\quad z = -\\frac{\\sqrt{2}}{2} - \\frac{\\sqrt{2}}{2}i.$$\n- $z^2 = -i$: similarly $a^2 = b^2$ and $2ab = -1$, so $b = -a$ and $a = \\pm\\frac{\\sqrt{2}}{2}$, giving\n  $$z = -\\frac{\\sqrt{2}}{2} + \\frac{\\sqrt{2}}{2}i \\quad\\text{and}\\quad z = \\frac{\\sqrt{2}}{2} - \\frac{\\sqrt{2}}{2}i.$$\n\nTogether we get $8$ distinct points forming $4$ opposite pairs:\n$$\\left\\{1,\\; \\frac{\\sqrt{2}}{2}+\\frac{\\sqrt{2}}{2}i,\\; i,\\; -\\frac{\\sqrt{2}}{2}+\\frac{\\sqrt{2}}{2}i,\\; -1,\\; -\\frac{\\sqrt{2}}{2}-\\frac{\\sqrt{2}}{2}i,\\; -i,\\; \\frac{\\sqrt{2}}{2}-\\frac{\\sqrt{2}}{2}i\\right\\}.$$\nCheck $8$-th powers: squaring any point lands in the $n = 4$ set where $w^4 = 1$, so $(z^2)^4 = z^8 = 1$. For instance, $\\left(\\frac{\\sqrt{2}}{2}+\\frac{\\sqrt{2}}{2}i\\right)^2 = \\frac{1}{2} + i - \\frac{1}{2} = i$, and $i^4 = 1$, so $z^8 = 1$.",
+   "why": "Computing the n = 8 level explicitly checks whether opposite pairs survive beyond n = 4 and whether all points still obey a single simple equation."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1",
+    "R2"
+   ],
+   "see": "At every level we built, the point set of size $n$ consists of numbers solving $z^n = 1$: $z^1 = 1$ for $n = 1$, $z^2 = 1$ for $n = 2$, $z^4 = 1$ for $n = 4$, and $z^8 = 1$ for $n = 8$.",
+   "why": "Climbing one level upward reverses a squaring operation and doubles the exponent needed to collapse back to 1, because if a point failed to satisfy z^n = 1 then squaring it log_2(n) times could never land on 1."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "For general $n = 2^m$, the complex numbers that collapse to $\\{1\\}$ after $m = \\log_2 n$ squarings are precisely the solutions to $z^n = 1$, called the **$n$-th roots of unity**. Since $z^n - 1$ is a degree-$n$ polynomial, the polynomial root bound guarantees it has at most $n$ distinct roots in $\\mathbb{C}$."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1"
+   ],
+   "we can": "Solving square roots algebraically as $a + bi$ already got tedious at $n = 8$ and does not give us a clean formula for arbitrary $n = 2^m$. Since we know Euler's formula $e^{i\\theta} = \\cos\\theta + i\\sin\\theta$ turns multiplication into adding angles on the unit circle, we can rewrite our concrete $n = 2, 4, 8$ point sets in the form $e^{i\\theta}$ to see their geometry and extract a general formula."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": [
+    "I1"
+   ],
+   "work": "Rewrite our $n = 2, 4, 8$ point sets using $e^{i\\theta} = \\cos\\theta + i\\sin\\theta$:\n\n- **$n = 2$** (step angle $\\frac{2\\pi}{2} = \\pi$):\n  - $1 = \\cos(0) + i\\sin(0) = e^{i \\cdot 0} = (e^{i\\pi})^0$\n  - $-1 = \\cos(\\pi) + i\\sin(\\pi) = e^{i\\pi} = (e^{i\\pi})^1$\n- **$n = 4$** (step angle $\\frac{2\\pi}{4} = \\frac{\\pi}{2}$):\n  - $1 = e^{i \\cdot 0} = (e^{i\\pi/2})^0$\n  - $i = \\cos(\\frac{\\pi}{2}) + i\\sin(\\frac{\\pi}{2}) = e^{i\\pi/2} = (e^{i\\pi/2})^1$\n  - $-1 = \\cos(\\pi) + i\\sin(\\pi) = e^{i\\pi} = (e^{i\\pi/2})^2$\n  - $-i = \\cos(\\frac{3\\pi}{2}) + i\\sin(\\frac{3\\pi}{2}) = e^{i \\cdot 3\\pi/2} = (e^{i\\pi/2})^3$\n- **$n = 8$** (step angle $\\frac{2\\pi}{8} = \\frac{\\pi}{4}$, or $45^\\circ$):\n  - $1 = e^{i \\cdot 0} = (e^{i\\pi/4})^0$ ($0^\\circ$)\n  - $\\frac{\\sqrt{2}}{2} + \\frac{\\sqrt{2}}{2}i = \\cos(\\frac{\\pi}{4}) + i\\sin(\\frac{\\pi}{4}) = e^{i\\pi/4} = (e^{i\\pi/4})^1$ ($45^\\circ$)\n  - $i = e^{i \\cdot 2\\pi/4} = (e^{i\\pi/4})^2$ ($90^\\circ$)\n  - $-\\frac{\\sqrt{2}}{2} + \\frac{\\sqrt{2}}{2}i = e^{i \\cdot 3\\pi/4} = (e^{i\\pi/4})^3$ ($135^\\circ$)\n  - $-1 = e^{i \\cdot 4\\pi/4} = (e^{i\\pi/4})^4$ ($180^\\circ$)\n  - $-\\frac{\\sqrt{2}}{2} - \\frac{\\sqrt{2}}{2}i = e^{i \\cdot 5\\pi/4} = (e^{i\\pi/4})^5$ ($225^\\circ$)\n  - $-i = e^{i \\cdot 6\\pi/4} = (e^{i\\pi/4})^6$ ($270^\\circ$)\n  - $\\frac{\\sqrt{2}}{2} - \\frac{\\sqrt{2}}{2}i = e^{i \\cdot 7\\pi/4} = (e^{i\\pi/4})^7$ ($315^\\circ$)\n\nAlso test taking powers past $n - 1$:\n- For $n = 4$: $(e^{i\\pi/2})^4 = e^{2\\pi i} = 1 = (e^{i\\pi/2})^0$, and $(e^{i\\pi/2})^5 = e^{i(2\\pi + \\pi/2)} = i = (e^{i\\pi/2})^1$.\n- For $n = 8$: $(e^{i\\pi/4})^8 = e^{2\\pi i} = 1 = (e^{i\\pi/4})^0$, and $(e^{i\\pi/4})^9 = e^{i(2\\pi + \\pi/4)} = (e^{i\\pi/4})^1$.",
+   "why": "Converting the explicit points into Euler form reveals their exact angles on the unit circle and shows what happens as we keep multiplying by the first step angle."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R3"
+   ],
+   "see": "For $n = 2, 4, 8$, all $n$ points lie on the unit circle at equally spaced angles $0, \\frac{2\\pi}{n}, 2\\cdot\\frac{2\\pi}{n}, \\dots, (n-1)\\cdot\\frac{2\\pi}{n}$—the vertices of a regular $n$-gon—and every point is simply an integer power of the first positive-angle point $e^{2\\pi i / n}$.",
+   "why": "Raising a unit-circle point to the n-th power multiplies its angle by n, so landing back on 1 requires n times the angle to be a whole number of full turns 2*pi, otherwise the n-th power would stop somewhere else on the circle."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R3"
+   ],
+   "see": "Continuing to take powers of $e^{2\\pi i / n}$ beyond $n - 1$ (such as powers $4, 5$ for $n = 4$ or $8, 9$ for $n = 8$) just wraps around the circle and repeats the same values every $n$ steps.",
+   "why": "Taking n steps of angle 2*pi/n completes one full 2*pi rotation back to 1, because if it did not return to the start we would keep generating brand-new solutions to z^n = 1 past n."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "For any positive integer $n$, define the **principal $n$-th root of unity** as\n$$\\omega_n = e^{2\\pi i / n} = \\cos\\!\\left(\\frac{2\\pi}{n}\\right) + i\\sin\\!\\left(\\frac{2\\pi}{n}\\right).$$\nIts first $n$ powers $\\omega_n^k = e^{2\\pi i k / n}$ for $k = 0, 1, \\dots, n - 1$ are **all** the $n$-th roots of unity:\n1. Each satisfies $z^n = 1$, since $(\\omega_n^k)^n = e^{2\\pi i k} = \\cos(2\\pi k) + i\\sin(2\\pi k) = 1$.\n2. All $n$ points are distinct because the angles $\\frac{2\\pi k}{n}$ strictly increase across $[0, 2\\pi)$, marking the $n$ vertices of a regular $n$-gon inscribed in the unit circle. Because $z^n - 1$ has degree $n$, no other complex solutions exist."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "Powers of $\\omega_n$ are periodic modulo $n$: for every integer $k$,\n$$\\omega_n^{k + n} = \\omega_n^k \\cdot \\omega_n^n = \\omega_n^k \\cdot 1 = \\omega_n^k.$$"
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C2",
+    "C3"
+   ],
+   "we can": "Now that every point at level $n$ has a clean index label $\\omega_n^k$ that wraps modulo $n$, we can inspect our concrete levels $n = 2, 4, 8$ in index notation to discover the exact formulas governing opposite-pairing and squaring-collapse."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": [
+    "I2"
+   ],
+   "work": "Pair each root $\\omega_n^k$ with its opposite $-\\omega_n^k$ for $n = 2, 4, 8$:\n\n- **$n = 2$** ($n/2 = 1$):\n  - $\\omega_2^0 = 1$, opposite is $-1 = \\omega_2^1 = \\omega_2^{0+1}$.\n  - Halfway root: $\\omega_2^1 = e^{i\\pi} = -1$.\n- **$n = 4$** ($n/2 = 2$):\n  - $\\omega_4^0 = 1$, opposite is $-1 = \\omega_4^2 = \\omega_4^{0+2}$.\n  - $\\omega_4^1 = i$, opposite is $-i = \\omega_4^3 = \\omega_4^{1+2}$.\n  - Halfway root: $\\omega_4^2 = e^{2\\pi i (2)/4} = e^{i\\pi} = -1$.\n- **$n = 8$** ($n/2 = 4$):\n  - $\\omega_8^0 = 1$, opposite is $-1 = \\omega_8^4 = \\omega_8^{0+4}$.\n  - $\\omega_8^1 = \\frac{\\sqrt{2}}{2} + \\frac{\\sqrt{2}}{2}i$, opposite is $-\\frac{\\sqrt{2}}{2} - \\frac{\\sqrt{2}}{2}i = \\omega_8^5 = \\omega_8^{1+4}$.\n  - $\\omega_8^2 = i$, opposite is $-i = \\omega_8^6 = \\omega_8^{2+4}$.\n  - $\\omega_8^3 = -\\frac{\\sqrt{2}}{2} + \\frac{\\sqrt{2}}{2}i$, opposite is $\\frac{\\sqrt{2}}{2} - \\frac{\\sqrt{2}}{2}i = \\omega_8^7 = \\omega_8^{3+4}$.\n  - Halfway root: $\\omega_8^4 = e^{2\\pi i (4)/8} = e^{i\\pi} = -1$.",
+   "why": "Matching each root with its negative in exponent form reveals the exact index shift that produces opposite pairs."
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "from": [
+    "R4"
+   ],
+   "see": "For $n = 2, 4, 8$, negating $\\omega_n^k$ always shifts its exponent by $n/2$ ($+1$ for $n = 2$, $+2$ for $n = 4$, $+4$ for $n = 8$), because the halfway root $\\omega_n^{n/2}$ is always $-1$.",
+   "why": "Advancing by n/2 vertices around an even regular n-gon rotates by half a turn (pi radians) to the diametrically opposite point across the origin, whereas for odd n there is no vertex halfway around so opposite pairs would vanish."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O4"
+   ],
+   "so": "**Negation Property:** For any even $n \\ge 2$ and every integer $k$,\n$$\\omega_n^{k + n/2} = -\\omega_n^k.$$\n**Proof:** First evaluate $\\omega_n^{n/2} = e^{2\\pi i (n/2)/n} = e^{i\\pi} = \\cos\\pi + i\\sin\\pi = -1$. Factoring the exponent gives\n$$\\omega_n^{k + n/2} = \\omega_n^k \\cdot \\omega_n^{n/2} = \\omega_n^k \\cdot (-1) = -\\omega_n^k.$$\nGeometrically, advancing by $n/2$ steps rotates by $\\pi$ radians to the diametrically opposite vertex. Thus for any even $n$, the $n$-th roots of unity automatically partition into $n/2$ distinct opposite pairs $(\\omega_n^k, \\omega_n^{k + n/2})$ for $k = 0, 1, \\dots, n/2 - 1$."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": [
+    "I2"
+   ],
+   "work": "Square every $\\omega_n^k$ across the full descent $n = 8 \\to 4 \\to 2 \\to 1$ and write each result as a power of $\\omega_{n/2}$:\n\n- **Level $n = 8 \\to n = 4$:**\n  - $k = 0$: $(\\omega_8^0)^2 = 1^2 = 1 = \\omega_4^0$\n  - $k = 1$: $(\\omega_8^1)^2 = (e^{i\\pi/4})^2 = e^{i\\pi/2} = i = \\omega_4^1$ (check: $\\left(\\frac{\\sqrt{2}}{2}+\\frac{\\sqrt{2}}{2}i\\right)^2 = \\frac{1}{2} + i - \\frac{1}{2} = i$)\n  - $k = 2$: $(\\omega_8^2)^2 = i^2 = -1 = \\omega_4^2$\n  - $k = 3$: $(\\omega_8^3)^2 = (e^{3i\\pi/4})^2 = e^{3i\\pi/2} = -i = \\omega_4^3$ (check: $\\left(-\\frac{\\sqrt{2}}{2}+\\frac{\\sqrt{2}}{2}i\\right)^2 = \\frac{1}{2} - i - \\frac{1}{2} = -i$)\n  - $k = 4$: $(\\omega_8^4)^2 = (-1)^2 = 1 = \\omega_4^0 = \\omega_4^4$\n  - $k = 5$: $(\\omega_8^5)^2 = (-\\omega_8^1)^2 = i = \\omega_4^1 = \\omega_4^5$\n  - $k = 6$: $(\\omega_8^6)^2 = (-i)^2 = -1 = \\omega_4^2 = \\omega_4^6$\n  - $k = 7$: $(\\omega_8^7)^2 = (-\\omega_8^3)^2 = -i = \\omega_4^3 = \\omega_4^7$\n- **Level $n = 4 \\to n = 2$:**\n  - $(\\omega_4^0)^2 = (\\omega_4^2)^2 = (\\pm 1)^2 = 1 = \\omega_2^0 = \\omega_2^2$\n  - $(\\omega_4^1)^2 = (\\omega_4^3)^2 = (\\pm i)^2 = -1 = \\omega_2^1 = \\omega_2^3$\n- **Level $n = 2 \\to n = 1$:**\n  - $(\\omega_2^0)^2 = (\\omega_2^1)^2 = (\\pm 1)^2 = 1 = \\omega_1^0 = \\omega_1^1$",
+   "why": "Squaring every root in index notation across 8 -> 4 -> 2 -> 1 reveals the exact algebraic rule for (omega_n^k)^2 and how many times each root at the next level is hit."
+  },
+  {
+   "id": "O5",
+   "kind": "observation",
+   "from": [
+    "R5"
+   ],
+   "see": "At every step ($8 \\to 4$, $4 \\to 2$, $2 \\to 1$), squaring $\\omega_n^k$ leaves the exponent $k$ unchanged while halving the subscript to give $\\omega_{n/2}^k$; as $k$ runs from $0$ to $n - 1$, the first half ($0 \\le k < n/2$) sweeps through all $(n/2)$-th roots once and the second half ($n/2 \\le k < n$) repeats the exact same list a second time.",
+   "why": "Squaring doubles every angle from 2*pi*k/n to 2*pi*k/(n/2), stretching the upper semicircle [0, pi) onto the full circle [0, 2*pi) and wrapping the lower semicircle [pi, 2*pi) directly back onto the same points, whereas if the doubled angles missed the (n/2)-th roots the recursion would break after one step just as it did on the real line."
+  },
+  {
+   "id": "C5",
+   "kind": "conclusion",
+   "from": [
+    "O5"
+   ],
+   "so": "**Halving Lemma:** For any even $n \\ge 2$ and every integer $k$,\n$$(\\omega_n^k)^2 = \\omega_{n/2}^k.$$\n**Proof:** By exponent rules,\n$$(\\omega_n^k)^2 = \\left(e^{2\\pi i k / n}\\right)^2 = e^{2\\pi i (2k) / n} = e^{2\\pi i k / (n/2)} = \\omega_{n/2}^k.$$\nNow track all $n$ indices $k \\in \\{0, 1, \\dots, n - 1\\}$:\n- For $k \\in \\{0, 1, \\dots, n/2 - 1\\}$, the squares $(\\omega_n^k)^2 = \\omega_{n/2}^k$ sweep through all $n/2$ distinct $(n/2)$-th roots of unity once.\n- For $k = j + n/2$ with $j \\in \\{0, 1, \\dots, n/2 - 1\\}$, using periodicity modulo $n/2$ (or the Negation Property, $(-\\omega_n^j)^2 = (\\omega_n^j)^2$), we have\n  $$(\\omega_n^{j + n/2})^2 = \\omega_{n/2}^{j + n/2} = \\omega_{n/2}^j,$$\n  sweeping through the exact same $n/2$ roots a second time.\n\nGeometrically, doubling angles stretches $[0, \\pi)$ onto $[0, 2\\pi)$ and wraps $[\\pi, 2\\pi)$ onto $[2\\pi, 4\\pi)$, so each opposite pair $\\{\\omega_n^j, \\omega_n^{j + n/2}\\}$ collapses onto $\\omega_{n/2}^j$, covering all $(n/2)$-th roots of unity exactly twice."
+  },
+  {
+   "id": "C6",
+   "kind": "conclusion",
+   "from": [
+    "O4",
+    "O5"
+   ],
+   "so": "Combining the Negation Property and the Halving Lemma keeps the parity split alive at every depth from $n = 2^m$ down to $\\{1\\}$: at any level of size $n = 2^r \\ge 2$, $n$ is even, so the $n$-th roots of unity split into $n/2$ opposite pairs $(\\omega_n^k, \\omega_n^{k + n/2})$, and squaring them collapses those pairs two-to-one onto the $(n/2)$-th roots of unity—the exact same self-similar family at size $2^{r-1}$—repeating cleanly all the way down to $\\{1\\}$ at $n = 1$."
+  }
+ ],
+ "shape_problems": []
+}

@@ -1,0 +1,166 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Test the concrete example with weights $\\{1, 1, 2, 4\\}$ (labeling the two $1$s as $1_a, 1_b$, total weight $N = 8$). First list all $2^4 = 16$ subsets by hand and tally counts for each weight $k \\in [0, 8]$:\n\n- $k = 0$: $\\emptyset$ ($1$)\n- $k = 1$: $\\{1_a\\}, \\{1_b\\}$ ($2$)\n- $k = 2$: $\\{1_a, 1_b\\}, \\{2\\}$ ($2$)\n- $k = 3$: $\\{1_a, 2\\}, \\{1_b, 2\\}$ ($2$)\n- $k = 4$: $\\{1_a, 1_b, 2\\}, \\{4\\}$ ($2$)\n- $k = 5$: $\\{1_a, 4\\}, \\{1_b, 4\\}$ ($2$)\n- $k = 6$: $\\{1_a, 1_b, 4\\}, \\{2, 4\\}$ ($2$)\n- $k = 7$: $\\{1_a, 2, 4\\}, \\{1_b, 2, 4\\}$ ($2$)\n- $k = 8$: $\\{1_a, 1_b, 2, 4\\}$ ($1$)\n\nNow try encoding each item as an ordinary generating function: for an item of weight $w$, we can either skip it (weight $0$, $1$ way) or take it (weight $w$, $1$ way), giving $1 + x^w$. Multiply them one by one:\n\n- Item $1_a$: $1 + x$\n- Add item $1_b$: $(1 + x)(1 + x) = 1 + 2x + x^2$\n- Add item $2$: $(1 + 2x + x^2)(1 + x^2) = 1 + 2x + 2x^2 + 2x^3 + x^4$\n- Add item $4$: $(1 + 2x + 2x^2 + 2x^3 + x^4)(1 + x^4) = 1 + 2x + 2x^2 + 2x^3 + 2x^4 + 2x^5 + 2x^6 + 2x^7 + x^8$\n\nThe coefficient array $[1, 2, 2, 2, 2, 2, 2, 2, 1]$ matches our hand tally for every single $k \\in [0, 8]$ (and sums to $1 + 7 \\cdot 2 + 1 = 16 = 2^4$).",
+   "why": "I want to see how subset-sum counting behaves on the given small example and verify whether encoding each skip-or-take item decision as a polynomial reproduces the exact counts."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1"
+   ],
+   "see": "Representing each item of weight $w$ as the two-term polynomial $1 + x^w$ and multiplying all $m$ polynomials together produces a polynomial of degree $N = \\sum w_t$ whose coefficient of $x^k$ is the exact number of subsets with weight $k$.",
+   "why": "Each item is an independent binary choice whose weight adds to the running total, so multiplying $(1 + x^{w_t})$ adds exponents and multiplies counts just like branching on skip-or-take; if this failed, some valid subset would either be missed or counted under the wrong total weight."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "Given $m$ items with positive integer weights $w_1, \\dots, w_m$ summing to $N = \\sum_{t=1}^m w_t$, the ordinary generating function for 0/1 subset-sum counts is $P(x) = \\prod_{t=1}^m P_t(x)$ where $P_t(x) = 1 + x^{w_t}$ (more generally, $c$ identical copies of weight $w$ yield $1 + x^w + \\dots + x^{cw}$, and any independent DP merge is a polynomial product). The coefficient $[x^k]P(x)$ is the number of subsets of weight $k$, and $\\deg(P) = \\sum_{t=1}^m \\deg(P_t) = N$."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1"
+   ],
+   "we can": "Compute $P(x)$ in the most direct way: start with an accumulator $A(x) = 1$, multiply $A(x) \\leftarrow \\text{multiply}(A(x), P_t(x))$ for $t = 1, \\dots, m$ using FFT/NTT, and test how much work this does on $m = 10^5$ items of weight $1$ compared to standard knapsack DP."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": "I1",
+   "work": "First try $m = 8$ items of weight $1$ ($P_t(x) = 1 + x$, $N = 8$), tracking the output degree and required FFT size $n$ (smallest power of two strictly greater than the output degree) at each step:\n\n- Step 1: $\\deg(1) + \\deg(1+x) = 1 \\implies n = 2$\n- Step 2: $1 + 1 = 2 \\implies n = 4$\n- Step 3: $2 + 1 = 3 \\implies n = 4$\n- Step 4: $3 + 1 = 4 \\implies n = 8$\n- Step 5: $4 + 1 = 5 \\implies n = 8$\n- Step 6: $5 + 1 = 6 \\implies n = 8$\n- Step 7: $6 + 1 = 7 \\implies n = 8$\n- Step 8: $7 + 1 = 8 \\implies n = 16$\n\nSum of output degrees across the $8$ merges: $1 + 2 + 3 + 4 + 5 + 6 + 7 + 8 = 36 = \\frac{8 \\cdot 9}{2}$.\n\nNow scale to $m = N = 10^5$ items of weight $1$:\n\n- At step $t$, the accumulator already has degree $t - 1$, so multiplying by $1 + x$ produces degree $t$ and calls FFT/NTT of size $n > t$, costing $\\Theta(t \\log t)$.\n- Looking only at steps $t = 65{,}536$ through $100{,}000$ ($34{,}465$ steps), every single step requires an FFT of size $n = 2^{17} = 131{,}072$ ($\\log_2 n = 17$), so just $n \\log_2 n$ over those steps sums to $34{,}465 \\times 131{,}072 \\times 17 \\approx 7.7 \\times 10^{10}$ operations.\n- By contrast, standard 0/1 knapsack DP at step $t$ just runs `dp[j] += dp[j - 1]` for $j = t$ down to $1$: total $\\sum_{t=1}^{10^5} t = \\frac{10^5(10^5 + 1)}{2} \\approx 5 \\times 10^9$ simple additions, with no $\\log t$ factor at all.",
+   "why": "I want to measure the exact cost of sequentially multiplying into one accumulator on the weight-$1$ stress test and see why it loses to plain knapsack DP."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R2"
+   ],
+   "see": "Multiplying sequentially into a single accumulator on $m = N$ weight-$1$ items makes the accumulator grow to degree $t$ at step $t$, so each tiny degree-$1$ item triggers a giant size-$t$ FFT; the merge degrees sum quadratically ($\\frac{N(N+1)}{2}$) and every step pays an extra $\\log t$ FFT factor on top.",
+   "why": "Folding one item at a time into a single growing accumulator forces every previously accumulated coefficient to be re-transformed by FFT over and over again, whereas if early items were not dragged into every subsequent multiplication, the work would not snowball quadratically with an extra log factor."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "Sequential accumulation of $m = N$ polynomials of degree $1$ costs $\\sum_{t=1}^N O(t \\log t) = \\Theta(N^2 \\log N)$ time, which is asymptotically slower than schoolbook $O(N^2)$ knapsack DP (which spends only $O(t)$ shift-and-add work at step $t$)."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C2"
+   ],
+   "we can": "Avoid repeatedly feeding a giant accumulator by organizing the multiplications into a balanced binary tree (divide and conquer): split the list of $m$ polynomials at the midpoint, recursively compute the left and right products, and multiply the two halves together so each polynomial only goes through $\\lceil \\log_2 m \\rceil$ merges."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": "I2",
+   "work": "Trace divide-and-conquer on $m = 8$ items of weight $1$ ($N = 8$):\n\n- Level 1 (4 merges of $\\deg 1$ with $\\deg 1$): outputs have degrees $2, 2, 2, 2$. Sum of degrees at Level 1 $= 8$.\n- Level 2 (2 merges of $\\deg 2$ with $\\deg 2$): outputs have degrees $4, 4$. Sum of degrees at Level 2 $= 8$.\n- Level 3 (1 merge of $\\deg 4$ with $\\deg 4$): output has degree $8$. Sum of degrees at Level 3 $= 8$.\n\nTotal sum of merge degrees across all $3$ levels: $8 + 8 + 8 = 24$ (down from $36$ for linear).\n\nScale to $m = N = 10^5$ items of weight $1$:\n\n- There are only $\\lceil \\log_2(10^5) \\rceil = 17$ levels.\n- At every level, the merged polynomials cover disjoint items so their degrees still sum to $10^5$, and each merge has $\\log_2(\\text{size}) \\le 18$.\n- Across all $17$ levels, total $s \\log s$ work is at most $17 \\times 10^5 \\times 18 \\approx 3.1 \\times 10^7$—more than $2{,}000\\times$ less than sequential accumulation.",
+   "why": "I want to verify how much divide-and-conquer cuts down the work on the uniform weight-$1$ case that broke sequential accumulation."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": "I2",
+   "work": "Test index-based divide-and-conquer on two skewed inputs.\n\n**Case A:** $m = 8$ weights $\\{100, 1, 1, 1, 1, 1, 1, 1\\}$ ($N = 107$):\n\n- Level 1: $(100, 1) \\to 101$, $(1, 1) \\to 2$, $(1, 1) \\to 2$, $(1, 1) \\to 2$. Sum of degrees $= 101 + 2 + 2 + 2 = 107 = N$.\n- Level 2: $(101, 2) \\to 103$, $(2, 2) \\to 4$. Sum of degrees $= 103 + 4 = 107 = N$.\n- Level 3: $(103, 4) \\to 107$. Sum of degrees $= 107 = N$.\n- Total sum of merge degrees $= 107 + 107 + 107 = 321$.\n- Notice how many merges each item enters (its depth in the tree): every item sits at depth $3$, so $100 \\cdot 3 + 7 \\cdot (1 \\cdot 3) = 300 + 21 = 321$. The single weight-$100$ polynomial accounts for $300$ of the $321$ total merge degree because it gets dragged through all $3$ levels ($101, 103, 107$).\n\n**Case B:** $m = 4$ weights $\\{1, 1, 2, 4\\}$ ($N = 8$):\n\n- Level 1: $(1, 1) \\to 2$, $(2, 4) \\to 6$. Sum of degrees $= 2 + 6 = 8 = N$.\n- Level 2: $(2, 6) \\to 8$. Sum of degrees $= 8 = N$.\n- Total sum of merge degrees $= 8 + 8 = 16$.\n- Depth check: every item sits at depth $2$, and $1 \\cdot 2 + 1 \\cdot 2 + 2 \\cdot 2 + 4 \\cdot 2 = 16$.",
+   "why": "The problem specifically asks about heavily skewed weights, so I need to see whether divide-and-conquer still achieves $O(N \\log^2 N)$ when one weight dominates the others, and whether it wastes work."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R3",
+    "R4"
+   ],
+   "see": "In the divide-and-conquer product tree, whether weights are uniform ($\\{1, \\dots, 1\\}$) or heavily skewed ($\\{100, 1, \\dots, 1\\}$ or $\\{1, 1, 2, 4\\}$), the merge output degrees at any single level always sum to at most $N$, and there are only $\\lceil \\log_2 m \\rceil$ levels.",
+   "why": "At any fixed level of the recursion tree, the subproblems partition the original items into disjoint ranges so each item's degree is counted at most once per level, and if a level's degree sum ever exceeded $N$, some item would have to be multiplied in more than once at that level."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "The divide-and-conquer product tree has $\\lceil \\log_2 m \\rceil$ levels, and if level $\\ell$ performs merges with output degrees $s_1, \\dots, s_r$, then $\\sum_{i=1}^r s_i \\le N$. Since each merge costs $O(s_i \\log s_i) \\le O(s_i \\log N)$, level $\\ell$ costs at most $O(\\sum_i s_i \\log N) = O(N \\log N)$. Across all $\\lceil \\log_2 m \\rceil$ levels, total runtime is $O(N \\log m \\log N) \\le O(N \\log^2 N)$ (since every $d_t = w_t \\ge 1$ guarantees $m \\le N$; in general, degree-$0$ constants are multiplied out in $O(1)$ first), even on arbitrarily skewed weights."
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "from": [
+    "R4"
+   ],
+   "see": "In any merge tree, each item's degree is added into every merge above it (so total merge degree matches $\\sum d_t \\cdot \\text{depth}(t)$, e.g. $100 \\cdot 3 + 7 \\cdot 3 = 321$ and $1 \\cdot 2 + 1 \\cdot 2 + 2 \\cdot 2 + 4 \\cdot 2 = 16$), and index-based divide-and-conquer wastes work on skewed inputs by placing the huge degree-$100$ polynomial at depth $3$ and dragging it through every level.",
+   "why": "Every time a polynomial participates in a merge, its degree is added to that merge's size, so placing a heavy polynomial deep in the tree charges its huge degree at every level on the way to the root, whereas if it sat at depth $1$, we would only pay for its degree once."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O4"
+   ],
+   "so": "For any full binary merge tree combining polynomials $P_1, \\dots, P_m$ of degrees $d_1, \\dots, d_m$, each $P_t$ contributes $d_t$ to the output degree of every internal merge node above it—exactly $\\operatorname{depth}(t)$ times—giving the exact identity $\\sum_{\\text{merge } v} \\deg(v) = \\sum_{t=1}^m d_t \\cdot \\operatorname{depth}(t)$. Minimizing total merge cost means keeping large-degree polynomials as shallow as possible."
+  },
+  {
+   "id": "I3",
+   "kind": "idea",
+   "from": [
+    "C4"
+   ],
+   "we can": "Use a greedy smallest-degrees-first schedule: put all $m$ polynomials into a min-heap ordered by degree, repeatedly pop the two smallest-degree polynomials, multiply them, and push the product back until one polynomial remains, so huge polynomials wait untouched until the very end."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": "I3",
+   "work": "Trace the min-heap schedule on $\\{1, 1, 2, 4\\}$ ($N = 8$):\n\n1. Heap degrees $\\{1, 1, 2, 4\\}$: pop $1$ and $1 \\implies (1 + x)(1 + x) = 1 + 2x + x^2$ (degree $2$). Heap: $\\{2, 2, 4\\}$.\n2. Pop $2$ and $2 \\implies (1 + 2x + x^2)(1 + x^2) = 1 + 2x + 2x^2 + 2x^3 + x^4$ (degree $4$). Heap: $\\{4, 4\\}$.\n3. Pop $4$ and $4 \\implies 1 + 2x + 2x^2 + 2x^3 + 2x^4 + 2x^5 + 2x^6 + 2x^7 + x^8$ (degree $8$).\n\nTotal sum of merge degrees $= 2 + 4 + 8 = 14$.\nDepth check: the two $1$s have depth $3$, the $2$ has depth $2$, and the $4$ has depth $1$: $1 \\cdot 3 + 1 \\cdot 3 + 2 \\cdot 2 + 4 \\cdot 1 = 14$.\n\nCompare on $\\{1, 1, 2, 4\\}$:\n- Worst-order linear $(4, 2, 1, 1)$: merges $4+2=6$, $6+1=7$, $7+1=8 \\implies$ sum $21$.\n- Index divide-and-conquer: sum $16$.\n- Min-heap: sum $14$.",
+   "why": "I want to compare the min-heap schedule directly against both linear accumulation and divide-and-conquer on the problem's $\\{1, 1, 2, 4\\}$ example."
+  },
+  {
+   "id": "R6",
+   "kind": "rough",
+   "from": "I3",
+   "work": "Trace the min-heap schedule on the skewed input $\\{100, 1, 1, 1, 1, 1, 1, 1\\}$ ($N = 107$):\n\n1. Heap $\\{1, 1, 1, 1, 1, 1, 1, 100\\}$: merge three pairs of $1$s $\\to$ degrees $2, 2, 2$. Heap: $\\{1, 2, 2, 2, 100\\}$.\n2. Merge $1$ and $2 \\to 3$. Heap: $\\{2, 2, 3, 100\\}$.\n3. Merge $2$ and $2 \\to 4$. Heap: $\\{3, 4, 100\\}$.\n4. Merge $3$ and $4 \\to 7$. Heap: $\\{7, 100\\}$.\n5. Final merge: $7$ and $100 \\to 107$.\n\nTotal sum of merge degrees $= 2 + 2 + 2 + 3 + 4 + 7 + 107 = 127$ (slashing index divide-and-conquer's $321$ down to barely above $N = 107$!).\n\nDepth check: $100$ has depth $1$, one $1$ has depth $3$, and six $1$s have depth $4$: $100 \\cdot 1 + 1 \\cdot 3 + 6 \\cdot (1 \\cdot 4) = 100 + 3 + 24 = 127$.",
+   "why": "I want to see how much the min-heap saves on the heavily skewed input where divide-and-conquer dragged the degree-$100$ polynomial through every level."
+  },
+  {
+   "id": "R7",
+   "kind": "rough",
+   "from": "I3",
+   "work": "Check a potential worry: can the min-heap build a very tall, unbalanced tree and blow up the runtime? Try powers of two $\\{1, 1, 2, 4, 8, 16\\}$ ($m = 6, N = 32$):\n\n- Min-heap merges: $(1, 1) \\to 2$, $(2, 2) \\to 4$, $(4, 4) \\to 8$, $(8, 8) \\to 16$, $(16, 16) \\to 32$.\n- The resulting tree is a maximally tall chain of height $5 = m - 1$, yet the sum of merge degrees is only $2 + 4 + 8 + 16 + 32 = 62$.\n- Depth check: $16 \\cdot 1 + 8 \\cdot 2 + 4 \\cdot 3 + 2 \\cdot 4 + 1 \\cdot 5 + 1 \\cdot 5 = 62$.\n- Compare with index divide-and-conquer splitting $[1, 1, 2]$ and $[4, 8, 16]$ (height $3$): merges are $(1, 1) \\to 2$, $(2, 2) \\to 4$, $(4, 8) \\to 12$, $(12, 16) \\to 28$, $(4, 28) \\to 32$, giving total merge degree $2 + 4 + 12 + 28 + 32 = 78$ (and the balanced bound is $N \\lceil \\log_2 6 \\rceil = 32 \\cdot 3 = 96$).\n\nEven with maximum height $m - 1$, the min-heap's total merge degree ($62$) is strictly smaller than the balanced tree's ($78 < 96$) because only the tiny polynomials sit deep.",
+   "why": "I want to test whether a worst-case tall tree created by the min-heap can ever perform worse than the $O(N \\log^2 N)$ balanced tree."
+  },
+  {
+   "id": "O5",
+   "kind": "observation",
+   "from": [
+    "R5",
+    "R6",
+    "R7"
+   ],
+   "see": "Repeatedly merging the two smallest-degree polynomials outperforms index divide-and-conquer on $\\{1, 1, 2, 4\\}$ ($14$ vs $16$), dramatically cuts work on $\\{100, 1, \\dots, 1\\}$ ($127$ vs $321$), and even when it builds a maximally tall chain on $\\{1, 1, 2, 4, 8, 16\\}$, its total merge degree ($62$) is still strictly below the balanced tree's ($78$) because only tiny polynomials end up deep.",
+   "why": "Repeatedly merging the two smallest weights into their sum is Huffman's greedy algorithm, which minimizes the weighted path length $\\sum d_t \\cdot \\operatorname{depth}(t)$ over all full binary trees, so if the min-heap schedule ever had a larger total merge degree than the balanced divide-and-conquer tree, Huffman's tree would not be optimal."
+  },
+  {
+   "id": "C5",
+   "kind": "conclusion",
+   "from": [
+    "O5"
+   ],
+   "so": "The min-heap (smallest-degrees-first) schedule builds an optimal Huffman tree on the degrees $d_1, \\dots, d_m$, minimizing $\\sum_{\\text{merge } v} \\deg(v) = \\sum_{t=1}^m d_t \\cdot \\operatorname{depth}(t)$ over all full binary merge trees. In particular, its sum of merge degrees cannot exceed that of a balanced binary tree where every leaf has $\\operatorname{depth}(t) \\le \\lceil \\log_2 m \\rceil$: $\\sum_{\\text{merge } v} \\deg(v) \\le \\sum_{t=1}^m d_t \\lceil \\log_2 m \\rceil = N \\lceil \\log_2 m \\rceil$. Since each merge of degree $s_v \\le N$ takes $O(s_v \\log s_v) \\le O(s_v \\log N)$ time via FFT/NTT (and heap operations on `(degree, index)` pairs take $O(m \\log m)$), the total runtime is $\\sum_{\\text{merge } v} O(s_v \\log s_v) \\le O(\\log N) \\sum_{\\text{merge } v} s_v \\le O(N \\log m \\log N) \\le O(N \\log^2 N)$, provably meeting the bound even on heavily skewed inputs while leaving huge polynomials untouched until the final merges."
+  }
+ ],
+ "shape_problems": []
+}

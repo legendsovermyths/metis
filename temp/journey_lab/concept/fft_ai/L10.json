@@ -1,0 +1,149 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Take $S_1 = \\{1, 2_1, 2_2, 4\\}$ (labeling the two copies of $2$ so we don't lose track of them) and $S_2 = \\{0, 2, 3\\}$. List all $4 \\times 3 = 12$ ordered pairs $(u, v) \\in S_1 \\times S_2$ and group them by their sum $k$:\n\n- $k = 1$: $(1, 0)$ — count $1$\n- $k = 2$: $(2_1, 0), (2_2, 0)$ — count $2$\n- $k = 3$: $(1, 2)$ — count $1$\n- $k = 4$: $(1, 3), (2_1, 2), (2_2, 2), (4, 0)$ — count $4$\n- $k = 5$: $(2_1, 3), (2_2, 3)$ — count $2$\n- $k = 6$: $(4, 2)$ — count $1$\n- $k = 7$: $(4, 3)$ — count $1$\n\nTotal pairs counted: $1 + 2 + 1 + 4 + 2 + 1 + 1 = 12$.",
+   "why": "Before searching for a fast algorithm, let's list every ordered pair for the small example by hand to see the exact answers we need to produce."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": "R1",
+   "work": "Instead of tracking $2_1$ and $2_2$ separately, record how many times each value appears in frequency arrays:\n\n- For $S_1 = \\{1, 2, 2, 4\\}$ (indices $0$ to $4$): $A = [0, 1, 2, 0, 1]$\n- For $S_2 = \\{0, 2, 3\\}$ (indices $0$ to $3$): $B = [1, 0, 1, 1]$\n\nNow compute the count for $k = 4$ by checking all value pairs $(i, j)$ with $i + j = 4$:\n\n- $i = 1, j = 3$: $A[1] \\cdot B[3] = 1 \\cdot 1 = 1$\n- $i = 2, j = 2$: $A[2] \\cdot B[2] = 2 \\cdot 1 = 2$\n- $i = 3, j = 1$: $A[3] \\cdot B[1] = 0 \\cdot 0 = 0$\n- $i = 4, j = 0$: $A[4] \\cdot B[0] = 1 \\cdot 1 = 1$\n\nTotal for $k = 4$: $1 + 2 + 0 + 1 = 4$.\n\nDo the same for $k = 5$ ($i + j = 5$):\n\n- $i = 2, j = 3$: $A[2] \\cdot B[3] = 2 \\cdot 1 = 2$\n- $i = 3, j = 2$: $A[3] \\cdot B[2] = 0 \\cdot 1 = 0$\n- $i = 4, j = 1$: $A[4] \\cdot B[1] = 1 \\cdot 0 = 0$\n\nTotal for $k = 5$: $2 + 0 + 0 = 2$. Both match R1.",
+   "why": "When multisets have $10^6$ elements drawn from a bounded range, there are huge numbers of duplicates, so let's see if counting by element frequency instead of individual elements reproduces the same answers."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1",
+    "R2"
+   ],
+   "see": "Once we summarize each multiset by its frequency array, the number of pairs summing to $k$ is just the sum of products $A[i] \\cdot B[j]$ over all index pairs $(i, j)$ with $i + j = k$, which is the exact same rule used to compute the coefficient of $x^k$ when multiplying two polynomials.",
+   "why": "Every copy of $i$ in $S_1$ pairs independently with every copy of $j$ in $S_2$ to give $A[i] \\cdot B[j]$ pairs summing to $i + j$, just as multiplying $A[i]x^i$ by $B[j]x^j$ multiplies coefficients and adds exponents, whereas without grouping by value we would wastefully process identical copies one by one."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "Let $A[i]$ be the multiplicity of $i$ in $S_1$ and $B[j]$ be the multiplicity of $j$ in $S_2$. Then the number of ordered pairs $(u, v) \\in S_1 \\times S_2$ summing to $k$ obeys the index-sum convolution signature $C[k] = \\sum_{i + j = k} A[i] \\cdot B[j]$."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1"
+   ],
+   "we can": "Turn each frequency array into a formal polynomial (an ordinary generating function) where element values sit in the exponents and counts sit in the coefficients, and test whether multiplying $A(x)$ and $B(x)$ gives every pair-sum count at once—even when the multisets have massive numbers of duplicates."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": "I1",
+   "work": "Encode $S_1 = \\{1, 2, 2, 4\\}$ and $S_2 = \\{0, 2, 3\\}$ as polynomials:\n\n$$A(x) = x + 2x^2 + x^4, \\qquad B(x) = 1 + x^2 + x^3$$\n\nExpand their product term by term:\n\n$$\\begin{aligned} A(x)B(x) &= x(1 + x^2 + x^3) + 2x^2(1 + x^2 + x^3) + x^4(1 + x^2 + x^3) \\\\ &= (x + x^3 + x^4) + (2x^2 + 2x^4 + 2x^5) + (x^4 + x^6 + x^7) \\\\ &= x + 2x^2 + x^3 + 4x^4 + 2x^5 + x^6 + x^7 \\end{aligned}$$\n\nRead off the coefficients of $x^1$ through $x^7$: $[1, 2, 1, 4, 2, 1, 1]$, matching every single count from R1. The sum of all coefficients is $1 + 2 + 1 + 4 + 2 + 1 + 1 = 12 = |S_1| \\cdot |S_2|$.",
+   "why": "Let's test our polynomial encoding on the original example to check that every coefficient of $A(x)B(x)$ matches our hand counts."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": "I1",
+   "work": "Now blow up the multiset sizes while keeping the same value range: let $S_1$ contain one $1$, $1000$ copies of $2$, and one $4$ ($|S_1| = 1002$), and let $S_2$ contain one $0$, $500$ copies of $2$, and one $3$ ($|S_2| = 502$). Enumerating all pairs directly would take $1002 \\times 502 = 503{,}004$ steps.\n\nEncode them as polynomials:\n\n$$A(x) = x + 1000x^2 + x^4 \\quad (\\text{degree } 4)$$\n$$B(x) = 1 + 500x^2 + x^3 \\quad (\\text{degree } 3)$$\n\nExpand $A(x)B(x)$:\n\n$$\\begin{aligned} A(x)B(x) &= (x + 500x^3 + x^4) + (1000x^2 + 500{,}000x^4 + 1000x^5) + (x^4 + 500x^6 + x^7) \\\\ &= x + 1000x^2 + 500x^3 + 500{,}002x^4 + 1000x^5 + 500x^6 + x^7 \\end{aligned}$$\n\nFor $k = 4$, the coefficient is $500{,}002$ ($1$ pair $(1,3)$, $1000 \\times 500 = 500{,}000$ pairs $(2,2)$, and $1$ pair $(4,0)$). Total pairs: $1 + 1000 + 500 + 500{,}002 + 1000 + 500 + 1 = 503{,}004$, yet the polynomial degrees stayed $4$ and $3$.",
+   "why": "Let's see how the polynomial sizes behave when we pack hundreds of thousands of pairs into the same small value range."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R3",
+    "R4"
+   ],
+   "see": "Multiplying $A(x)B(x)$ recovers the exact count for every sum $k$ in the coefficient of $x^k$, and growing $|S_1| \\cdot |S_2|$ from $12$ to $503{,}004$ didn't increase the polynomial degrees at all—only the coefficients grew.",
+   "why": "Because exponents track element values rather than element counts, repeated elements only increment existing coefficients instead of extending the polynomial length, whereas if polynomial size depended on $|S_1|$ or $|S_2|$ then multiplying them could never beat the multiset sizes."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "This gives the **ordinary generating function (OGF)** translation: exponents track additive quantities (values), coefficients track counts (multiplicities), and polynomial multiplication combines two independent choices whose quantities add. For non-negative integer multisets $S_1, S_2$, building $A(x) = \\sum_i A[i] x^i$ and $B(x) = \\sum_j B[j] x^j$ and computing $C(x) = A(x)B(x)$ via FFT/NTT (using exact NTT/CRT or Split-FFT whenever counts could exceed `f64` precision) counts all pair sums simultaneously in $O(|S_1| + |S_2| + V \\log V)$ time where $V = \\max(S_1) + \\max(S_2)$—completely independent of $|S_1| \\cdot |S_2|$."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C2"
+   ],
+   "we can": "Our polynomial arrays require non-negative integer exponents, but the problem allows negative integers in $[-M, M]$; let's shift every element upward by $+M$ before encoding and check how the exponents in the resulting product correspond to the true pair sums."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": "I2",
+   "work": "Take $M = 2$ with $S_1 = \\{-2, 0, 1\\}$ and $S_2 = \\{-1, 2\\}$. First list all $3 \\times 2 = 6$ true ordered pairs and sums:\n\n- $(-2, -1) \\to -3$, $(-2, 2) \\to 0$\n- $(0, -1) \\to -1$, $(0, 2) \\to 2$\n- $(1, -1) \\to 0$, $(1, 2) \\to 3$\n\nTrue counts: sum $-3$ ($1$), sum $-1$ ($1$), sum $0$ ($2$), sum $2$ ($1$), sum $3$ ($1$).\n\nNow add $M = 2$ to every element so all values lie in $[0, 2M] = [0, 4]$:\n\n- $S_1' = \\{0, 2, 3\\} \\implies A'(x) = 1 + x^2 + x^3$\n- $S_2' = \\{1, 4\\} \\implies B'(x) = x + x^4$\n\nMultiply the shifted polynomials:\n\n$$A'(x)B'(x) = (1 + x^2 + x^3)(x + x^4) = x + x^3 + 2x^4 + x^6 + x^7$$\n\nCompare each exponent $k$ with the true sums:\n\n- $x^1$ (count $1$): $1 - 4 = -3$\n- $x^3$ (count $1$): $3 - 4 = -1$\n- $x^4$ (count $2$): $4 - 4 = 0$\n- $x^6$ (count $1$): $6 - 4 = 2$\n- $x^7$ (count $1$): $7 - 4 = 3$",
+   "why": "Let's test the $+M$ shift on a small example with negative numbers to verify that all exponents become non-negative and to see how to decode the final exponents back to true sums."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R5"
+   ],
+   "see": "Shifting every element by $+M$ moves all exponents into $[0, 2M]$, and every exponent $k$ in the product $A'(x)B'(x)$ is shifted upward by $2M$ ($4$ when $M = 2$) compared to the true pair sum.",
+   "why": "Adding $M$ to an element from $S_1$ and $M$ to an element from $S_2$ increases every pair sum uniformly by $M + M = 2M$ without scrambling which pairs land together, whereas subtracting only $M$ at the end would leave every sum off by $+M$."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "For multisets with values in $[-M, M]$, add a uniform offset $+M$ to every element before encoding to get non-negative shifted polynomials $A'(x) = \\sum_{u \\in S_1} x^{u + M}$ and $B'(x) = \\sum_{v \\in S_2} x^{v + M}$ of degree at most $2M$. Multiply them via FFT/NTT in $O(M \\log M)$ time (plus $O(|S_1| + |S_2|)$ to build the frequency arrays); the coefficient of $x^k$ in $A'(x)B'(x)$ equals the exact number of ordered pairs $(u, v) \\in S_1 \\times S_2$ with true sum $u + v = k - 2M$."
+  },
+  {
+   "id": "I3",
+   "kind": "idea",
+   "from": [
+    "C2"
+   ],
+   "we can": "For the single-multiset twist (counting unordered pairs of distinct elements from one multiset $S$), start with the closest tool we already have—multiplying $S$ with itself via $A(x)^2$—and compare $A(x)^2$ against the true unordered distinct-pair counts on small examples to see exactly what gets overcounted."
+  },
+  {
+   "id": "R6",
+   "kind": "rough",
+   "from": "I3",
+   "work": "Take $S_1 = \\{1, 2_1, 2_2, 4\\}$. There are $\\binom{4}{2} = 6$ unordered pairs of distinct elements (distinct indices):\n\n- sum $3$: $\\{1, 2_1\\}, \\{1, 2_2\\}$ — count $2$\n- sum $4$: $\\{2_1, 2_2\\}$ — count $1$\n- sum $5$: $\\{1, 4\\}$ — count $1$\n- sum $6$: $\\{2_1, 4\\}, \\{2_2, 4\\}$ — count $2$\n\nSo the target polynomial is $U(x) = 2x^3 + x^4 + x^5 + 2x^6$, and twice the target is $2U(x) = 4x^3 + 2x^4 + 2x^5 + 4x^6$.\n\nNow compute $A(x)^2$ for $A(x) = x + 2x^2 + x^4$:\n\n$$A(x)^2 = (x + 2x^2 + x^4)^2 = x^2 + 4x^3 + 4x^4 + 2x^5 + 4x^6 + x^8$$\n\nSubtract $2U(x)$ from $A(x)^2$ to see the leftover:\n\n$$A(x)^2 - 2U(x) = x^2 + 2x^4 + x^8$$\n\nCheck the $4$ self-pairs in $S_1 \\times S_1$: $(1, 1)$ gives sum $2$, $(2_1, 2_1)$ and $(2_2, 2_2)$ give sum $4$, and $(4, 4)$ gives sum $8$ — their counts are literally $x^2 + 2x^4 + x^8$.",
+   "why": "Let's test $A(x)^2$ on $S_1 = \\{1, 2, 2, 4\\}$ and isolate the exact difference between $A(x)^2$ and the true unordered distinct-pair counts."
+  },
+  {
+   "id": "R7",
+   "kind": "rough",
+   "from": "I3",
+   "work": "Test another multiset with a value repeated three times: $S = \\{0, 3_1, 3_2, 3_3\\}$. There are $\\binom{4}{2} = 6$ unordered pairs of distinct elements:\n\n- sum $3$: $\\{0, 3_1\\}, \\{0, 3_2\\}, \\{0, 3_3\\}$ — count $3$\n- sum $6$: $\\{3_1, 3_2\\}, \\{3_1, 3_3\\}, \\{3_2, 3_3\\}$ — count $3$\n\nSo the target is $U(x) = 3x^3 + 3x^6$, and $2U(x) = 6x^3 + 6x^6$.\n\nNow compute $A(x)^2$ for $A(x) = 1 + 3x^3$:\n\n$$A(x)^2 = (1 + 3x^3)^2 = 1 + 6x^3 + 9x^6$$\n\nSubtract $2U(x)$ from $A(x)^2$:\n\n$$A(x)^2 - 2U(x) = 1 + 3x^6$$\n\nNotice that the three copies of $3$ produced $9$ ordered pairs in $A(x)^2$: $6$ ordered pairs of distinct copies (counted by $2U(x)$) plus $3$ self-pairs $(3_1, 3_1), (3_2, 3_2), (3_3, 3_3)$, and $(0, 0)$ gave $1$ self-pair of sum $0$. The leftover $1 + 3x^6$ has the exact same coefficients as $A(x) = 1 + 3x^3$, with every exponent doubled.",
+   "why": "Let's test a value with multiplicity $3$ so we can tell for sure whether the leftover coefficient for a repeated value $i$ equals $A[i]$ (and not something else that happens to coincide at multiplicity $2$)."
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "from": [
+    "R6",
+    "R7"
+   ],
+   "see": "In both examples, $A(x)^2$ counts every unordered pair of distinct elements twice (once in each order) plus one extra self-pair $(u, u)$ for each element in $S$, and those extra self-pairs form the polynomial $A(x^2)$ obtained by doubling every exponent of $A(x)$ while keeping the same coefficients.",
+   "why": "Each of the $A[i]$ individual copies of value $i$ forms exactly one self-pair $(i, i)$ of sum $2i$ while every distinct pair $\\{u, v\\}$ appears twice as $(u, v)$ and $(v, u)$, so failing to subtract $A(x^2)$ would leave elements paired with themselves and failing to divide by $2$ would double-count every unordered pair."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O4"
+   ],
+   "so": "For a single multiset $S$ with frequency polynomial $A(x) = \\sum_i A[i] x^i$, the generating function of self-pairs is $A(x^2) = \\sum_i A[i] x^{2i}$, and the exact generating function for unordered pairs of distinct elements (distinct indices) is $U(x) = \\frac{A(x)^2 - A(x^2)}{2}$. Computing $A(x)^2$ takes a single FFT/NTT, after which subtracting $A[i]$ from coefficient $2i$ and dividing every coefficient by $2$ takes linear time. If $S$ contains negative values in $[-M, M]$, apply the $+M$ shift first: since $(u + M) + (u + M) = 2(u + M)$, computing $\\frac{A'(x)^2 - A'(x^2)}{2}$ in $O(M \\log M)$ time gives the exact unordered distinct-pair count for true sum $k - 2M$ at coefficient $k$."
+  }
+ ],
+ "shape_problems": []
+}

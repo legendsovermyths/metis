@@ -1,0 +1,179 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Take a concrete degree-$7$ polynomial:\n$$A(x) = 1 + 2x + 3x^2 + 4x^3 + 5x^4 + 6x^5 + 7x^6 + 8x^7.$$\nTry the most obvious split into two degree-$3$ polynomials—first $4$ terms and last $4$ terms:\n$$L(x) = 1 + 2x + 3x^2 + 4x^3, \\quad H(x) = 5 + 6x + 7x^2 + 8x^3, \\quad A(x) = L(x) + x^4 H(x).$$\nTest this at $x = 2$ and $x = -2$:\n- $L(2) = 1 + 4 + 12 + 32 = 49$, while $L(-2) = 1 - 4 + 12 - 32 = -23$.\n- $H(2) = 5 + 12 + 28 + 64 = 109$, while $H(-2) = 5 - 12 + 28 - 64 = -43$.\n- $A(2) = 49 + 16(109) = 1793$, and $A(-2) = -23 + 16(-43) = -711$.\n\n$L(2)$ and $L(-2)$ are completely unrelated, and so are $H(2)$ and $H(-2)$. To evaluate $A$ at $8$ points this way, we still have to evaluate both $L$ and $H$ at all $8$ points—not $4$.",
+   "why": "To split a degree-7 polynomial into two degree-3 polynomials, cutting it into its first half and second half is the most natural first thing to try."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": [
+    "R1"
+   ],
+   "work": "In $R1$, switching $x = 2$ to $x = -2$ left every even power unchanged and flipped the sign on every odd power. Regroup the same polynomial $A(x)$ into its even-indexed and odd-indexed terms:\n$$A(x) = (1 + 3x^2 + 5x^4 + 7x^6) + x(2 + 4x^2 + 6x^4 + 8x^6).$$\nDefine two degree-$3$ polynomials $A_0(u) = 1 + 3u + 5u^2 + 7u^3$ and $A_1(u) = 2 + 4u + 6u^2 + 8u^3$, so $A(x) = A_0(x^2) + x A_1(x^2)$.\nNow try $8$ points arranged in opposite pairs: $S = \\{1, -1, 2, -2, 3, -3, 4, -4\\}$.\n- For $x = \\pm 1$ (both have $x^2 = 1$):\n  $A_0(1) = 1 + 3 + 5 + 7 = 16$, $A_1(1) = 2 + 4 + 6 + 8 = 20$.\n  $A(1) = 16 + 1(20) = 36$, and $A(-1) = 16 - 1(20) = -4$.\n- For $x = \\pm 2$ (both have $x^2 = 4$):\n  $A_0(4) = 1 + 12 + 80 + 448 = 541$, $A_1(4) = 2 + 16 + 96 + 512 = 626$.\n  $A(2) = 541 + 2(626) = 1793$, and $A(-2) = 541 - 2(626) = -711$.\n- For $x = \\pm 3$ ($x^2 = 9$) and $x = \\pm 4$ ($x^2 = 16$), the same reuse happens.\n\nAll $8$ evaluations of $A$ only require evaluating $A_0$ and $A_1$ at the $4$ squared points $S^2 = \\{1, 4, 9, 16\\}$.",
+   "why": "Because switching $x$ to $-x$ only flipped signs on odd powers in R1, separating even and odd powers should let opposite points share work."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1",
+    "R2"
+   ],
+   "see": "Unlike the low/high split in R1, splitting $A$ into its even-indexed and odd-indexed coefficients in R2 makes $A(x)$ and $A(-x)$ reuse the exact same two half-degree evaluations at $x^2$: we just add $x A_1(x^2)$ for $+x$ and subtract it for $-x$, shrinking the $8$ evaluation points $\\{\\pm 1, \\pm 2, \\pm 3, \\pm 4\\}$ down to just $4$ squared points $\\{1, 4, 9, 16\\}$.",
+   "why": "Squaring maps every opposite pair $+x$ and $-x$ to the exact same number $x^2$ while flipping only the odd-power sign, whereas without pairing opposites every point would have a different square and we would still be stuck evaluating the smaller polynomials at all $8$ points."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "For any degree-$(n-1)$ polynomial $A(x) = a_0 + a_1 x + \\dots + a_{n-1} x^{n-1}$ with $n$ even, defining the two degree-$(n/2 - 1)$ polynomials\n$$A_0(u) = a_0 + a_2 u + \\dots + a_{n-2} u^{n/2 - 1}, \\qquad A_1(u) = a_1 + a_3 u + \\dots + a_{n-1} u^{n/2 - 1}$$\ngives the even-odd decomposition $A(x) = A_0(x^2) + x A_1(x^2)$, and in particular $A(-x) = A_0(x^2) - x A_1(x^2)$. Thus evaluating $A$ on a set $S$ of $n$ points reduces to evaluating $A_0$ and $A_1$ on the squared set $S^2 = \\{x^2 : x \\in S\\}$ plus $O(n)$ combine work, and $|S^2| = n/2$ precisely when $S$ consists of $n/2$ opposite pairs $\\{x, -x\\}$."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1"
+   ],
+   "we can": "We successfully shrank $8$ points to $4$ by choosing $S$ in $\\pm$ pairs; now let's check what happens when we try to apply the exact same squaring trick a second time to shrink $S^2$ from $4$ points down to $2$."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": [
+    "I1"
+   ],
+   "work": "Start with our $8$ real points $S = \\{\\pm 1, \\pm 2, \\pm 3, \\pm 4\\}$ and square repeatedly:\n- Size $8$: $S = \\{\\pm 1, \\pm 2, \\pm 3, \\pm 4\\}$ (pairs up nicely)\n- After 1st squaring: $S^2 = \\{1, 4, 9, 16\\}$ (size $4$)\n- After 2nd squaring: $S^4 = \\{1, 16, 81, 256\\}$ (still size $4$!)\n\nEven if we try another set of $8$ paired real numbers, like $S = \\{\\pm 1, \\pm \\sqrt{2}, \\pm \\sqrt{3}, \\pm 2\\}$, we get $S^2 = \\{1, 2, 3, 4\\}$, and $S^4 = \\{1, 4, 9, 16\\}$ is still size $4$. None of the numbers in $S^2$ are negatives of each other.",
+   "why": "Let's test whether our real opposite pairs actually continue collapsing at the next recursion level."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R3"
+   ],
+   "see": "For both sets of real points we tried, the squared set $S^2$ contains only positive numbers ($\\{1, 4, 9, 16\\}$ or $\\{1, 2, 3, 4\\}$), so it has no $\\pm$ pairs and fails to shrink when squared again.",
+   "why": "Because squaring any nonzero real number always gives a positive result, the squared set can never contain both a number and its negative, and without opposite pairs the point set would stop shrinking after the very first level."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "No set of $n \\ge 4$ distinct real numbers can halve in size under repeated squaring. For $S^2$ to itself consist of opposite pairs $\\{u, -u\\}$ (and for $S^4, S^8, \\dots$ to keep pairing up), $S$ must include complex numbers whose squares can be negative or complex."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C2"
+   ],
+   "we can": "Instead of guessing $8$ points from the top down and hoping their squares pair up, let's build the set backwards from the base case of size $1$: start with a single nonzero number like $1$ and repeatedly take complex square roots (using Euler's formula $e^{i\\theta} = \\cos\\theta + i\\sin\\theta$) to go from size $1 \\to 2 \\to 4 \\to 8$."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": [
+    "I2"
+   ],
+   "work": "Start at size $1$ with $S_1 = \\{1\\}$ and repeatedly take both square roots of every number:\n- **Size $1$**: $S_1 = \\{1\\} = \\{e^{i \\cdot 0}\\}$.\n- **Size $2$** (solutions to $x^2 = 1$): $S_2 = \\{1, -1\\} = \\{e^{i \\cdot 0}, e^{i\\pi}\\}$.\n- **Size $4$** (solutions to $x^2 \\in \\{1, -1\\}$, i.e., $x^4 = 1$):\n  - $\\sqrt{1} = \\pm 1$ ($e^{i \\cdot 0}, e^{i\\pi}$)\n  - $\\sqrt{-1} = \\pm i$ ($e^{i\\pi/2}, e^{i 3\\pi/2}$)\n  Ordered around the unit circle: $S_4 = \\{1, i, -1, -i\\} = \\{e^{2\\pi i k / 4} : k = 0, 1, 2, 3\\}$.\n- **Size $8$** (solutions to $x^2 \\in S_4$, i.e., $x^8 = 1$):\n  Halving angles in $e^{i\\theta}$ (and adding $\\pi$ for the negative root) gives:\n  - $\\sqrt{1} = \\pm 1 = e^{i \\cdot 0}, e^{i\\pi}$\n  - $\\sqrt{i} = \\pm e^{i\\pi/4} = \\pm \\frac{1+i}{\\sqrt{2}}$ (check: $(\\frac{1+i}{\\sqrt{2}})^2 = \\frac{1 + 2i - 1}{2} = i$)\n  - $\\sqrt{-1} = \\pm i = e^{i\\pi/2}, e^{i 3\\pi/2}$\n  - $\\sqrt{-i} = \\pm e^{i 3\\pi/4} = \\pm \\frac{-1+i}{\\sqrt{2}}$ (check: $(\\frac{-1+i}{\\sqrt{2}})^2 = \\frac{1 - 2i - 1}{2} = -i$)\n  Ordered around the unit circle: $S_8 = \\{e^{2\\pi i k / 8} : k = 0, 1, \\dots, 7\\}$.\n\nCheck squaring $S_8$: with $\\omega_8 = e^{2\\pi i / 8}$, every point is $\\omega_8^k$, and squaring pairs opposite indices $k$ and $k + 4$:\n- $k=0$ ($1$) and $k=4$ ($-1$) both square to $1 = e^{2\\pi i \\cdot 0 / 4}$.\n- $k=1$ ($e^{i\\pi/4}$) and $k=5$ ($-e^{i\\pi/4}$) both square to $i = e^{2\\pi i \\cdot 1 / 4}$.\n- $k=2$ ($i$) and $k=6$ ($-i$) both square to $-1 = e^{2\\pi i \\cdot 2 / 4}$.\n- $k=3$ ($e^{i 3\\pi/4}$) and $k=7$ ($-e^{i 3\\pi/4}$) both square to $-i = e^{2\\pi i \\cdot 3 / 4}$.\n\nSo $S_8^2 = S_4$, $S_4^2 = S_2$, and $S_2^2 = S_1$!",
+   "why": "Taking square roots backwards from $1$ guarantees by construction that every level is the exact squared image of the level above it."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R4"
+   ],
+   "see": "Working backwards from $1$ by taking square roots produces $n$ equally spaced points around the unit circle that all satisfy $x^n = 1$; every point in $S_n$ is a power of the first angle step $e^{2\\pi i / n}$, and squaring $S_8$ lands directly on $S_4$ (then $S_2$, then $S_1$), so every recursive subproblem uses the exact same type of point set at half the size.",
+   "why": "Squaring a point on the unit circle doubles its angle and folds the circle onto itself two-to-one, whereas if the points were not equally spaced around the unit circle their squares would not line up on a clean half-size copy of the same set."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "For any power of $2$, $n = 2^m$, the desired set of $n$ points is the set of complex $n$-th roots of unity—the $n$ distinct solutions to $x^n = 1$:\n$$\\omega_{n,k} = e^{2\\pi i k / n} = \\omega_n^k \\quad (k = 0, 1, \\dots, n-1),$$\nall generated as powers of the principal $n$-th root of unity $\\omega_n = e^{2\\pi i / n}$. Because $(\\omega_n^k)^2 = e^{2\\pi i k / (n/2)} = \\omega_{n/2}^k$, squaring the $n$-th roots of unity produces exactly the $(n/2)$-th roots of unity, so the evaluation problem splits recursively into two independent instances of the exact same problem of size $n/2$ all the way down to size $1$."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "Because every level of the recursion evaluates a polynomial at the canonical ordered list of $n$-th roots of unity $(\\omega_n^0, \\omega_n^1, \\dots, \\omega_n^{n-1})$, we name this evaluation vector the **Discrete Fourier Transform (DFT)** of $A(x)$ (or of its coefficient vector $(a_0, \\dots, a_{n-1})$):\n$$\\text{DFT}(a_0, a_1, \\dots, a_{n-1}) = (y_0, y_1, \\dots, y_{n-1}) = \\bigl(A(\\omega_n^0), A(\\omega_n^1), \\dots, A(\\omega_n^{n-1})\\bigr).$$"
+  },
+  {
+   "id": "I3",
+   "kind": "idea",
+   "from": [
+    "C1",
+    "C3",
+    "C4"
+   ],
+   "we can": "Now that we have the exact evaluation points and the DFT definition, let's carry out the recursive combine step by hand on concrete polynomials of size $n = 4$ and $n = 8$ to find the exact index-by-index combine formulas and count the exact work."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": [
+    "I3"
+   ],
+   "work": "Run the recursion on $n = 4$ with $A(x) = 1 + 2x + 3x^2 + 4x^3$ at $(\\omega_4^0, \\omega_4^1, \\omega_4^2, \\omega_4^3) = (1, i, -1, -i)$.\n1. Split into $A_0(u) = 1 + 3u$ and $A_1(u) = 2 + 4u$.\n2. Compute their size-$2$ DFTs at $(\\omega_2^0, \\omega_2^1) = (1, -1)$:\n   - $y^0 = \\text{DFT}(A_0) = (A_0(1), A_0(-1)) = (1+3, 1-3) = (4, -2)$.\n   - $y^1 = \\text{DFT}(A_1) = (A_1(1), A_1(-1)) = (2+4, 2-4) = (6, -2)$.\n3. Combine into $y = \\text{DFT}(A)$ using $A(\\omega_4^k) = A_0((\\omega_4^k)^2) + \\omega_4^k A_1((\\omega_4^k)^2)$:\n   - $k = 0$ ($\\omega_4^0 = 1$, square $= 1 = \\omega_2^0$): $y_0 = y_0^0 + 1 \\cdot y_0^1 = 4 + 6 = 10$.\n   - $k = 2$ ($\\omega_4^2 = -1$, square $= 1 = \\omega_2^0$): $y_2 = y_0^0 - 1 \\cdot y_0^1 = 4 - 6 = -2$.\n   - $k = 1$ ($\\omega_4^1 = i$, square $= -1 = \\omega_2^1$): $y_1 = y_1^0 + i \\cdot y_1^1 = -2 + (-2i) = -2 - 2i$.\n   - $k = 3$ ($\\omega_4^3 = -i$, square $= -1 = \\omega_2^1$): $y_3 = y_1^0 - i \\cdot y_1^1 = -2 - (-2i) = -2 + 2i$.\n\nDirect check: $A(1) = 10$, $A(i) = 1 + 2i - 3 - 4i = -2 - 2i$, $A(-1) = -2$, $A(-i) = -2 + 2i$. Exact match!\n\nOperation count: at size $4$, we had $2$ pairs $(y_0, y_2)$ and $(y_1, y_3)$, each needing $1$ multiplication, $1$ addition, and $1$ subtraction. At size $2$, the two subproblems each had $1$ pair ($2$ pairs total across that level).",
+   "why": "Working through a full $n=4$ example with actual numbers lets us see exactly which entries of $y^0$ and $y^1$ feed into each entry of $y$."
+  },
+  {
+   "id": "R6",
+   "kind": "rough",
+   "from": [
+    "I3"
+   ],
+   "work": "Now check $n = 8$ using the same polynomial padded to length $8$, $A(x) = 1 + 2x + 3x^2 + 4x^3 + 0x^4 + 0x^5 + 0x^6 + 0x^7$, with $\\omega_8 = e^{2\\pi i / 8}$ (note $\\omega_8^8 = 1$ and $\\omega_8^4 = e^{i\\pi} = -1$).\n1. $A_0(u) = 1 + 3u$ and $A_1(u) = 2 + 4u$ (padded to length $4$) have size-$4$ DFTs at $(1, i, -1, -i)$:\n   - $y^0 = (4, 1 + 3i, -2, 1 - 3i)$\n   - $y^1 = (6, 2 + 4i, -2, 2 - 4i)$.\n2. Pair each $k \\in \\{0, 1, 2, 3\\}$ with $k + 4 \\in \\{4, 5, 6, 7\\}$. Notice:\n   - $(\\omega_8^{k+4})^2 = \\omega_8^{2k+8} = \\omega_8^{2k} \\cdot \\omega_8^8 = \\omega_8^{2k} \\cdot 1 = \\omega_4^k$ (same index $k$ as $(\\omega_8^k)^2$!)\n   - $\\omega_8^{k+4} = \\omega_8^k \\cdot \\omega_8^4 = -\\omega_8^k$.\n3. Writing all $4$ pairs explicitly:\n   - $k = 0$: $y_0 = y_0^0 + \\omega_8^0 y_0^1 = 4 + 6 = 10$, $\\; y_4 = y_0^0 - \\omega_8^0 y_0^1 = 4 - 6 = -2$.\n   - $k = 1$: $y_1 = y_1^0 + \\omega_8^1 y_1^1 = (1+3i) + \\omega_8(2+4i)$, $\\; y_5 = y_1^0 - \\omega_8^1 y_1^1 = (1+3i) - \\omega_8(2+4i)$.\n   - $k = 2$: $y_2 = y_2^0 + \\omega_8^2 y_2^1 = -2 + i(-2) = -2 - 2i$, $\\; y_6 = y_2^0 - \\omega_8^2 y_2^1 = -2 - i(-2) = -2 + 2i$.\n   - $k = 3$: $y_3 = y_3^0 + \\omega_8^3 y_3^1 = (1-3i) + \\omega_8^3(2-4i)$, $\\; y_7 = y_3^0 - \\omega_8^3 y_3^1 = (1-3i) - \\omega_8^3(2-4i)$.\n\nOperation count across all levels for $n = 8$:\n- Size $8$ ($1$ call): $4$ pairs ($4$ mults, $8$ adds/subs).\n- Size $4$ ($2$ calls): $2 \\times 2 = 4$ pairs ($4$ mults, $8$ adds/subs).\n- Size $2$ ($4$ calls): $4 \\times 1 = 4$ pairs ($4$ mults, $8$ adds/subs).\nTotal: $3 = \\log_2 8$ levels, with $4 = n/2$ pairs per level.",
+   "why": "Checking $n = 8$ tests whether the index pairing and the work-per-level pattern from $n = 4$ generalize cleanly."
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "from": [
+    "R5",
+    "R6"
+   ],
+   "see": "In both $n = 4$ and $n = 8$, the output entries pair up at indices $k$ and $k + n/2$: both $y_k$ and $y_{k+n/2}$ use the exact same index $k$ from the two half-size DFTs ($y_k^0$ and $y_k^1$), differing only by a plus or minus sign on the single product $\\omega_n^k y_k^1$.",
+   "why": "Stepping halfway around the unit circle multiplies a root by $-1$, which leaves its square unchanged while flipping the sign in front of the odd part, whereas if the opposite point did not have the exact same square and negated value we could not reuse the half-size answers in pairs."
+  },
+  {
+   "id": "O5",
+   "kind": "observation",
+   "from": [
+    "R5",
+    "R6"
+   ],
+   "see": "Combining two half-size DFTs takes only $n/2$ add/subtract pairs (linear work in $n$), and across the whole recursion tree ($2$ levels for $n=4$, $3$ levels for $n=8$) every level performs the exact same total of $n/2$ pairs.",
+   "why": "Each recursion level doubles the number of subproblems while halving the combine work in each one so every level costs about the same linear amount of work, whereas if combining took more than linear time or failed to halve the problem size the total work would grow much worse than $n \\log n$."
+  },
+  {
+   "id": "C5",
+   "kind": "conclusion",
+   "from": [
+    "O4"
+   ],
+   "so": "**Butterfly combine equations.** Let $(y_k^0)_{k=0}^{n/2-1} = \\text{DFT}(A_0)$ and $(y_k^1)_{k=0}^{n/2-1} = \\text{DFT}(A_1)$ for $n$ a power of $2$. For every $k = 0, 1, \\dots, n/2 - 1$, using $\\omega_n^n = 1$ and $\\omega_n^{n/2} = -1$ gives\n$$y_k = A(\\omega_n^k) = A_0(\\omega_n^{2k}) + \\omega_n^k A_1(\\omega_n^{2k}) = y_k^0 + \\omega_n^k y_k^1,$$\nand\n$$y_{k + n/2} = A(\\omega_n^{k + n/2}) = A_0(\\omega_n^{2k} \\omega_n^n) + \\omega_n^k \\omega_n^{n/2} A_1(\\omega_n^{2k} \\omega_n^n) = A_0(\\omega_n^{2k}) - \\omega_n^k A_1(\\omega_n^{2k}) = y_k^0 - \\omega_n^k y_k^1.$$\nEach pair $(y_k, y_{k+n/2})$ requires just one multiplication by $\\omega_n^k$, one addition, and one subtraction (the **butterfly** operation), so all $n$ values of $\\text{DFT}(A)$ are combined in $O(n)$ time."
+  },
+  {
+   "id": "C6",
+   "kind": "conclusion",
+   "from": [
+    "O5"
+   ],
+   "so": "**Fast Fourier Transform (FFT) complexity.** Computing $\\text{DFT}(A)$ by splitting $A$ into $A_0$ and $A_1$, recursively computing two size-$(n/2)$ DFTs (base case $n = 1$: $\\text{DFT}(a_0) = (a_0)$), and combining via the $O(n)$ butterfly equations obeys the recurrence\n$$T(n) = 2T(n/2) + O(n),$$\nwhich solves to $T(n) = O(n \\log n)$ by the master theorem (with non-power-of-$2$ polynomials simply padded with zero coefficients to the next power of $2$)."
+  }
+ ],
+ "shape_problems": []
+}

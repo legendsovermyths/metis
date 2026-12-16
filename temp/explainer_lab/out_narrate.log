@@ -1,0 +1,24 @@
+order: R1 -> R2 -> O1 -> C1 -> R3 -> O2 -> C2 -> I1 -> R4 -> R5 -> O3 -> C3 -> I2 -> R6 -> R7 -> O4 -> C4 -> I3 -> R8 -> O5 -> C5 -> C6
+  05 O2: Later Blocks Cannot Change Earlier Deaths
+  02 O1: Blocks Shrink by One and Join When a Middle Block Vanishes
+  03 C1: The Compressed Block Rule
+  06 C2: Locking In the Earlier Prefix
+  01 R2: Trying a Second Example
+  07 I1: Going One Block at a Time
+  00 R1: Watching Example 1 Second by Second
+  04 R3: Running all four prefixes side by side
+  12 I2: Updating the Timeline One Block at a Time
+  10 O3: Only the Right Edge Matters
+  11 C3: The Rightmost Timeline
+  09 R5: Testing a Double Merge
+  14 R7: Checking a Tie at an Interval Endpoint
+  08 R4: Tracking the Rightmost Surviving Element
+  13 R6: Watching the Timeline Change
+  15 O4: The new block overwrites the front of the timeline
+  17 I3: One Loop From the Top
+  16 C4: Storing the Timeline on a Stack
+  21 C6: Counting the Time and Memory
+  18 R8: Tracing the stack loop by hand
+  20 C5: The Complete Stack Algorithm
+  19 O5: The Three Rules at the Top of the Stack
+wrote /Users/anirudhsingh/Desktop/Projects/Metis/temp/explainer_lab/out_discovery/discovery_v2.html

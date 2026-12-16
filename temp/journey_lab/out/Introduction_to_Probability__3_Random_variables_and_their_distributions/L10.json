@@ -1,0 +1,177 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "In Game 1, Alice and Bob flip fair coins independently, giving $4$ equally likely outcomes (each with probability $1/4$):\n\n- $(H, H) \\implies X = 1, Y = 1, Z = 1$\n- $(H, T) \\implies X = 1, Y = -1, Z = -1$\n- $(T, H) \\implies X = -1, Y = 1, Z = -1$\n- $(T, T) \\implies X = -1, Y = -1, Z = 1$\n\nUnconditionally:\n- $P(X = 1) = 2/4 = 1/2$ and $P(X = -1) = 2/4 = 1/2$.\n- $P(Y = 1) = 2/4 = 1/2$ and $P(Y = -1) = 2/4 = 1/2$.\n- For every pair $(x, y) \\in \\{1, -1\\}^2$: $P(X = x, Y = y) = 1/4 = (1/2)(1/2) = P(X = x)P(Y = y)$.",
+   "why": "Listing all four outcomes of Game 1 gives concrete numbers we can plug directly into the definition of unconditional independence."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": [
+    "R1"
+   ],
+   "work": "Now filter the outcome list in Game 1 by the value of $Z$:\n\n**Case $Z = 1$:** Only $(H, H)$ and $(T, T)$ remain, each with conditional probability $1/2$.\n- $P(X = 1 \\mid Z = 1) = 1/2$, $P(X = -1 \\mid Z = 1) = 1/2$ (sum $= 1$).\n- $P(Y = 1 \\mid Z = 1) = 1/2$, $P(Y = -1 \\mid Z = 1) = 1/2$ (sum $= 1$).\n- Joint conditional probabilities vs. products:\n  - $P(X = 1, Y = 1 \\mid Z = 1) = 1/2 \\ne (1/2)(1/2) = 1/4$\n  - $P(X = 1, Y = -1 \\mid Z = 1) = 0 \\ne (1/2)(1/2) = 1/4$\n  - $P(X = -1, Y = 1 \\mid Z = 1) = 0 \\ne (1/2)(1/2) = 1/4$\n  - $P(X = -1, Y = -1 \\mid Z = 1) = 1/2 \\ne (1/2)(1/2) = 1/4$\n\n**Case $Z = -1$:** Only $(H, T)$ and $(T, H)$ remain, each with conditional probability $1/2$.\n- $P(X = 1 \\mid Z = -1) = 1/2$, $P(X = -1 \\mid Z = -1) = 1/2$ (sum $= 1$).\n- $P(Y = 1 \\mid Z = -1) = 1/2$, $P(Y = -1 \\mid Z = -1) = 1/2$ (sum $= 1$).\n- $P(X = 1, Y = -1 \\mid Z = -1) = 1/2 \\ne 1/4$, while $P(X = 1, Y = 1 \\mid Z = -1) = 0 \\ne 1/4$.",
+   "why": "Once we know $Z$, we restrict to the matching outcomes and check whether the joint conditional probabilities still equal the product of the individual conditional probabilities."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1",
+    "R2"
+   ],
+   "see": "In Game 1, before learning $Z$, every joint probability $P(X = x, Y = y)$ equals $P(X = x)P(Y = y) = 1/4$. Once we condition on $Z = 1$ (or $Z = -1$), the individual probabilities for $X$ and $Y$ stay $1/2$ and $1/2$, yet the joint probabilities jump to $1/2$ and $0$, never matching the product $1/4$.",
+   "why": "Knowing whether the coins match ties $X$ and $Y$ rigidly together ($Y = X$ when $Z = 1$ and $Y = -X$ when $Z = -1$), whereas if they stayed independent given $Z$, learning Alice's flip would give no information about Bob's flip even when we already knew they matched."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "In Game 1, $X$ and $Y$ are unconditionally independent (since $P(X = x, Y = y) = P(X = x)P(Y = y)$ for all $x, y \\in \\{-1, 1\\}$), but they are dependent once $Z$ is known (for both $z = 1$ and $z = -1$, $P(X = x, Y = y \\mid Z = z) \\ne P(X = x \\mid Z = z)P(Y = y \\mid Z = z)$). Therefore, unconditional independence does not imply independence given $Z$."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1"
+   ],
+   "we can": "Since Game 1 showed that conditioning on $Z$ can destroy independence, we can test Game 2 to see whether the reverse happens—whether $X$ and $Y$ can behave independently once $Z$ is known yet fail to be independent unconditionally."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": [
+    "I1"
+   ],
+   "work": "In Game 2, check the probabilities of $X$ and $Y$ for each fixed twin:\n\n**Case $Z = 1$** (independent matches, win probability $1/2$):\n- $P(X = 1 \\mid Z = 1) = 1/2$, $P(X = 0 \\mid Z = 1) = 1/2$ (sum $= 1$).\n- $P(Y = 1 \\mid Z = 1) = 1/2$, $P(Y = 0 \\mid Z = 1) = 1/2$ (sum $= 1$).\n- All four joint probabilities:\n  - $P(X = 1, Y = 1 \\mid Z = 1) = 1/4 = (1/2)(1/2)$\n  - $P(X = 1, Y = 0 \\mid Z = 1) = 1/4 = (1/2)(1/2)$\n  - $P(X = 0, Y = 1 \\mid Z = 1) = 1/4 = (1/2)(1/2)$\n  - $P(X = 0, Y = 0 \\mid Z = 1) = 1/4 = (1/2)(1/2)$\n\n**Case $Z = 0$** (independent matches, win probability $3/4$):\n- $P(X = 1 \\mid Z = 0) = 3/4$, $P(X = 0 \\mid Z = 0) = 1/4$ (sum $= 1$).\n- $P(Y = 1 \\mid Z = 0) = 3/4$, $P(Y = 0 \\mid Z = 0) = 1/4$ (sum $= 1$).\n- All four joint probabilities:\n  - $P(X = 1, Y = 1 \\mid Z = 0) = 9/16 = (3/4)(3/4)$\n  - $P(X = 1, Y = 0 \\mid Z = 0) = 3/16 = (3/4)(1/4)$\n  - $P(X = 0, Y = 1 \\mid Z = 0) = 3/16 = (1/4)(3/4)$\n  - $P(X = 0, Y = 0 \\mid Z = 0) = 1/16 = (1/4)(1/4)$",
+   "why": "Game 2 is described in terms of each twin's win probability, so computing the conditional probabilities for $Z = 1$ and $Z = 0$ first is the most direct step."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": [
+    "R3"
+   ],
+   "work": "Now combine the two equally likely twins ($P(Z = 1) = P(Z = 0) = 1/2$) via the law of total probability to get unconditional probabilities in Game 2:\n\n- $P(X = 1) = \\frac{1}{2} \\cdot \\frac{1}{2} + \\frac{1}{2} \\cdot \\frac{3}{4} = \\frac{1}{4} + \\frac{3}{8} = \\frac{5}{8}$.\n- By symmetry, $P(Y = 1) = \\frac{5}{8}$.\n- Product of marginals: $P(X = 1)P(Y = 1) = \\left(\\frac{5}{8}\\right)^2 = \\frac{25}{64}$.\n- Unconditional joint probability:\n  $$P(X = 1, Y = 1) = \\frac{1}{2} \\cdot \\frac{1}{4} + \\frac{1}{2} \\cdot \\frac{9}{16} = \\frac{1}{8} + \\frac{9}{32} = \\frac{13}{32} = \\frac{26}{64}.$$\n- Compare: $P(X = 1, Y = 1) = \\frac{26}{64} \\ne \\frac{25}{64} = P(X = 1)P(Y = 1)$.\n- Equivalently, $P(Y = 1 \\mid X = 1) = \\frac{26/64}{40/64} = \\frac{13}{20} = 0.65 > 0.625 = \\frac{5}{8} = P(Y = 1)$.",
+   "why": "Averaging the conditional probabilities over both twins lets us test whether $P(X = x, Y = y) = P(X = x)P(Y = y)$ still holds when $Z$ is unknown."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R3",
+    "R4"
+   ],
+   "see": "In Game 2, for both $z = 1$ and $z = 0$, every conditional joint probability $P(X = x, Y = y \\mid Z = z)$ factors cleanly into $P(X = x \\mid Z = z)P(Y = y \\mid Z = z)$. Unconditionally, however, $P(X = 1, Y = 1) = 26/64$ exceeds $P(X = 1)P(Y = 1) = 25/64$, and winning match 1 lifts the probability of winning match 2 from $5/8 = 0.625$ to $13/20 = 0.65$.",
+   "why": "When you do not know which twin you are facing, winning match 1 is evidence that you are likely facing the easier twin ($Z = 0$), which boosts your chance of winning match 2, whereas if $X$ and $Y$ were unconditionally independent, match 1 would tell you nothing about your opponent."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "In Game 2, $X$ and $Y$ are independent once $Z$ is known (for every $z \\in \\{0, 1\\}$, $P(X = x, Y = y \\mid Z = z) = P(X = x \\mid Z = z)P(Y = y \\mid Z = z)$ for all $x, y$), yet $X$ and $Y$ are unconditionally dependent (failing factorization at $(1, 1)$ since $26/64 \\ne 25/64$). Therefore, independence given $Z$ does not imply unconditional independence."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C1",
+    "C2"
+   ],
+   "we can": "In both games we kept computing $P(X = x \\mid Z = z)$ for fixed values of $z$ and treating those numbers like an ordinary probability distribution. Before formulating the general definition of conditional independence, we can check whether $P(X = x \\mid Z = z)$ really forms a valid PMF in $x$ for fixed $z$, what happens if we sum over $z$ instead, and what happens if we pick a $z$ outside the support of $Z$."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": [
+    "I2"
+   ],
+   "work": "Test $P(X = x \\mid Z = z)$ in Game 2 across values of $x$ and $z$:\n\n- **Fix $z = 1$, vary $x \\in \\{0, 1\\}$:** $P(X = 0 \\mid Z = 1) = 1/2$, $P(X = 1 \\mid Z = 1) = 1/2$; nonnegative, sum $= 1/2 + 1/2 = 1$.\n- **Fix $z = 0$, vary $x \\in \\{0, 1\\}$:** $P(X = 0 \\mid Z = 0) = 1/4$, $P(X = 1 \\mid Z = 0) = 3/4$; nonnegative, sum $= 1/4 + 3/4 = 1$.\n- **Fix $x = 1$, vary $z \\in \\{0, 1\\}$:** $P(X = 1 \\mid Z = 1) + P(X = 1 \\mid Z = 0) = 1/2 + 3/4 = 5/4 \\ne 1$ (does not sum to $1$).\n- **Pick $z = 2$ (not in the support $\\{0, 1\\}$ of $Z$, so $P(Z = 2) = 0$):** $P(X = 1 \\mid Z = 2) = \\frac{P(X = 1, Z = 2)}{P(Z = 2)} = \\frac{0}{0}$, which is undefined.",
+   "why": "Testing which variable sums to $1$ and what happens at an impossible value of $Z$ clarifies the exact domain and structure of $P(X = x \\mid Z = z)$."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R2",
+    "R3",
+    "R5"
+   ],
+   "see": "For every fixed $z$ with $P(Z = z) > 0$, listing $P(X = x \\mid Z = z)$ as $x$ varies produces nonnegative probabilities summing to $1$ (such as $1/2 + 1/2 = 1$ in Game 1 and for $z = 1$ in Game 2, and $1/4 + 3/4 = 1$ for $z = 0$ in Game 2). By contrast, summing over $z$ for fixed $x = 1$ gave $5/4 \\ne 1$, and choosing $z = 2$ with $P(Z = 2) = 0$ caused division by zero.",
+   "why": "Fixing a possible value $Z = z$ simply restricts us to a smaller probability world where all values of $X$ still account for $100\\%$ of the probability, whereas varying $z$ mixes probabilities from separate worlds and an impossible value $z$ leaves an empty world we cannot divide by."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "**Conditional PMF:** For discrete random variables $X$ and $Z$, and any fixed $z$ in the support of $Z$ (so $P(Z = z) > 0$), the function $x \\mapsto P(X = x \\mid Z = z)$ is a valid PMF, called the *conditional PMF* of $X$ given $Z = z$."
+  },
+  {
+   "id": "I3",
+   "kind": "idea",
+   "from": [
+    "C1",
+    "C2",
+    "C3"
+   ],
+   "we can": "Because conditioning on any $z$ in the support of $Z$ gives a valid conditional probability world, we can draft the definition of conditional independence by taking the ordinary definition of independence of $X$ and $Y$ and conditioning every probability on $\\{Z = z\\}$. To make the definition completely general and airtight, we should check two things: whether the cumulative ($\\le$) form matches the discrete ($=$) form on our games (so the definition works even when $X$ and $Y$ are not discrete), and whether the equation really must hold for *all* $z$ in the support of $Z$."
+  },
+  {
+   "id": "R6",
+   "kind": "rough",
+   "from": [
+    "I3"
+   ],
+   "work": "Test the cumulative ($\\le$) equation $P(X \\le x, Y \\le y \\mid Z = z) \\stackrel{?}{=} P(X \\le x \\mid Z = z)P(Y \\le y \\mid Z = z)$ with real numbers:\n\n**Game 2 with $z = 0$:**\n- $(x, y) = (0, 0)$: $P(X \\le 0, Y \\le 0 \\mid Z = 0) = 1/16$, and $P(X \\le 0 \\mid Z = 0)P(Y \\le 0 \\mid Z = 0) = (1/4)(1/4) = 1/16$ (matches).\n- $(x, y) = (0.5, 1.5)$ (non-integer values): $P(X \\le 0.5, Y \\le 1.5 \\mid Z = 0) = P(X = 0, Y = 0 \\mid Z = 0) + P(X = 0, Y = 1 \\mid Z = 0) = 1/16 + 3/16 = 1/4$; meanwhile $P(X \\le 0.5 \\mid Z = 0) = 1/4$ and $P(Y \\le 1.5 \\mid Z = 0) = 1/4 + 3/4 = 1$, product $= (1/4)(1) = 1/4$ (matches).\n- $(x, y) = (1, 0)$: $P(X \\le 1, Y \\le 0 \\mid Z = 0) = 1/16 + 3/16 = 1/4 = 1 \\cdot (1/4)$ (matches).\n- In general for discrete $X, Y$, when $P(X = a, Y = b \\mid Z = z) = P(X = a \\mid Z = z)P(Y = b \\mid Z = z)$ holds for all $a, b$, summing over $a \\le x$ and $b \\le y$ gives\n  $$\\sum_{a \\le x} \\sum_{b \\le y} P(X = a \\mid Z = z)P(Y = b \\mid Z = z) = P(X \\le x \\mid Z = z)P(Y \\le y \\mid Z = z).$$\n\n**Game 1 with $z = 1$:**\n- $(x, y) = (-1, -1)$: $P(X \\le -1, Y \\le -1 \\mid Z = 1) = P(X = -1, Y = -1 \\mid Z = 1) = 1/2$, while $P(X \\le -1 \\mid Z = 1)P(Y \\le -1 \\mid Z = 1) = (1/2)(1/2) = 1/4 \\ne 1/2$ (fails).\n- $(x, y) = (0, 0)$: still $1/2 \\ne 1/4$ (fails).",
+   "why": "Checking both games with concrete real values—including values outside the support—verifies that the cumulative ($\\le$) formulation matches the discrete ($=$) formulation."
+  },
+  {
+   "id": "R7",
+   "kind": "rough",
+   "from": [
+    "I3"
+   ],
+   "work": "Modify Game 2 into a hybrid game where $P(Z = 1) = P(Z = 0) = 1/2$:\n- When $Z = 1$: $X$ and $Y$ are independent $\\text{Bern}(1/2)$, so for every $x, y \\in \\{0, 1\\}$, $P(X = x, Y = y \\mid Z = 1) = 1/4 = P(X = x \\mid Z = 1)P(Y = y \\mid Z = 1)$.\n- When $Z = 0$: $X \\sim \\text{Bern}(1/2)$ and $Y = X$ (match 2 always repeats match 1), so $P(X = 1, Y = 1 \\mid Z = 0) = 1/2$, whereas $P(X = 1 \\mid Z = 0)P(Y = 1 \\mid Z = 0) = (1/2)(1/2) = 1/4 \\ne 1/2$.",
+   "why": "Testing a case where factorization holds for one value of $Z$ but fails for another shows whether our definition needs to quantify over every $z$ in the support of $Z$."
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "from": [
+    "R6"
+   ],
+   "see": "The cumulative ($\\le$) equation gives the exact same verdict as the discrete ($=$) equation on both games: it holds for all tested real pairs $(x, y)$ in Game 2 (including $(0.5, 1.5)$) because the double sum of factored point probabilities factors, and it fails in Game 1 at $(-1, -1)$ and $(0, 0)$ ($1/2 \\ne 1/4$).",
+   "why": "Just as with unconditional independence, cumulative probabilities are built by summing discrete point probabilities over $a \\le x$ and $b \\le y$ (and point probabilities are recovered from CDF jumps), while writing $\\le$ works seamlessly even when $X$ and $Y$ are not discrete."
+  },
+  {
+   "id": "O5",
+   "kind": "observation",
+   "from": [
+    "R5",
+    "R7"
+   ],
+   "see": "In the hybrid game of R7, factorization holds when $Z = 1$ ($1/4 = 1/4$) but fails when $Z = 0$ ($1/2 \\ne 1/4$), while R5 showed that conditioning on $z = 2$ outside the support of $Z$ produces $0/0$.",
+   "why": "If we allowed factorization to fail for even one possible value of $Z$, then learning $Z$ would not reliably make $X$ and $Y$ independent, whereas demanding it outside the support of $Z$ would require dividing by zero."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O4",
+    "O5"
+   ],
+   "so": "**Conditional Independence of r.v.s:** Random variables $X$ and $Y$ are *conditionally independent* given an r.v. $Z$ if for all $x, y \\in \\mathbb{R}$ and all $z$ in the support of $Z$,\n$$P(X \\le x, Y \\le y \\mid Z = z) = P(X \\le x \\mid Z = z)P(Y \\le y \\mid Z = z).$$\nFor discrete random variables, an equivalent definition is that for all $x, y$ and all $z$ in the support of $Z$,\n$$P(X = x, Y = y \\mid Z = z) = P(X = x \\mid Z = z)P(Y = y \\mid Z = z).$$\nTogether, Game 1 (independent, not conditionally independent given $Z$) and Game 2 (conditionally independent given $Z$, not independent) establish that independence and conditional independence neither imply nor are implied by each other."
+  }
+ ],
+ "prompt": "L10",
+ "shape_problems": []
+}

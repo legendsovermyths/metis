@@ -1,0 +1,316 @@
+[document] 16 pages
+[plan] 9 lessons; problems: none
+[discover] L4: 17 nodes; shape: ok
+[discover] L7: 13 nodes; shape: ok
+[discover] L1: 19 nodes; shape: ok
+[discover] L2: 20 nodes; shape: ok
+[discover] L6: 19 nodes; shape: ok
+[discover] L8: 18 nodes; shape: ok
+[discover] L9: 19 nodes; shape: ok
+[discover] L5: 17 nodes; shape: ok
+[discover] L3: 17 nodes; shape: ok
+[narrate] L4 1/17 R1: Tracing where elements land at the bottom
+[narrate] L7 1/13 R1: Trying the Small Example by Hand
+[narrate] L1 1/19 R1: Multiplying the Ordinary Way
+[narrate] L6 1/19 R1: Testing a Different Prime on a Tiny Example
+[narrate] L2 1/20 R1: Trying the First Split: Low Half and High Half
+[narrate] L3 1/17 R1: Warming up with $n = 2$
+[narrate] L8 1/18 R1: Trying All Rotations on a Tiny Pair of Strips
+[narrate] L1 2/19 R2: Trying Values Instead of Coefficients
+[narrate] L5 1/17 R1: Testing a Size-4 FFT Modulo 5
+[narrate] L7 2/13 R2: Trying an example with repeated values
+[narrate] L8 2/18 O1: The Dot Product Counts Collisions
+[narrate] L4 2/17 R2: Testing In-Place Butterflies on the Leaf Order
+[narrate] L2 2/20 R2: Sorting Even and Odd Powers
+[narrate] L1 3/19 O1: No More Cross-Terms
+[narrate] L6 2/19 R2: Testing the Single-Prime Trick at Full Scale
+[narrate] L4 3/17 O1: Why In-Place Butterflies Never Collide
+[narrate] L5 2/17 R2: Checking What Makes a Modular Root Work (and Break)
+[narrate] L8 3/18 C1: From Collisions to Cyclic Dot Products
+[narrate] L3 2/17 R2: Working out n = 4 by hand
+[narrate] L7 3/13 O1: Only Frequencies Matter
+[narrate] L1 4/19 C1: Point-Value Representation
+[narrate] L2 3/20 O1: How Opposite Pairs Halve the Points
+[narrate] L6 3/19 O1: Why One Prime Works in the Toy Case—and Breaks Here
+[narrate] L8 4/18 I1: Why Not Try Polynomial Multiplication?
+[narrate] L3 3/17 O1: Spotting the pattern in the inverse
+[narrate] L1 5/19 I1: How Many Points Pin Down a Polynomial?
+[narrate] L4 4/17 C1: The bottom-up in-place FFT
+[narrate] L5 3/17 O1: One Rule That Makes Modular FFT Work
+[narrate] L7 4/13 C1: The Sum-Count Formula
+[narrate] L6 4/19 C1: Pinning down the exact target and the single-prime limit
+[narrate] L3 4/17 C1: Naming the Candidate Inverse
+[narrate] L2 4/20 C1: The Even-Odd Decomposition
+[narrate] L8 5/18 R2: Tracing the Index Pairs in Cyclic Dot Products
+[narrate] L4 5/17 I1: Looking at the Leaf Order in Binary
+[narrate] L1 6/19 R3: Testing lines and parabolas
+[narrate] L7 5/13 I1: Turning Frequency Arrays into Polynomials
+[narrate] L6 5/19 I1: Gathering Clues from Several Small Primes
+[narrate] L2 5/20 I1: Trying the Same Trick One Level Deeper
+[narrate] L3 5/17 I1: Testing Entries of $WV$ by Hand
+[narrate] L5 4/17 C1: Primitive Roots of Unity and the NTT
+[narrate] L8 6/18 R3: Multiplying the Same Arrays as Polynomials
+[narrate] L4 6/17 R3: Writing the Leaf Order in Binary
+[narrate] L6 6/19 R3: Testing Small Primes on Our Toy Example
+[narrate] L2 6/20 R3: Trying a Second Squaring Step
+[narrate] L7 6/13 R3: Testing the polynomial idea on our first example
+[narrate] L1 7/19 R4: Testing 3 Points vs. 5 Points on the Product
+[narrate] L5 5/17 I1: Idea: Repeatedly Squaring a Modular Root
+[narrate] L8 7/18 O2: Constant Difference vs. Constant Sum
+[narrate] L6 7/19 R4: Testing the real numbers with 30-bit primes
+[narrate] L4 7/17 O2: The Bits Flip Backwards
+[narrate] L2 7/20 O2: Why Real Numbers Get Stuck
+[narrate] L3 6/17 R3: Working Out Entries of WV by Hand
+[narrate] L1 8/19 O2: Why Degree + 1 Points Lock Down a Polynomial
+[narrate] L8 8/18 C2: Convolution vs. Cross-Correlation
+[narrate] L7 7/13 R4: Testing duplicates and zeros
+[narrate] L5 6/17 R3: Testing Repeated Squaring Modulo 17
+[narrate] L2 8/20 C2: Why Real Numbers Are Not Enough
+[narrate] L1 9/19 C2: How many points lock down a polynomial
+[narrate] L4 8/17 C2: The Bit-Reversal Permutation
+[narrate] L6 8/19 O2: Why a Product Bigger Than the Ceiling Pins Down Every Coefficient
+[narrate] L8 9/18 I2: Reversing $a$ to Turn Differences into Sums
+[narrate] L3 7/17 O2: The Geometric-Sum Pattern
+[narrate] L7 8/13 O2: Why the Product Counts Every Sum
+[narrate] L2 9/20 I2: Building the Points Backwards
+[narrate] L4 9/17 O3: Fixed Points and Disjoint Swaps
+[narrate] L5 7/17 O2: Why Squaring Cuts the Order in Half
+[narrate] L1 1/19 R1: Multiplying the Ordinary Way
+[narrate] L2 1/20 R1: Trying the First Split: Low Half and High Half
+[narrate] L1 2/19 R2: Trying Values Instead of Coefficients
+[narrate] L4 1/17 R1: Tracing where elements land at the bottom
+[narrate] L3 1/17 R1: Warming up with $n = 2$[narrate] L2 2/20 R2: Sorting Even and Odd Powers
+
+[narrate] L1 3/19 O1: No More Cross-Terms[narrate] L5 1/17 R1: Testing a Size-4 FFT Modulo 5[narrate] L6 1/19 R1: Testing a Different Prime on a Tiny Example[narrate] L7 1/13 R1: Trying the Small Example by Hand[narrate] L8 1/18 R1: Trying All Rotations on a Tiny Pair of Strips
+
+
+
+
+[narrate] L4 2/17 R2: Testing In-Place Butterflies on the Leaf Order
+[narrate] L3 2/17 R2: Working out n = 4 by hand
+[narrate] L2 3/20 O1: How Opposite Pairs Halve the Points[narrate] L1 4/19 C1: Point-Value Representation
+[narrate] L8 2/18 O1: The Dot Product Counts Collisions
+[narrate] L7 2/13 R2: Trying an example with repeated values
+
+[narrate] L6 2/19 R2: Testing the Single-Prime Trick at Full Scale[narrate] L5 2/17 R2: Checking What Makes a Modular Root Work (and Break)
+
+[narrate] L3 3/17 O1: Spotting the pattern in the inverse
+[narrate] L4 3/17 O1: Why In-Place Butterflies Never Collide[narrate] L2 4/20 C1: The Even-Odd Decomposition
+[narrate] L7 3/13 O1: Only Frequencies Matter
+[narrate] L6 3/19 O1: Why One Prime Works in the Toy Case—and Breaks Here
+[narrate] L1 5/19 I1: How Many Points Pin Down a Polynomial?
+[narrate] L8 3/18 C1: From Collisions to Cyclic Dot Products
+
+[narrate] L4 4/17 C1: The bottom-up in-place FFT[narrate] L5 3/17 O1: One Rule That Makes Modular FFT Work
+[narrate] L3 4/17 C1: Naming the Candidate Inverse
+[narrate] L7 4/13 C1: The Sum-Count Formula[narrate] L8 4/18 I1: Why Not Try Polynomial Multiplication?
+
+
+[narrate] L6 4/19 C1: Pinning down the exact target and the single-prime limit[narrate] L2 5/20 I1: Trying the Same Trick One Level Deeper
+[narrate] L1 6/19 R3: Testing lines and parabolas[narrate] L4 5/17 I1: Looking at the Leaf Order in Binary
+
+
+[narrate] L3 5/17 I1: Testing Entries of $WV$ by Hand[narrate] L5 4/17 C1: Primitive Roots of Unity and the NTT
+
+[narrate] L2 6/20 R3: Trying a Second Squaring Step
+[narrate] L6 5/19 I1: Gathering Clues from Several Small Primes[narrate] L4 6/17 R3: Writing the Leaf Order in Binary[narrate] L1 7/19 R4: Testing 3 Points vs. 5 Points on the Product
+
+[narrate] L7 5/13 I1: Turning Frequency Arrays into Polynomials
+
+[narrate] L8 5/18 R2: Tracing the Index Pairs in Cyclic Dot Products[narrate] L3 6/17 R3: Working Out Entries of WV by Hand
+[narrate] L6 6/19 R3: Testing Small Primes on Our Toy Example[narrate] L1 8/19 O2: Why Degree + 1 Points Lock Down a Polynomial
+[narrate] L5 5/17 I1: Idea: Repeatedly Squaring a Modular Root
+[narrate] L2 7/20 O2: Why Real Numbers Get Stuck[narrate] L7 6/13 R3: Testing the polynomial idea on our first example
+
+
+
+[narrate] L4 7/17 O2: The Bits Flip Backwards
+[narrate] L8 6/18 R3: Multiplying the Same Arrays as Polynomials
+[narrate] L1 9/19 C2: How many points lock down a polynomial
+[narrate] L3 7/17 O2: The Geometric-Sum Pattern
+[narrate] L2 8/20 C2: Why Real Numbers Are Not Enough
+[narrate] L6 7/19 R4: Testing the real numbers with 30-bit primes[narrate] L8 7/18 O2: Constant Difference vs. Constant Sum
+[narrate] L4 8/17 C2: The Bit-Reversal Permutation
+
+[narrate] L5 6/17 R3: Testing Repeated Squaring Modulo 17
+[narrate] L7 7/13 R4: Testing duplicates and zeros
+[narrate] L8 8/18 C2: Convolution vs. Cross-Correlation[narrate] L2 9/20 I2: Building the Points Backwards
+
+[narrate] L4 9/17 O3: Fixed Points and Disjoint Swaps
+[narrate] L6 8/19 O2: Why a Product Bigger Than the Ceiling Pins Down Every Coefficient
+[narrate] L7 8/13 O2: Why the Product Counts Every Sum
+[narrate] L8 9/18 I2: Reversing $a$ to Turn Differences into Sums[narrate] L5 7/17 O2: Why Squaring Cuts the Order in Half
+
+[narrate] L7 9/13 C2: Writing Down the Frequency Polynomials
+[narrate] L4 10/17 C3: Swapping In-Place Without Undoing Anything
+[narrate] L1 10/19 C3: How Many Points the Product Needs
+[narrate] L3 8/17 C2: The Inverse of the DFT Matrix
+[narrate] L8 10/18 R4: Testing the Reversed Polynomial
+[narrate] L6 9/19 C2: Method 1: Multi-Prime NTT and CRT
+[narrate] L7 10/13 I2: Plugging In Fast Polynomial Multiplication
+[narrate] L4 11/17 I2: Updating the Reversed Index Step by Step
+[narrate] L2 10/20 R4: Building the Points Backwards from 1
+[narrate] L1 11/19 I2: Tracing the full trip from coefficients to coefficients
+[narrate] L6 10/19 C3: Runtime of Multi-Prime NTT
+[narrate] L3 9/17 C3: The Inverse DFT Formula
+[narrate] L8 11/18 O3: Almost Everything Lined Up
+[narrate] L2 11/20 O3: Equal Steps Around the Circle Fold in Half
+[narrate] L7 11/13 R5: Plugging In the Problem Limits
+[narrate] L4 12/17 R4: Tracing the Bit Flips for $n = 8$
+[narrate] L3 10/17 I2: Reusing the FFT for the Inverse
+[narrate] L6 11/19 R5: Testing How Small Coefficients Must Be
+[narrate] L1 12/19 R5: Tracing the full multiplication from start to finish
+[narrate] L8 12/18 C3: The Exact Formula and the Missing Tail
+[narrate] L7 12/13 O3: Why the Size, Speed, and Precision All Hold Up
+[narrate] L6 12/19 O3: Why square-root-sized inputs fix `double` FFT
+[narrate] L4 13/17 O4: Adding One in Reversed Binary
+[narrate] L1 13/19 O3: Where the Time Actually Goes
+[narrate] L2 12/20 C3: The Complex $n$-th Roots of Unity
+[narrate] L6 13/19 C4: The Safe Coefficient Bound for Double FFT
+[narrate] L1 14/19 C4: Padding to a Common Length M
+[narrate] L3 11/17 R4: Testing the FFT with $\omega_4^{-1}$ on a Concrete Polynomial
+[narrate] L7 13/13 C3: The Complete Algorithm
+[narrate] L8 13/18 I3: Doubling b to supply the wrap-around
+[narrate] L2 13/20 C4: Naming the evaluation list: the DFT
+[narrate] L4 14/17 C4: The In-Place Bit-Reversal Loop
+[narrate] L6 14/19 I2: Splitting Coefficients in Base √M
+[narrate] L1 15/19 C5: The Pipeline and the Two Remaining Problems
+[narrate] L5 8/17 C2: The Halving Rule and the Chain of Power-of-2 Roots
+[narrate] L3 12/17 O3: Walking Clockwise Keeps the FFT Intact
+[narrate] L1 16/19 I3: Integers as Polynomials at $x = 10$
+[narrate] L2 14/20 I3: Testing the Combine Step by Hand
+[narrate] L9 1/19 R1: First Try: Mapping Letters to Integers
+[narrate] L4 15/17 R5: Counting Bit Flips for $n = 16$
+[narrate] L8 14/18 R5: Testing the Doubled Setup on Our General Example
+[narrate] L5 9/17 I2: Which Primes Have a Root?
+[narrate] L6 15/19 R6: Testing Base-Splitting on the Toy Example
+[narrate] L3 13/17 C4: The Inverse FFT in O(n log n) Time
+[narrate] L4 16/17 O5: Each Bit Flips Half as Often
+[narrate] L8 15/18 R6: Testing the setup on the 0/1 circular strips
+[narrate] L1 17/19 R6: Testing $x = 10$ on Our Example
+[narrate] L3 14/17 I3: One Function for Both Transforms
+[narrate] L9 2/19 R2: Making Every Match Worth 1
+[narrate] L2 15/20 R5: Working Out the Combine Step for n = 4
+[narrate] L8 16/18 O4: All Shifts Land in One Window
+[narrate] L5 10/17 R4: Testing Small Primes for $n = 4$
+[narrate] L6 16/19 R7: Checking the Real Numbers for Base-Splitting
+[narrate] L1 18/19 O4: Polynomial multiplication already does the place-value work
+[narrate] L9 3/19 O1: Why Mismatches Keep Sneaking Through
+[narrate] L4 17/17 C5: Exact Flip Count and Linear Time
+[narrate] L6 17/19 O4: Keeping the Big Numbers Out of the FFT
+[narrate] L1 19/19 C6: Integer Multiplication in $O(n \log n)$ Time
+[narrate] L3 15/17 R5: Testing Per-Level Division by 2 and Floating-Point Precision
+[narrate] L9 4/19 C1: The Encoding Rules
+[narrate] L8 17/18 C4: All Cyclic Dot Products in O(n log n) Time
+[narrate] L2 16/20 R6: Trying the Combine Step at Size 8
+[narrate] L9 5/19 I1: How Many Letters Fit on the Real Line?
+[narrate] L6 18/19 C5: Method 2: Base-Splitting with Complex `double` FFT
+[narrate] L3 16/17 O4: Why Halving at Each Level and Rounding Both Work
+[narrate] L8 18/18 C5: Finding Every Valid Rotation of the Two Strips
+[narrate] L9 6/19 R3: Testing Real Numbers for Two and Three Letters
+[narrate] L2 17/20 O5: The same work at every level
+[narrate] L6 19/19 C6: Method 2: Transform Count, Reassembly, and Runtime
+[narrate] L3 17/17 C5: The Unified FFT Function and Full Pipeline
+[narrate] L2 18/20 C6: The Fast Fourier Transform and Its $O(n \log n)$ Complexity
+[narrate] L9 7/19 O2: Only Two Spots on the Real Line
+[narrate] L2 19/20 O4: Why Outputs Pair Up Across the Circle
+[narrate] L2 20/20 C5: The Butterfly Combine Equations
+[narrate] L9 8/19 C2: Only Two Solutions on the Real Line
+[narrate] L9 9/19 I2: Stepping onto the Complex Unit Circle
+[narrate] L9 10/19 R4: Testing Four Letters on the Unit Circle
+[narrate] L5 1/17 R1: Testing a Size-4 FFT Modulo 5
+[narrate] L9 1/19 R1: First Try: Mapping Letters to Integers
+[narrate] L5 2/17 R2: Checking What Makes a Modular Root Work (and Break)[narrate] L9 2/19 R2: Making Every Match Worth 1
+
+[narrate] L5 3/17 O1: One Rule That Makes Modular FFT Work[narrate] L9 3/19 O1: Why Mismatches Keep Sneaking Through
+
+[narrate] L5 4/17 C1: Primitive Roots of Unity and the NTT
+[narrate] L9 4/19 C1: The Encoding Rules
+[narrate] L5 5/17 I1: Idea: Repeatedly Squaring a Modular Root
+[narrate] L9 5/19 I1: How Many Letters Fit on the Real Line?
+[narrate] L5 6/17 R3: Testing Repeated Squaring Modulo 17
+[narrate] L9 6/19 R3: Testing Real Numbers for Two and Three Letters
+[narrate] L5 7/17 O2: Why Squaring Cuts the Order in Half
+[narrate] L9 7/19 O2: Only Two Spots on the Real Line
+[narrate] L5 8/17 C2: The Halving Rule and the Chain of Power-of-2 Roots
+[narrate] L9 8/19 C2: Only Two Solutions on the Real Line
+[narrate] L5 9/17 I2: Which Primes Have a Root?
+[narrate] L9 9/19 I2: Stepping onto the Complex Unit Circle
+[narrate] L5 10/17 R4: Testing Small Primes for $n = 4$
+[narrate] L9 10/19 R4: Testing Four Letters on the Unit Circle
+[narrate] L9 11/19 R5: Testing a 6-letter alphabet on the unit circle
+[narrate] L9 12/19 O3: Why the Unit Circle Never Gets Fooled
+[narrate] L9 13/19 C3: Encoding the 26-Letter Alphabet as Polynomials
+[narrate] L9 14/19 C4: Checking Matches with the Product Coefficient
+[narrate] L9 15/19 I3: Silencing Wildcards with Zero
+[narrate] L9 16/19 R6: Testing the Wildcard Trick on `a*c`
+[narrate] L9 17/19 O4: Wildcards Drop Out, Fixed Letters Still Decide
+[narrate] L9 18/19 C5: The Exact Wildcard Encoding and Match Rule
+[narrate] L9 19/19 C6: One FFT Multiplication and Floating-Point Safety
+Traceback (most recent call last):
+  File "/Users/anirudhsingh/Desktop/Projects/Metis/temp/explainer_lab/llm.py", line 56, in _parse
+    return json.loads(raw)
+           ~~~~~~~~~~^^^^^
+  File "/opt/homebrew/Cellar/python@3.13/3.13.1/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/opt/homebrew/Cellar/python@3.13/3.13.1/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.13/3.13.1/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py", line 361, in raw_decode
+    obj, end = self.scan_once(s, idx)
+               ~~~~~~~~~~~~~~^^^^^^^^
+json.decoder.JSONDecodeError: Invalid \escape: line 3 column 321 (char 376)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/anirudhsingh/Desktop/Projects/Metis/temp/journey_lab/concept.py", line 178, in <module>
+    narrate_all(out)
+    ~~~~~~~~~~~^^^^^
+  File "/Users/anirudhsingh/Desktop/Projects/Metis/temp/journey_lab/concept.py", line 119, in narrate_all
+    f.result()
+    ~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.13/3.13.1/Frameworks/Python.framework/Versions/3.13/lib/python3.13/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/opt/homebrew/Cellar/python@3.13/3.13.1/Frameworks/Python.framework/Versions/3.13/lib/python3.13/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/opt/homebrew/Cellar/python@3.13/3.13.1/Frameworks/Python.framework/Versions/3.13/lib/python3.13/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/Users/anirudhsingh/Desktop/Projects/Metis/temp/journey_lab/narrate.py", line 38, in narrate
+    o = llm.ask_json(SYSTEM, user, f"{out.name}__{lesson['id']}__narrate_{i:02d}_{nid}")
+  File "/Users/anirudhsingh/Desktop/Projects/Metis/temp/journey_lab/concept.py", line 36, in cached_ask
+    return llm._parse(call["raw"])
+           ~~~~~~~~~~^^^^^^^^^^^^^
+  File "/Users/anirudhsingh/Desktop/Projects/Metis/temp/explainer_lab/llm.py", line 60, in _parse
+    return json.loads(m.group(0))
+           ~~~~~~~~~~^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.13/3.13.1/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/opt/homebrew/Cellar/python@3.13/3.13.1/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.13/3.13.1/Frameworks/Python.framework/Versions/3.13/lib/python3.13/json/decoder.py", line 361, in raw_decode
+    obj, end = self.scan_once(s, idx)
+               ~~~~~~~~~~~~~~^^^^^^^^
+json.decoder.JSONDecodeError: Invalid \escape: line 3 column 321 (char 376)
+[narrate] L5 1/17 R1: Testing a Size-4 FFT Modulo 5
+[narrate] L5 2/17 R2: Checking What Makes a Modular Root Work (and Break)
+[narrate] L5 3/17 O1: One Rule That Makes Modular FFT Work
+[narrate] L5 4/17 C1: Primitive Roots of Unity and the NTT
+[narrate] L5 5/17 I1: Idea: Repeatedly Squaring a Modular Root
+[narrate] L5 6/17 R3: Testing Repeated Squaring Modulo 17
+[narrate] L5 7/17 O2: Why Squaring Cuts the Order in Half
+[narrate] L5 8/17 C2: The Halving Rule and the Chain of Power-of-2 Roots
+[narrate] L5 9/17 I2: Which Primes Have a Root?
+[narrate] L5 10/17 R4: Testing Small Primes for $n = 4$
+[narrate] L5 11/17 R5: Testing Primes for a Primitive 8-th Root
+[narrate] L5 12/17 O3: The Pattern in $p - 1$
+[narrate] L5 13/17 C3: Why n Must Divide p - 1
+[narrate] L5 14/17 I3: Idea: Using the Primitive Root Cycle to Build $\omega_{2^k}$
+[narrate] L5 15/17 R6: Stepping Around the Primitive-Root Cycle
+[narrate] L5 16/17 O4: Jumping by $c$ Around the Cycle
+[narrate] L5 17/17 C4: The Exact Prime Condition and Root Construction
+[view] /Users/anirudhsingh/Desktop/Projects/Metis/temp/journey_lab/concept/fft_doc/index.html

@@ -1,0 +1,194 @@
+{
+ "title": "1 Probability and counting",
+ "lessons": [
+  {
+   "id": "L1",
+   "title": "Sample Spaces, Events, and Set Language",
+   "question": "You draw one card from a standard 52-card deck. Four basic facts about the card are available: A (it is an ace), B (it is black), D (it is a diamond), and H (it is a heart). Using only A, B, D, and H combined with 'and', 'or', and 'not', determine which of the following statements can be expressed—and for any that cannot, prove it is impossible: (i) the card is a red non-ace, (ii) the card is black (using only D and H), and (iii) the card is a spade.",
+   "lands_on": [
+    "Definition 1.2.1: A sample space S is the set of all possible outcomes of an experiment, and an event A is a subset of S (visualized in Pebble World as a collection of pebbles).",
+    "Dictionary translating English descriptions of events into set operations: union (A \\cup B), intersection (A \\cap B), complement (A^c), implication (A \\subseteq B), mutually exclusive events (A \\cap B = \\emptyset), and partitions of S.",
+    "De Morgan's laws: (A \\cup B)^c = A^c \\cap B^c and (A \\cap B)^c = A^c \\cup B^c (and their extensions to more than two events).",
+    "Examples 1.2.2 and 1.2.3: encoding sequences of 10 coin flips and 52-card deck events using set notation."
+   ],
+   "why": "The student can handle (i) and (ii) informally in English, noticing equivalent phrasings like 'neither A nor B' and 'not A and not B' (De Morgan's laws), but proving that 'spade' is impossible forces them to ground every statement in the full set of 52 outcomes (the sample space) and identify each statement with its exact subset of cards, showing that e.g. the 2 of Spades and 2 of Clubs belong to the exact same subsets among A, B, D, and H and can never be separated by set operations.",
+   "uses": [],
+   "given": [
+    "Standard 52-card deck: 4 suits of 13 ranks (red hearts and diamonds; black spades and clubs).",
+    "Basic set notation: \\cup, \\cap, {}^c, \\subseteq, \\emptyset."
+   ],
+   "pages": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": "L2",
+   "title": "The Naive Definition of Probability and Its Limits",
+   "question": "Someone argues: (a) 'When you flip two fair coins, you can get 0, 1, or 2 Heads, so each outcome has probability 1/3,' and (b) 'Either there is life on Mars or there isn't, so the probability of life on Mars is 1/2—and by the same logic, the probability of intelligent life on Mars is also 1/2.' Where does the reasoning break down in each case, what are the true probabilities in (a) (including the probability of at least one Head), and under what exact conditions can the probability of an event be computed simply by counting outcomes in the sample space?",
+   "lands_on": [
+    "Definition 1.3.1 (Naive definition of probability): For a finite sample space S of equally likely outcomes (equal-mass pebbles), P_{naive}(A) = |A| / |S|.",
+    "Complement rule in the naive setting: P_{naive}(A^c) = 1 - P_{naive}(A).",
+    "Why assuming equally likely outcomes without justification leads to internal contradictions (life on Mars vs. intelligent life on Mars), and the three settings where the naive definition legitimately applies: physical symmetry, by design (such as a simple random sample), and as a null model."
+   ],
+   "why": "Trying to reconcile (a) forces replacing {0, 1, 2} with the four equally likely outcomes {HH, HT, TH, TT} so that counting |A|/|S| gives 1/4, 2/4, 1/4 (and 1 - 1/4 = 3/4 for at least one Head), while the Mars paradox shows that a 2-element sample space does not automatically have 50-50 probabilities because 'intelligent life' is a subset of 'life', forcing exact criteria for when outcomes have equal probability.",
+   "uses": [
+    "L1"
+   ],
+   "given": [],
+   "pages": [
+    6,
+    8
+   ]
+  },
+  {
+   "id": "L3",
+   "title": "The Multiplication Rule and Ordered Sampling",
+   "question": "In a race with 10 runners and no ties, how many different outcomes are possible for the gold, silver, and bronze medalists? Compare this with a 3-digit lock code using the digits 0 through 9 where digits may repeat—and with a modified lock where the digit 9 is forbidden in the second position whenever the first digit is 0. Find the exact count in all three cases, and determine general formulas for making k ordered choices from n objects when repetition is allowed versus forbidden.",
+   "lands_on": [
+    "Theorem 1.4.1 (Multiplication rule): If Experiment A has a outcomes and for each of those outcomes Experiment B has b outcomes, the compound experiment has ab outcomes (visualized by a tree diagram, independent of the order in which sub-experiments are considered, and inapplicable when branch counts vary, as in a crossword grid or restricted choices).",
+    "Example 1.4.6: A set of n elements has 2^n subsets.",
+    "Theorem 1.4.7 (Sampling with replacement): Making k ordered choices from n objects with replacement yields n^k outcomes.",
+    "Theorem 1.4.8 (Sampling without replacement): Making k ordered choices from n objects without replacement yields n(n-1)\\cdots(n-k+1) outcomes for 1 \\le k \\le n, and 0 for k > n.",
+    "Example 1.4.9: There are n! permutations of 1, 2, ..., n."
+   ],
+   "why": "Listing 720 podiums or 1000 lock codes is impractical, forcing a sequential branching count that yields the multiplication rule and the formulas n^k and n(n-1)\\cdots(n-k+1), while the modified lock breaks the product formula because one branch has 9 options instead of 10, exposing the exact constant-branching hypothesis of the theorem.",
+   "uses": [
+    "L1"
+   ],
+   "given": [
+    "Factorial notation: n! = n(n-1)\\cdots 1 for positive integers n, with 0! = 1."
+   ],
+   "pages": [
+    8,
+    12
+   ]
+  },
+  {
+   "id": "L4",
+   "title": "The Birthday Problem and Labeling Objects",
+   "question": "There are k people in a room. Assume each person's birthday is equally likely to be any of the 365 days of the year (ignoring February 29), and knowing some people's birthdays gives no information about anyone else's. What is the smallest number of people k for which the probability that at least two people share a birthday exceeds 1/2?",
+   "lands_on": [
+    "Example 1.4.10 (Birthday problem): P(at least 1 birthday match) = 1 - (365 \\cdot 364 \\cdots (365 - k + 1)) / 365^k, which first exceeds 1/2 at k = 23 (and exceeds 99% at k = 57).",
+    "Strategy of counting the complement event when direct counting splits into tangled overlapping cases, combining sampling with replacement (denominator) and sampling without replacement (numerator).",
+    "Labeling objects (1.4.11): giving distinct IDs to people or objects so that ordered outcomes are equally likely and the naive definition applies.",
+    "Example 1.4.12 (Leibniz's mistake): labeling two fair dice shows a sum of 11 has probability 2/36 = 1/18 while a sum of 12 has probability 1/36, refuting Leibniz's claim that both are equally likely."
+   ],
+   "why": "Trying to count birthday matches directly collapses under tangled cases (pairs, triples, multiple pairs), forcing the student to count the complement (all distinct birthdays), while setting up an equally likely sample space forces labeling the k people so that sampling with replacement (365^k) and without replacement (365 \\cdot 364 \\cdots (365-k+1)) can be joined in the naive definition.",
+   "uses": [
+    "L2",
+    "L3"
+   ],
+   "given": [],
+   "pages": [
+    12,
+    14
+   ]
+  },
+  {
+   "id": "L5",
+   "title": "Adjusting for Overcounting and Binomial Coefficients",
+   "question": "A 5-card hand is dealt from a well-shuffled standard 52-card deck, where the order in which the cards are dealt does not matter. How many distinct 5-card hands exist, and what is the exact probability of being dealt a full house (three cards of one rank and two cards of another rank, such as three 7s and two 10s)?",
+   "lands_on": [
+    "Adjusting for overcounting: if a counting method counts every desired outcome exactly c times, dividing by c yields the true count (e.g., committees vs. teams in Example 1.4.13).",
+    "Definition 1.4.14 and Theorem 1.4.15 (Binomial coefficient): \\binom{n}{k}, the number of subsets of size k from a set of size n, equals n(n-1)\\cdots(n-k+1)/k! = n!/((n-k)!k!) for k \\le n, and 0 for k > n.",
+    "Applications of overcounting and binomial coefficients: club officers (Example 1.4.17), permutations of words with repeated letters like LALALAAA and STATISTICS (Example 1.4.18), the binomial theorem (x + y)^n = \\sum_{k=0}^n \\binom{n}{k} x^k y^{n-k} (Example 1.4.19), full house in poker (Example 1.4.20), and the Newton-Pepys problem (Example 1.4.21)."
+   ],
+   "why": "Ordered sampling from L3 gives 52 \\cdot 51 \\cdot 50 \\cdot 49 \\cdot 48 hands, but each unordered hand is counted 5! = 120 times; dividing out this uniform overcount forces the general binomial coefficient formula \\binom{n}{k}, which then combines with the multiplication rule to count full houses as 13 \\binom{4}{3} 12 \\binom{4}{2}.",
+   "uses": [
+    "L2",
+    "L3"
+   ],
+   "given": [],
+   "pages": [
+    14,
+    18
+   ]
+  },
+  {
+   "id": "L6",
+   "title": "Unordered Sampling with Replacement (Bose-Einstein)",
+   "question": "You buy 7 scoops of ice cream from a shop that offers 4 flavors, where flavors may be repeated and only the final count of each flavor matters (not the order of the scoops). How many different 7-scoop orders are possible—and if each of the 7 scoops is chosen independently and uniformly at random from the 4 flavors, is the probability of getting 7 chocolate scoops equal to 1 divided by that count?",
+   "lands_on": [
+    "Example 1.4.22 (Bose-Einstein): The number of ways to choose k objects from n with replacement when order does not matter is \\binom{n+k-1}{k}, derived via the stars-and-bars (dots-and-walls) encoding.",
+    "Isomorphic formulations: placing k indistinguishable particles into n distinguishable boxes, and counting nonnegative integer solutions (x_1, ..., x_n) to x_1 + x_2 + \\cdots + x_n = k.",
+    "Biohazard 1.4.23: Bose-Einstein unordered outcomes are generally not equally likely under uniform random sampling with replacement (such as unordered birthday lists or repeated survey draws) and should not be used in the naive definition of probability."
+   ],
+   "why": "Attempting L5's overcounting adjustment (4^7 / 7!) fails because orders with different repeat patterns have different numbers of permutations, forcing a completely new representation (dots separated by flavor walls) to get \\binom{n+k-1}{k}; meanwhile, comparing 1/4^7 against 1/\\binom{10}{7} exposes why these unordered counts cannot be plugged into the naive definition of probability.",
+   "uses": [
+    "L2",
+    "L3",
+    "L5"
+   ],
+   "given": [],
+   "pages": [
+    18,
+    20
+   ]
+  },
+  {
+   "id": "L7",
+   "title": "Story Proofs and Double Counting",
+   "question": "Prove that for all nonnegative integers m, n, and k, \\binom{m + n}{k} = \\sum_{j=0}^{k} \\binom{m}{j} \\binom{n}{k - j}.",
+   "lands_on": [
+    "Story proofs: valid mathematical proofs by interpretation, showing two expressions are equal because they count the same set of objects in two different ways.",
+    "Example 1.5.3 (Vandermonde's identity): \\binom{m + n}{k} = \\sum_{j=0}^{k} \\binom{m}{j}\\binom{n}{k - j}, proved by choosing a committee of size k from m juniors and n seniors.",
+    "Further story proofs: choosing the complement \\binom{n}{k} = \\binom{n}{n - k} (Example 1.5.1), the team captain identity n\\binom{n - 1}{k - 1} = k\\binom{n}{k} (Example 1.5.2), and partnerships (2n)! / (2^n n!) = (2n - 1)(2n - 3) \\cdots 3 \\cdot 1 (Example 1.5.4)."
+   ],
+   "why": "Expanding the binomial coefficients into factorials creates an intractable sum of factorial fractions that refuses to simplify algebraically, forcing the student to step back and interpret \\binom{m+n}{k} as choosing k items from a pool split into sizes m and n and summing over how many come from the first group.",
+   "uses": [
+    "L5"
+   ],
+   "given": [],
+   "pages": [
+    20,
+    21
+   ]
+  },
+  {
+   "id": "L8",
+   "title": "The Axioms and Properties of Probability",
+   "question": "You flip a fair coin repeatedly until the first Head appears, so the possible outcomes are H, TH, TTH, TTTH, ... with probabilities 1/2, 1/4, 1/8, 1/16, .... Here |A|/|S| breaks down because the sample space is infinite and outcomes are not equally likely. What is the probability that the first Head occurs on an odd-numbered flip? More broadly, what minimal rules should any probability function P on an arbitrary sample space S satisfy so that this calculation is valid—and what general laws for complements, nested events (A \\subseteq B), and overlapping unions (A \\cup B) follow from those rules alone?",
+   "lands_on": [
+    "Definition 1.6.1 (General definition of probability): A probability space (S, P) consists of a sample space S and a function P mapping events to [0, 1] satisfying Axiom 1 (P(\\emptyset) = 0, P(S) = 1) and Axiom 2 (if A_1, A_2, ... are disjoint events, P(\\bigcup_{j=1}^\\infty A_j) = \\sum_{j=1}^\\infty P(A_j)).",
+    "Pebble World generalized to unequal masses, countably infinite pebbles, and continuous mass ('mud'), along with frequentist (long-run frequency) and Bayesian (degree of belief) interpretations of probability.",
+    "Theorem 1.6.2 (Properties of probability), proved directly from the two axioms: (1) P(A^c) = 1 - P(A), (2) if A \\subseteq B then P(A) \\le P(B), and (3) P(A \\cup B) = P(A) + P(B) - P(A \\cap B)."
+   ],
+   "why": "Finding P(odd flip) = 1/2 + 1/8 + 1/32 + ... = 2/3 requires adding infinitely many disjoint probabilities (forcing countable additivity, not just finite additivity) normalized to total probability 1; deriving the laws for complements, subsets, and overlapping unions from those two axioms alone forces rewriting events as disjoint pieces like B = A \\cup (B \\cap A^c).",
+   "uses": [
+    "L1",
+    "L2"
+   ],
+   "given": [],
+   "pages": [
+    21,
+    24
+   ]
+  },
+  {
+   "id": "L9",
+   "title": "Inclusion-Exclusion and de Montmort's Matching Problem",
+   "question": "A well-shuffled deck of n cards labeled 1 through n is flipped over one by one while you call out the numbers 1, 2, ..., n in order. You win if at least one card's number matches the number you say when it is flipped over. What is the exact probability of winning for a deck of n cards, and what happens to this probability when n is very large?",
+   "lands_on": [
+    "Theorem 1.6.3 (Inclusion-exclusion): For any events A_1, ..., A_n, P(\\bigcup_{i=1}^n A_i) = \\sum_i P(A_i) - \\sum_{i<j} P(A_i \\cap A_j) + \\sum_{i<j<k} P(A_i \\cap A_j \\cap A_k) - \\cdots + (-1)^{n+1} P(A_1 \\cap \\cdots \\cap A_n) (including the 3-event case).",
+    "Example 1.6.4 (de Montmort's matching problem): Defining A_i as the event that card i is in position i yields P(\\bigcup_{i=1}^n A_i) = 1 - 1/2! + 1/3! - \\cdots + (-1)^{n+1}/n!, which approaches 1 - 1/e \\approx 0.63 as n \\to \\infty (and defines derangements as losing orderings).",
+    "Guidance that inclusion-exclusion is most effective when symmetry makes all intersections of a given size equal in probability."
+   ],
+   "why": "Direct counting and complement counting (derangements) both stall for general n because card positions are coupled without replacement; testing small decks (n = 2, 3, 4) with the union A_1 \\cup \\cdots \\cup A_n shows that simply subtracting pairwise overlaps undercounts triple overlaps, forcing the alternating inclusion-exclusion formula, whose terms simplify via binomial coefficients and factorials into the partial sums of 1 - e^{-1}.",
+   "uses": [
+    "L2",
+    "L3",
+    "L5",
+    "L8"
+   ],
+   "given": [
+    "Taylor series for e^x: e^x = 1 + x + x^2/2! + x^3/3! + ... (so e^{-1} = 1 - 1/1! + 1/2! - 1/3! + ...)."
+   ],
+   "pages": [
+    24,
+    26
+   ]
+  }
+ ],
+ "plan_problems": []
+}

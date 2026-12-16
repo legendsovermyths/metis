@@ -1,0 +1,157 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Build a tiny toy version of the problem where $M$ is not NTT-friendly. Take $M = 23$ (since $23 - 1 = 22 = 2 \\cdot 11$, we cannot even run a length-$4$ NTT modulo $23$). Take two degree-$1$ polynomials:\n- $A(x) = 19 + 21x$, $B(x) = 17 + 20x$ (coefficients $< 23$).\n- Exact unreduced product over $\\mathbb{Z}$:\n  $$A(x)B(x) = 19\\cdot 17 + (19\\cdot 20 + 21\\cdot 17)x + 21\\cdot 20 x^2 = 323 + 737x + 420x^2.$$\n- Reducing each exact coefficient modulo $23$ gives the target answer: $1 + x + 6x^2$.\n- Notice the largest possible unreduced coefficient for degree-$1$ polynomials modulo $23$ is $2 \\cdot 22^2 = 968$.\n\nNow try running a length-$4$ NTT using a *different*, NTT-friendly prime $p$ instead of $23$:\n- Try $p = 17 = 1 \\cdot 2^4 + 1$: NTT outputs $323 \\bmod 17 = 0$, $737 \\bmod 17 = 6$, $420 \\bmod 17 = 12$. Reducing $(0, 6, 12)$ modulo $23$ gives $0 + 6x + 12x^2$ — wrong, because the true coefficients wrapped around modulo $17$.\n- Try $p = 1009 = 63 \\cdot 2^4 + 1$ (note $1009 > 968$): NTT outputs $323, 737, 420$ with no wraparound at all! Reducing those exact integers modulo $23$ gives $1 + x + 6x^2$ — exact match!",
+   "why": "Since direct NTT modulo $M$ fails, I want to see on a tiny example whether an NTT modulo a completely different, NTT-friendly prime can still give us the answer modulo $M$."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Check the numbers for the actual problem: degree $n = 10^5$ ($10^5 + 1$ terms), modulus $M = 10^9 + 7$, transform length $2^{18} = 262144 \\ge 2 \\cdot 10^5 + 1$.\n- Maximum possible unreduced product coefficient:\n  $$(10^5 + 1)(10^9 + 6)^2 \\approx 1.00002 \\times 10^{23}.$$\n- Try a standard 32-bit NTT-friendly prime like $p = 998244353 = 119 \\cdot 2^{23} + 1 \\approx 10^9$:\n  $p \\approx 10^9 \\ll 10^{23}$, so coefficients wrap around roughly $10^{14}$ times.\n- Even a 64-bit prime is at most $\\approx 1.8 \\times 10^{19} \\ll 10^{23}$ (and multiplying modulo a 64-bit prime would overflow 64-bit arithmetic anyway).",
+   "why": "I want to see whether the single-prime trick from the toy example scales to $n = 10^5$ and $M = 10^9 + 7$."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1",
+    "R2"
+   ],
+   "see": "We never actually need to run the NTT modulo $M$ itself: if we can recover the exact unreduced product coefficients, reducing them modulo $M$ at the end is trivial. A single NTT-friendly prime $p$ recovers them intact whenever $p$ exceeds the maximum possible coefficient (like $p = 1009 > 968$ in the toy example), but for our actual problem the coefficients reach $\\approx 10^{23}$, which is far larger than any single machine-word NTT-friendly prime like $998244353$.",
+   "why": "Taking a nonnegative integer modulo $p$ leaves it completely unchanged if it is smaller than $p$, whereas if it can exceed $p$, multiple different integers collide onto the same remainder and the exact value is lost."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "Let $C(x) = A(x)B(x) = \\sum c_k x^k$ be the exact product over $\\mathbb{Z}$, where every coefficient satisfies $0 \\le c_k \\le (n+1)(M-1)^2 \\approx 1.00002 \\times 10^{23}$. To find $C(x) \\bmod M$, it suffices to determine each exact integer $c_k$ and then reduce it modulo $M$, but a single 32-bit NTT-friendly prime $p \\approx 10^9$ only gives $c_k \\bmod p$ and cannot distinguish values up to $10^{23}$."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1"
+   ],
+   "we can": "One small NTT-friendly prime leaves too many candidates for $c_k$, so instead of hunting for one gigantic prime, we can run NTT modulo several *different* small NTT-friendly primes $p_1, p_2, \\dots, p_r$ and see if knowing all of $c_k$'s remainders together pins down the exact value of $c_k$."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": "I1",
+   "work": "Return to the toy example $A(x) = 19 + 21x$, $B(x) = 17 + 20x$ (max possible coefficient $968$), focusing on the middle coefficient $c_1 = 737$. Suppose we may only use small NTT-friendly primes under $50$ (with $4 \\mid (p-1)$):\n- First prime $p_1 = 17 = 2^4 + 1$: NTT gives $c_1 \\equiv 6 \\pmod{17}$.\n- Second prime $p_2 = 41 = 5 \\cdot 2^3 + 1$: NTT gives $c_1 \\equiv 40 \\pmod{41}$ (since $737 = 17 \\cdot 41 + 40$).\n- Check candidates in $[0, 968]$ matching both remainders. Note $p_1 p_2 = 17 \\cdot 41 = 697 < 968$:\n  - $40$ satisfies $40 \\equiv 6 \\pmod{17}$ and $40 \\equiv 40 \\pmod{41}$.\n  - $40 + 697 = 737$ also satisfies both!\n  So two primes still cannot tell $40$ apart from $737$.\n- Add a third prime $p_3 = 5 = 2^2 + 1$: NTT gives $c_1 \\equiv 2 \\pmod 5$ (since $737 = 147 \\cdot 5 + 2$).\n- Now $40 \\equiv 0 \\pmod 5$ is eliminated, while $737 \\equiv 2 \\pmod 5$ survives! The product is $p_1 p_2 p_3 = 17 \\cdot 41 \\cdot 5 = 3485 > 968$, and the next integer matching all three remainders is $737 + 3485 = 4222 > 968$.\n- So $c_1 = 737$ is the unique match in $[0, 968]$, and reducing $737 \\bmod 23 = 1$ gives the exact answer.",
+   "why": "I want to test on the toy example how many small NTT-friendly primes are needed before the remainders uniquely identify the exact coefficient $737$."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": "I1",
+   "work": "Check how many standard 30-bit NTT-friendly primes (each with $2^{18} \\mid (p-1)$ so length-$2^{18}$ NTT works) are needed for the real problem ($\\max c_k \\approx 1.00002 \\times 10^{23}$):\n- $p_1 = 998244353 = 119 \\cdot 2^{23} + 1 \\approx 1.00 \\times 10^9$\n- $p_2 = 1004535809 = 479 \\cdot 2^{21} + 1 \\approx 1.00 \\times 10^9$\n- $p_3 = 469762049 = 7 \\cdot 2^{26} + 1 \\approx 4.70 \\times 10^8$\n\nCheck their products:\n- Two primes: $p_1 p_2 \\approx 1.003 \\times 10^{18} < 1.00002 \\times 10^{23}$ (too small—different valid coefficients can collide).\n- Three primes: $p_1 p_2 p_3 \\approx 4.71 \\times 10^{26} > 1.00002 \\times 10^{23}$ (more than $4000\\times$ larger than the maximum possible coefficient!).\n\nSo we only need $3$ NTT multiplications of size $2^{18}$, followed by reconstructing each of the $2 \\cdot 10^5 + 1$ coefficients from its $3$ remainders and reducing modulo $M$.",
+   "why": "I want to check how many 30-bit NTT-friendly primes suffice for $n = 10^5$ and $M = 10^9 + 7$, to make sure the number of NTT passes stays a tiny constant."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R3",
+    "R4"
+   ],
+   "see": "Two integers share the exact same remainders modulo distinct primes $p_1, \\dots, p_r$ only if they differ by a multiple of the product $P = p_1 p_2 \\cdots p_r$. Once $P$ exceeds the maximum possible coefficient—like $17 \\cdot 41 \\cdot 5 = 3485 > 968$ in the toy example, or $p_1 p_2 p_3 \\approx 4.71 \\times 10^{26} > 10^{23}$ for the real problem—every coefficient is uniquely determined by just $r$ remainders, and for our problem only $r = 3$ NTT-friendly primes are needed.",
+   "why": "If the true coefficient lies in $[0, P-1]$, adding or subtracting any nonzero multiple of $P$ pushes it outside the valid range, so no other possible coefficient can match all $r$ remainders."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "**Method 1 (Multi-prime NTT + CRT):** Choose pairwise distinct NTT-friendly primes $p_1, \\dots, p_r$ (each of the form $c \\cdot 2^k + 1$ with $2^k \\ge 2n + 1$) whose product exceeds $(n+1)(M-1)^2$. For $n = 10^5$ and $M = 10^9+7$, $r = 3$ primes such as $p_1 = 998244353$, $p_2 = 1004535809$, and $p_3 = 469762049$ satisfy $p_1 p_2 p_3 \\approx 4.71 \\times 10^{26} > 1.00002 \\times 10^{23}$. Compute $A(x)B(x) \\bmod p_i$ via NTT for each $i = 1, 2, 3$; by the Chinese Remainder Theorem, the remainders $(r_{k,1}, r_{k,2}, r_{k,3})$ uniquely determine each exact integer $c_k$, which we reconstruct (e.g., in mixed-radix / Garner form $c_k = x_1 + x_2 p_1 + x_3 p_1 p_2$ so every step stays within 64-bit arithmetic) and reduce modulo $M$."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "Because only a constant number ($r = 3$) of NTT multiplications of length $2^{18}$ are required—each running in $O(n \\log n)$ time—and CRT reconstruction plus reduction modulo $M$ takes $O(1)$ time per coefficient ($O(n)$ total), the multi-prime NTT method computes the exact product modulo $M$ in $O(n \\log n)$ total time using only NTT."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Now examine the second approach: complex `double` FFT, whose exact-integer ceiling is $2^{53} \\approx 9 \\times 10^{15}$. Test how small the input coefficient bound $K$ would have to be for a degree-$10^5$ product (max coefficient $\\approx 10^5 K^2$) to stay safely below $9 \\times 10^{15}$:\n- $K = 10^9$: $10^5 \\cdot (10^9)^2 = 10^{23}$ (fails by a factor of $\\sim 10^7$).\n- $K = 10^6$: $10^5 \\cdot (10^6)^2 = 10^{17}$ (still fails by a factor of $\\sim 10$).\n- $K = 10^5$: $10^5 \\cdot (10^5)^2 = 10^{15}$ (barely under $9 \\times 10^{15}$, leaving little headroom for FFT rounding error).\n- $K = 32768 = 2^{15} \\approx \\sqrt{10^9 + 7}$: $10^5 \\cdot 32768^2 \\approx 1.07 \\times 10^{14}$ (more than $80\\times$ below $9 \\times 10^{15}$!).",
+   "why": "Before trying to fix complex `double` FFT, I want to know how small the polynomial coefficients actually need to be for `double` FFT to succeed accurately."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R5"
+   ],
+   "see": "Complex `double` FFT fails only because the input coefficients reach $M \\approx 10^9$. If the input coefficients were capped around $\\sqrt{M} \\approx 3.2 \\times 10^4$ instead of $M$, every product coefficient would stay around $n M \\approx 10^{14}$, which sits comfortably inside `double`'s exact-integer range ($\\approx 9 \\times 10^{15}$).",
+   "why": "The maximum product coefficient grows with the *square* of the input coefficient bound ($n K^2$), so shrinking the inputs from $M$ to $\\sqrt{M}$ shrinks the product coefficients all the way from $n M^2$ down to $n M$."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "Complex `double` FFT computes the exact integer product (after rounding) of two degree-$n$ polynomials whenever their coefficients are bounded by $K \\approx \\sqrt{M}$, since the resulting coefficients are at most $(n+1)K^2 \\approx n M \\approx 10^{14} \\ll 9 \\times 10^{15}$."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C4"
+   ],
+   "we can": "Just as writing a two-digit number in base $10$ splits it into two one-digit pieces ($d_0 + 10 d_1$), we can write every coefficient $a_i < M$ in base $C \\approx \\sqrt{M}$ as $a_i = a_{1,i} + C \\cdot a_{2,i}$ with both digits smaller than $\\approx \\sqrt{M}$. That splits $A(x)$ and $B(x)$ into two small-coefficient polynomials each, which `double` FFT *can* multiply accurately."
+  },
+  {
+   "id": "R6",
+   "kind": "rough",
+   "from": "I2",
+   "work": "Test base-splitting on our toy example $A(x) = 19 + 21x$, $B(x) = 17 + 20x$ (modulo $M = 23$) using base $C = 5 \\approx \\sqrt{23}$ so every digit is in $\\{0, 1, 2, 3, 4\\}$:\n- Split $A(x)$: $19 = 4 + 3\\cdot 5$ and $21 = 1 + 4\\cdot 5$, so $A(x) = (4 + x) + 5(3 + 4x) = A_1(x) + 5 A_2(x)$.\n- Split $B(x)$: $17 = 2 + 3\\cdot 5$ and $20 = 0 + 4\\cdot 5$, so $B(x) = 2 + 5(3 + 4x) = B_1(x) + 5 B_2(x)$.\n- Compute the four small-coefficient products:\n  - $A_1 B_1 = (4 + x)(2) = 8 + 2x$ (max coeff $8$)\n  - $A_1 B_2 = (4 + x)(3 + 4x) = 12 + 19x + 4x^2$ (max coeff $19$)\n  - $A_2 B_1 = (3 + 4x)(2) = 6 + 8x$ (max coeff $8$)\n  - $A_2 B_2 = (3 + 4x)(3 + 4x) = 9 + 24x + 16x^2$ (max coeff $24$)\n  Every intermediate coefficient is at most $24$ (down from $737$!).\n- Recombine $A_1 B_1 + 5(A_1 B_2 + A_2 B_1) + 25(A_2 B_2)$ coefficient by coefficient:\n  - $x^0$: $8 + 5(12 + 6) + 25(9) = 323 \\equiv 1 \\pmod{23}$.\n  - $x^1$: $2 + 5(19 + 8) + 25(24) = 737 \\equiv 1 \\pmod{23}$.\n  - $x^2$: $0 + 5(4 + 0) + 25(16) = 420 \\equiv 6 \\pmod{23}$.\n- We can even reduce modulo $23$ during reassembly using $25 \\equiv 2 \\pmod{23}$: for $x^1$, $(2 + 5 \\cdot 27 + 2 \\cdot 24) \\bmod 23 = 185 \\bmod 23 = 1$.",
+   "why": "I want to verify on the toy example that splitting $A$ and $B$ in base $C \\approx \\sqrt{M}$ keeps all intermediate products tiny and still reconstructs the exact product modulo $M$."
+  },
+  {
+   "id": "R7",
+   "kind": "rough",
+   "from": "I2",
+   "work": "Check the real numbers for $n = 10^5$ and $M = 10^9 + 7$ using base $C = 2^{15} = 32768$ (so $C^2 = 2^{30} = 1073741824 > M$):\n- Every coefficient $a \\in [0, 10^9 + 6]$ splits as $a = a_1 + 32768 a_2$ with $a_1 = a \\bmod 32768 \\in [0, 32767]$ and $a_2 = \\lfloor a / 32768 \\rfloor \\in [0, 30517]$.\n- Maximum possible coefficient in each sub-product:\n  - $p_0 = A_1 B_1$: at most $(10^5 + 1) \\cdot 32767^2 \\approx 1.07 \\times 10^{14}$.\n  - $A_1 B_2$ and $A_2 B_1$: each at most $(10^5 + 1) \\cdot 32767 \\cdot 30517 \\approx 1.00 \\times 10^{14}$; even their sum $p_1 = A_1 B_2 + A_2 B_1$ is at most $2.00 \\times 10^{14}$.\n  - $p_2 = A_2 B_2$: at most $(10^5 + 1) \\cdot 30517^2 \\approx 9.31 \\times 10^{13}$.\n- All of these are more than $40\\times$ below `double`'s exact-integer limit ($\\approx 9 \\times 10^{15}$), so rounding the inverse FFT outputs to 64-bit integers recovers $p_0[k], p_1[k], p_2[k]$ exactly.\n- Since we can form $\\widehat{A_1}\\widehat{B_2} + \\widehat{A_2}\\widehat{B_1}$ in point-value form before inverting, this needs just $4$ forward FFTs and $3$ inverse FFTs (or $4$ separate FFT multiplications) of length $2^{18}$.\n- Final reassembly modulo $M$ with $C^2 \\bmod M = 73741817$: for each $k$,\n  $$\\bigl((p_0[k] \\bmod M) + (p_1[k] \\bmod M)\\cdot 32768 + (p_2[k] \\bmod M)\\cdot 73741817\\bigr) \\bmod M,$$\n  where every product is at most $10^9 \\cdot 7.4 \\times 10^7 \\approx 7.4 \\times 10^{16}$, fitting cleanly in 64-bit integers.",
+   "why": "I want to verify that the split sub-products stay well within `double` precision for $n = 10^5$ and $M = 10^9 + 7$, and that final modular reassembly avoids 64-bit overflow."
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "from": [
+    "R6",
+    "R7"
+   ],
+   "see": "Writing $A(x) = A_1(x) + C A_2(x)$ and $B(x) = B_1(x) + C B_2(x)$ with $C \\approx \\sqrt{M}$ expands $A(x)B(x)$ into three polynomial pieces—$A_1 B_1$, $A_1 B_2 + A_2 B_1$, and $A_2 B_2$—whose coefficients stay at most $\\approx 2 \\times 10^{14}$, far below `double`'s $9 \\times 10^{15}$ limit. Once `double` FFT computes those exact integer pieces in a constant number of transforms, each coefficient modulo $M$ is reassembled cleanly in 64-bit modular arithmetic.",
+   "why": "Factoring out the base $C$ keeps the large magnitude outside the FFT multiplications, so floating-point arithmetic only ever touches small base-$C$ digits while the scaling by $C$ and $C^2$ happens afterward in exact modular integer arithmetic."
+  },
+  {
+   "id": "C5",
+   "kind": "conclusion",
+   "from": [
+    "O4"
+   ],
+   "so": "**Method 2 (Base-splitting with complex `double` FFT):** Fix $C \\approx \\sqrt{M}$ (for example, $C = 2^{15} = 32768$ or $\\lfloor\\sqrt{M}\\rfloor = 31622$) and decompose $A(x) = A_1(x) + C \\cdot A_2(x)$ and $B(x) = B_1(x) + C \\cdot B_2(x)$ so every coefficient of $A_1, A_2, B_1, B_2$ is at most $\\approx \\sqrt{M}$. Then\n$$A(x)B(x) = A_1(x)B_1(x) + \\bigl(A_1(x)B_2(x) + A_2(x)B_1(x)\\bigr)C + A_2(x)B_2(x)C^2.$$\nEvery intermediate product has exact integer coefficients bounded by $(n+1)C^2 \\approx 10^{14}$ (and at most $\\approx 2 \\times 10^{14}$ for the combined middle term), well within `double`'s exact-integer range, so complex `double` FFT followed by rounding recovers $p_0 = A_1 B_1$, $p_1 = A_1 B_2 + A_2 B_1$, and $p_2 = A_2 B_2$ exactly."
+  },
+  {
+   "id": "C6",
+   "kind": "conclusion",
+   "from": [
+    "O4"
+   ],
+   "so": "Computing $p_0, p_1, p_2$ requires only a constant number of complex `double` FFTs of size $2^{18}$ ($4$ forward and $3$ inverse transforms if $\\widehat{A_1}\\widehat{B_2} + \\widehat{A_2}\\widehat{B_1}$ is summed in point-value form, or $4$ standard FFT multiplications), taking $O(n \\log n)$ time, and assembling each coefficient via\n$$c_k \\equiv (p_0[k] \\bmod M) + (p_1[k] \\bmod M)\\cdot C + (p_2[k] \\bmod M)\\cdot (C^2 \\bmod M) \\pmod M$$\ntakes $O(n)$ exact 64-bit integer operations, giving $O(n \\log n)$ total time using only complex `double` FFT."
+  }
+ ],
+ "shape_problems": []
+}

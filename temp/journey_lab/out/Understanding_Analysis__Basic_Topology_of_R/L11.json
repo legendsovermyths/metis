@@ -1,0 +1,177 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Let's test some familiar sets first to get a feel for countable unions of closed sets and countable intersections of open sets:\n\n- The open interval $(0, 1)$ can be built from inside by closed intervals:\n  $$(0, 1) = \\bigcup_{n=2}^{\\infty} \\left[\\frac{1}{n}, 1 - \\frac{1}{n}\\right] = \\left[\\frac{1}{2}, \\frac{1}{2}\\right] \\cup \\left[\\frac{1}{3}, \\frac{2}{3}\\right] \\cup \\left[\\frac{1}{4}, \\frac{3}{4}\\right] \\cup \\cdots$$\n- The closed interval $[0, 1]$ can be built from outside by open intervals:\n  $$[0, 1] = \\bigcap_{n=1}^{\\infty} \\left(-\\frac{1}{n}, 1 + \\frac{1}{n}\\right) = (-1, 2) \\cap \\left(-\\frac{1}{2}, \\frac{3}{2}\\right) \\cap \\left(-\\frac{1}{3}, \\frac{4}{3}\\right) \\cap \\cdots$$\n- Now check the complement of the first example: taking complements of $(0, 1) = \\bigcup_{n=2}^{\\infty} \\left[\\frac{1}{n}, 1 - \\frac{1}{n}\\right]$ gives\n  $$(-\\infty, 0] \\cup [1, \\infty) = \\bigcap_{n=2}^{\\infty} \\left(\\left(-\\infty, \\frac{1}{n}\\right) \\cup \\left(1 - \\frac{1}{n}, \\infty\\right)\\right),$$\n  which is a countable intersection of open sets.\n- Doing the same for the problem's question: if $\\mathbf{I} = \\bigcup_{n=1}^{\\infty} F_n$ with each $F_n$ closed, then by De Morgan's laws\n  $$\\mathbf{Q} = \\mathbf{I}^c = \\left(\\bigcup_{n=1}^{\\infty} F_n\\right)^c = \\bigcap_{n=1}^{\\infty} F_n^c,$$\n  and each $F_n^c$ is open. Conversely, if $\\mathbf{Q} = \\bigcap_{n=1}^{\\infty} O_n$ with each $O_n$ open, then $\\mathbf{I} = \\mathbf{Q}^c = \\bigcup_{n=1}^{\\infty} O_n^c$ is a countable union of closed sets.",
+   "why": "I want to see simple concrete examples of countable unions of closed sets and countable intersections of open sets, and verify why the two versions of the problem's question are equivalent."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1"
+   ],
+   "see": "Countable unions of closed sets and countable intersections of open sets are exact complements of each other: flipping to the complement turns every closed piece into an open piece and turns the union into an intersection, and vice versa.",
+   "why": "Taking complements always swaps unions with intersections and closed sets with open sets, so if the complement of a countable union of closed sets failed to be a countable intersection of open sets, either De Morgan's laws or open-closed duality would break down."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "**Definition 3.5.1.** A set $A \\subseteq \\mathbf{R}$ is called an **$F_\\sigma$ set** if it can be written as a countable union of closed sets, $A = \\bigcup_{n=1}^{\\infty} F_n$. A set $B \\subseteq \\mathbf{R}$ is called a **$G_\\delta$ set** if it can be written as a countable intersection of open sets, $B = \\bigcap_{n=1}^{\\infty} O_n$.\n\nBy De Morgan's laws and Theorem 3.2.13 ($O$ is open if and only if $O^c$ is closed), a set $A$ is $F_\\sigma$ if and only if $A^c$ is $G_\\delta$. In particular, $\\mathbf{I}$ is an $F_\\sigma$ set if and only if $\\mathbf{Q}$ is a $G_\\delta$ set, so it suffices to determine whether $\\mathbf{Q}$ can be written as $\\bigcap_{n=1}^{\\infty} O_n$ for open sets $O_n$."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1"
+   ],
+   "we can": "Test concrete open sets that contain $\\mathbf{Q}$—and compare them with the open sets $\\mathbf{R} \\setminus \\{r_n\\}$ that intersect to $\\mathbf{I}$—to see what special property both kinds of open sets share."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": "I1",
+   "work": "Let's test concrete open sets containing $\\mathbf{Q}$:\n\n1. Take $O = \\mathbf{R} \\setminus \\{\\sqrt{2}\\}$. It is open and contains $\\mathbf{Q}$. Pick any open interval, even one centered right on the missing point $\\sqrt{2} \\approx 1.4142$, such as $(1.4, 1.5)$: it still contains $1.41 \\in O$ and in fact the entire open subinterval $(1.4, 1.414) \\subseteq O$. Also, every neighborhood $(\\sqrt{2} - \\epsilon, \\sqrt{2} + \\epsilon)$ contains rational numbers in $O$, so $\\sqrt{2}$ is a limit point of $O$; hence $\\overline{O} = \\mathbf{R}$.\n\n2. Try making the open sets much tighter around an enumeration $\\mathbf{Q} = \\{r_1, r_2, r_3, \\dots\\}$:\n   $$O_n = \\bigcup_{k=1}^{\\infty} \\left(r_k - \\frac{1}{n \\cdot 2^k},\\, r_k + \\frac{1}{n \\cdot 2^k}\\right).$$\n   Check sample intervals like $(1.4, 1.5)$, $(-0.01, 0.01)$, and $(3.141, 3.142)$: because $\\mathbf{Q}$ is dense in $\\mathbf{R}$, every one of these intervals contains a rational $r_m \\in O_n$ (for example $1.41$, $0$, and $3.1415$), and since $O_n$ is open, $O_n$ must cover a small open subinterval around $r_m$ inside it. Furthermore, every $x \\in \\mathbf{R}$ is a limit of rationals in $\\mathbf{Q} \\subseteq O_n$, so $\\overline{O_n} = \\mathbf{R}$.",
+   "why": "I want to see how small an open set containing $\\mathbf{Q}$ can possibly be, and how it behaves inside arbitrary open intervals."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": "I1",
+   "work": "Now let's test the open sets $U_n = \\mathbf{R} \\setminus \\{r_n\\}$ whose intersection is $\\mathbf{I}$, say $U_1 = \\mathbf{R} \\setminus \\{0\\}$ and $U_2 = \\mathbf{R} \\setminus \\{0.5\\}$, and contrast them with a smaller open set like $V = \\mathbf{R} \\setminus [0, 1]$:\n\n- Check $U_1 = \\mathbf{R} \\setminus \\{0\\}$ on $(-0.01, 0.01)$: it hits this interval at $0.005$ (in fact it contains $(0, 0.01)$). Even at the deleted point $0$, every neighborhood $(-\\epsilon, \\epsilon)$ contains $\\epsilon/2 \\in U_1$, so $0$ is a limit point of $U_1$, giving $\\overline{U_1} = \\mathbf{R}$.\n- Check $U_2 = \\mathbf{R} \\setminus \\{0.5\\}$ on $(0.49, 0.51)$: it contains $(0.5, 0.51)$, and $0.5$ is a limit point of $U_2$, so $\\overline{U_2} = \\mathbf{R}$.\n- Contrast with $V = \\mathbf{R} \\setminus [0, 1]$: the open interval $(0.2, 0.8)$ contains no points of $V$ at all! Its midpoint $0.5$ has the neighborhood $(0.2, 0.8)$ completely disjoint from $V$, so $0.5$ is neither in $V$ nor a limit point of $V$, and therefore $\\overline{V} = (-\\infty, 0] \\cup [1, \\infty) \\neq \\mathbf{R}$.",
+   "why": "I want to compare the open sets $U_n = \\mathbf{R} \\setminus \\{r_n\\}$ with the open sets $O_n \\supseteq \\mathbf{Q}$, and contrast both with an open set that actually avoids an interval."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R2",
+    "R3"
+   ],
+   "see": "Both every open set $O_n$ containing $\\mathbf{Q}$ and every open set $U_n = \\mathbf{R} \\setminus \\{r_n\\}$ share the exact same property: they contain at least one point in every nonempty open interval, and equivalently their closure is all of $\\mathbf{R}$—whereas an open set like $V = \\mathbf{R} \\setminus [0, 1]$ that misses an open interval has points inside that interval missing from its closure.",
+   "why": "Hitting every open interval means every real number has points of the set arbitrarily close to it so the closure fills all of $\\mathbf{R}$, whereas if an open interval missed the set completely, the midpoint of that interval would have an empty neighborhood around it and could never belong to the closure."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "Recall that a set $G \\subseteq \\mathbf{R}$ is **dense in $\\mathbf{R}$** if every nonempty open interval $(a, b)$ contains a point of $G$. This is equivalent to $\\overline{G} = \\mathbf{R}$:\n\n- If $G$ hits every open interval, then for any $x \\in \\mathbf{R}$ and every $\\epsilon > 0$, $(x - \\epsilon, x + \\epsilon)$ contains a point of $G$; thus either $x \\in G$ or $x$ is a limit point of $G$, so $x \\in \\overline{G}$, giving $\\overline{G} = \\mathbf{R}$.\n- Conversely, if $\\overline{G} = \\mathbf{R}$, then for any open interval $(a, b)$, its midpoint $m = \\frac{a+b}{2}$ lies in $\\overline{G}$, so the neighborhood $V_{(b-a)/2}(m) = (a, b)$ must contain a point of $G$.\n\nIn particular, every open set $O_n$ containing $\\mathbf{Q}$ is dense and open (since $\\mathbf{Q}$ is dense by Theorem 3.2.10), and every $U_n = \\mathbf{R} \\setminus \\{r_n\\}$ is also dense and open (since $\\{r_n\\}$ is closed and every open interval contains more than one point)."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C1",
+    "C2"
+   ],
+   "we can": "Notice what would happen if $\\mathbf{Q} = \\bigcap_{n=1}^{\\infty} O_n$ really were a $G_\\delta$ set: since $\\mathbf{I} = \\bigcap_{n=1}^{\\infty} U_n$ is already a countable intersection of dense open sets, intersecting both lists together would give a countable collection of dense open sets whose intersection is $\\mathbf{Q} \\cap \\mathbf{I} = \\emptyset$. Let's investigate whether a countable intersection of dense open sets can ever be empty!"
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": "I2",
+   "work": "First check non-dense open sets: $\\bigcap_{n=1}^{\\infty} (0, 1/n) = \\emptyset$ and $\\bigcap_{n=1}^{\\infty} (n, \\infty) = \\emptyset$, so ordinary open sets can easily have an empty countable intersection.\n\nNow try to hunt for a point inside $\\bigcap_{n=1}^{\\infty} G_n$ when every $G_n$ is **dense and open** (for instance, $G_1, G_2, G_3, G_4, \\dots$ each being a union of tiny open intervals around rationals or $\\mathbf{R}$ minus a point):\n\n- Start inside $(0, 1)$. Because $G_1$ is dense, it hits $(0, 1)$ at some point, say $x_1 = 0.5$. Because $G_1$ is open, it contains an entire open subinterval around $0.5$ inside $(0, 1)$, say $(0.4, 0.6) \\subseteq G_1$.\n- Next, look inside $(0.4, 0.6)$. Because $G_2$ is dense, it hits $(0.4, 0.6)$ at some point, say $x_2 = 0.48$. Because $G_2$ is open, it contains an open subinterval around $0.48$ inside $(0.4, 0.6)$, say $(0.47, 0.49) \\subseteq G_1 \\cap G_2$.\n- Next, $G_3$ is dense and open, so it hits $(0.47, 0.49)$ and contains an open subinterval inside it, say $(0.472, 0.475) \\subseteq G_1 \\cap G_2 \\cap G_3$.\n- Next, $G_4$ hits $(0.472, 0.475)$ and gives $(0.4731, 0.4733) \\subseteq G_1 \\cap G_2 \\cap G_3 \\cap G_4$.\n\nAt every finite stage we are never blocked: we always keep getting a nonempty open subinterval sitting inside the intersection so far.",
+   "why": "I want to try stepping through dense open sets one by one to see whether they can dodge each other into an empty intersection, or whether they force nested regions."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R4"
+   ],
+   "see": "Each dense open set $G_n$ always enters the open interval from the previous step and brings an entire smaller open subinterval with it, producing a nested chain of nonempty open intervals $J_1 \\supseteq J_2 \\supseteq J_3 \\supseteq \\cdots$ with $J_n \\subseteq G_n$.",
+   "why": "Density ensures $G_n$ cannot miss our current open interval and openness ensures it gives us wiggle room around the point it hits; if $G_n$ were not dense it could avoid the interval altogether, and if it were not open it could hit only a single point leaving no open interval for $G_{n+1}$."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "Given any nonempty open interval $(c, d)$ and any dense open set $G$, density gives a point $x \\in G \\cap (c, d)$, and because $G \\cap (c, d)$ is open (Theorem 3.2.3(ii)), there exists $\\epsilon > 0$ such that $(x - \\epsilon, x + \\epsilon) \\subseteq G \\cap (c, d)$. Repeating this inductively for a sequence of dense open sets $G_1, G_2, G_3, \\dots$ produces a nested sequence of nonempty open intervals $J_1 \\supseteq J_2 \\supseteq J_3 \\supseteq \\cdots$ satisfying $J_n \\subseteq G_n$ for every $n \\in \\mathbf{N}$."
+  },
+  {
+   "id": "I3",
+   "kind": "idea",
+   "from": [
+    "C3"
+   ],
+   "we can": "Check whether nested open intervals $J_1 \\supseteq J_2 \\supseteq \\cdots$ are guaranteed to have a common point—and if not, see how to modify our choice at each step so that the Nested Compact Set Property (Theorem 3.3.5) guarantees a point in the intersection."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": "I3",
+   "work": "Test whether nested nonempty open intervals always have a nonempty intersection:\n\nTake $G_n = \\mathbf{R} \\setminus \\{0\\}$ for all $n \\in \\mathbf{N}$, and suppose we pick the nested open intervals\n$$J_1 = (0, 1) \\supseteq J_2 = \\left(0, \\frac{1}{2}\\right) \\supseteq J_3 = \\left(0, \\frac{1}{3}\\right) \\supseteq \\cdots$$\nEvery $J_n$ is nonempty and satisfies $J_n \\subseteq G_n$, yet\n$$\\bigcap_{n=1}^{\\infty} J_n = \\bigcap_{n=1}^{\\infty} \\left(0, \\frac{1}{n}\\right) = \\emptyset.$$\nThe intervals shrank down toward the boundary point $0$, which was never included in any $J_n$ (and wasn't in $G_n$ either).",
+   "why": "I want to check if nested open intervals are already enough to produce a point in the intersection, or if there is a boundary trap we have to avoid."
+  },
+  {
+   "id": "R6",
+   "kind": "rough",
+   "from": "I3",
+   "work": "Let's redo the nested construction from earlier, but at every step shrink slightly inward from the open interval to a **closed, bounded** interval so its endpoints stay safely inside $G_n$:\n\n- Step 1: $G_1$ contains the open interval $(0.4, 0.6)$. Pull away from the endpoints $0.4$ and $0.6$ by taking the closed interval\n  $$I_1 = [0.45, 0.55] \\subset (0.4, 0.6) \\subseteq G_1.$$\n  Now $I_1$ is compact, completely contained in $G_1$ (endpoints included!), and its interior $(0.45, 0.55)$ is still a nonempty open interval.\n- Step 2: $G_2$ is dense and open, so it hits $(0.45, 0.55)$ and contains an open subinterval, say $(0.47, 0.49) \\subseteq G_2 \\cap (0.45, 0.55)$. Shrink inward to\n  $$I_2 = [0.475, 0.485] \\subset (0.47, 0.49) \\subseteq G_2.$$\n  Note $I_2 \\subseteq I_1$ and $I_2 \\subseteq G_2$.\n- Step 3: $G_3$ hits $(0.475, 0.485)$ and contains, say, $(0.478, 0.482)$. Shrink inward to\n  $$I_3 = [0.479, 0.481] \\subset (0.478, 0.482) \\subseteq G_3.$$\n\nNow we have nested nonempty compact sets:\n$$I_1 = [0.45, 0.55] \\supseteq I_2 = [0.475, 0.485] \\supseteq I_3 = [0.479, 0.481] \\supseteq \\cdots$$\nBy the Nested Compact Set Property (Theorem 3.3.5), $\\bigcap_{n=1}^{\\infty} I_n$ must contain at least one point $x$. Since $I_n \\subseteq G_n$ for every $n$, this point $x$ lies in every $G_n$!",
+   "why": "I want to see if tucking a closed bounded interval strictly inside each open interval avoids the missing-endpoint trap and lets us apply the Nested Compact Set Property."
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "from": [
+    "R5",
+    "R6"
+   ],
+   "see": "Nested open intervals can fail to intersect when they collapse onto a missing endpoint like $0$ in $(0, 1/n)$, but by shrinking each open interval $(x_n - \\epsilon_n, x_n + \\epsilon_n) \\subseteq G_n$ halfway inward to the closed bounded interval $I_n = [x_n - \\epsilon_n/2, x_n + \\epsilon_n/2]$, we get nested nonempty compact sets with $I_n \\subseteq G_n$ whose intersection must contain a point lying in every $G_n$.",
+   "why": "Closing each interval strictly inside the open neighborhood keeps its endpoints safely inside $G_n$ while still leaving a nonempty open interior for the next dense set to enter, whereas leaving the intervals open lets the nested limit escape onto a boundary point outside $G_n$."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O4"
+   ],
+   "so": "**Theorem 3.5.2.** If $\\{G_1, G_2, G_3, \\dots\\}$ is a countable collection of dense, open sets in $\\mathbf{R}$, then $\\bigcap_{n=1}^{\\infty} G_n \\neq \\emptyset$.\n\n*Proof.* Since $G_1$ is dense, it is nonempty; pick $x_1 \\in G_1$. Because $G_1$ is open, there exists $\\epsilon_1 > 0$ with $(x_1 - \\epsilon_1, x_1 + \\epsilon_1) \\subseteq G_1$. Define $I_1 = [a_1, b_1] = [x_1 - \\epsilon_1/2, x_1 + \\epsilon_1/2]$; then $a_1 < b_1$ and $I_1 \\subseteq G_1$.\n\nInductively, given a closed interval $I_{n-1} = [a_{n-1}, b_{n-1}]$ with $a_{n-1} < b_{n-1}$ and $I_{n-1} \\subseteq G_{n-1}$, density of $G_n$ yields a point $x_n \\in G_n \\cap (a_{n-1}, b_{n-1})$. Since $G_n \\cap (a_{n-1}, b_{n-1})$ is open (Theorem 3.2.3(ii)), there exists $\\epsilon_n > 0$ such that $(x_n - \\epsilon_n, x_n + \\epsilon_n) \\subseteq G_n \\cap (a_{n-1}, b_{n-1})$. Set $I_n = [a_n, b_n] = [x_n - \\epsilon_n/2, x_n + \\epsilon_n/2]$. Then $a_n < b_n$, $I_n \\subseteq I_{n-1}$, and $I_n \\subseteq G_n$.\n\nEach $I_n$ is a nonempty closed bounded interval, hence compact (Example 3.3.2 / Theorem 3.3.4), and $I_1 \\supseteq I_2 \\supseteq I_3 \\supseteq \\cdots$. By the Nested Compact Set Property (Theorem 3.3.5), there exists $x \\in \\bigcap_{n=1}^{\\infty} I_n$. Because $I_n \\subseteq G_n$ for all $n \\in \\mathbf{N}$, it follows that $x \\in \\bigcap_{n=1}^{\\infty} G_n$, so $\\bigcap_{n=1}^{\\infty} G_n \\neq \\emptyset$."
+  },
+  {
+   "id": "I4",
+   "kind": "idea",
+   "from": [
+    "C1",
+    "C2",
+    "C4"
+   ],
+   "we can": "Now carry out our contradiction test: assume $\\mathbf{Q} = \\bigcap_{n=1}^{\\infty} O_n$ with each $O_n$ open, interleave the sets $O_n$ with the sets $U_n = \\mathbf{R} \\setminus \\{r_n\\}$ into a single countable sequence of dense open sets, and apply Theorem 3.5.2."
+  },
+  {
+   "id": "R7",
+   "kind": "rough",
+   "from": "I4",
+   "work": "Suppose $\\mathbf{Q} = \\bigcap_{n=1}^{\\infty} O_n$ with each $O_n$ open, and enumerate $\\mathbf{Q} = \\{r_1, r_2, r_3, \\dots\\}$ starting with $r_1 = 0$, $r_2 = 1$, $r_3 = 0.5$, $r_4 = -1, \\dots$. Set $U_n = \\mathbf{R} \\setminus \\{r_n\\}$ and interleave the two sequences into one countable list:\n$$G_1 = O_1,\\quad G_2 = \\mathbf{R} \\setminus \\{0\\},\\quad G_3 = O_2,\\quad G_4 = \\mathbf{R} \\setminus \\{1\\},\\quad G_5 = O_3,\\quad G_6 = \\mathbf{R} \\setminus \\{0.5\\},\\ \\dots$$\n\nWatch what the nested-interval machine does to this list:\n- $0 \\in O_1$, so $O_1$ contains some open interval around $0$, say $(-0.2, 0.2)$; pick $I_1 = [-0.1, 0.1] \\subseteq O_1$.\n- Next, $G_2 = \\mathbf{R} \\setminus \\{0\\}$ contains $(0, 0.1) \\subseteq (-0.1, 0.1)$; pick $I_2 = [0.02, 0.08] \\subseteq I_1 \\cap (\\mathbf{R} \\setminus \\{0\\})$. Now $0$ is kicked out forever!\n- Next, $G_3 = O_2$ contains the rational $0.05 \\in (0.02, 0.08)$ and an open interval around it; pick $I_3 \\subseteq I_2 \\cap O_2$.\n- Next, $G_4 = \\mathbf{R} \\setminus \\{1\\}$ avoids $1$, so we get $I_4 \\subseteq I_3 \\cap (\\mathbf{R} \\setminus \\{1\\})$, kicking out $1$ forever.\n- Continuing forever, every odd step traps $I_{2n-1} \\subseteq O_n$ and every even step kicks out $r_n$ via $I_{2n} \\subseteq \\mathbf{R} \\setminus \\{r_n\\}$.\n\nBy Theorem 3.5.2, there is a point $x \\in \\bigcap_{k=1}^{\\infty} G_k$. Then:\n- $x \\in O_1, O_2, O_3, \\dots \\implies x \\in \\bigcap_{n=1}^{\\infty} O_n = \\mathbf{Q}$,\n- $x \\neq 0, x \\neq 1, x \\neq 0.5, \\dots \\implies x \\in \\bigcap_{n=1}^{\\infty} (\\mathbf{R} \\setminus \\{r_n\\}) = \\mathbf{I}$.\n\nSo $\\bigcap_{k=1}^{\\infty} G_k = \\mathbf{Q} \\cap \\mathbf{I} = \\emptyset$, contradicting $\\bigcap_{k=1}^{\\infty} G_k \\neq \\emptyset$!",
+   "why": "I want to trace concretely how alternating the sets $O_n$ and $\\mathbf{R} \\setminus \\{r_n\\}$ forces Theorem 3.5.2 into a direct contradiction."
+  },
+  {
+   "id": "O5",
+   "kind": "observation",
+   "from": [
+    "R7"
+   ],
+   "see": "Alternating the hypothetical open sets $O_n$ for $\\mathbf{Q}$ with the punctured lines $U_n = \\mathbf{R} \\setminus \\{r_n\\}$ for $\\mathbf{I}$ produces a countable collection of dense open sets whose intersection must be nonempty by Theorem 3.5.2, yet any point in it would have to lie in both $\\mathbf{Q}$ and $\\mathbf{I}$, which is impossible.",
+   "why": "Theorem 3.5.2 builds a point that survives every $O_n$ while dodging every single rational $r_n$, so if $\\mathbf{Q}$ could be written as a countable intersection of open sets, we would have constructed an irrational number inside $\\mathbf{Q}$."
+  },
+  {
+   "id": "C5",
+   "kind": "conclusion",
+   "from": [
+    "O5"
+   ],
+   "so": "**$\\mathbf{Q}$ is not a $G_\\delta$ set, and $\\mathbf{I}$ is not an $F_\\sigma$ set.**\n\n*Proof.* Suppose for contradiction that $\\mathbf{Q}$ is a $G_\\delta$ set, so $\\mathbf{Q} = \\bigcap_{n=1}^{\\infty} O_n$ where each $O_n$ is open. Since $\\mathbf{Q} \\subseteq O_n$ and $\\mathbf{Q}$ is dense in $\\mathbf{R}$ (Theorem 3.2.10), each $O_n$ is a dense open set. Enumerate $\\mathbf{Q} = \\{r_1, r_2, r_3, \\dots\\}$ and set $U_n = \\mathbf{R} \\setminus \\{r_n\\}$ for each $n \\in \\mathbf{N}$. Each singleton $\\{r_n\\}$ is closed, so each $U_n$ is open (Theorem 3.2.13), and every nonempty open interval contains points other than $r_n$, so each $U_n$ is dense in $\\mathbf{R}$.\n\nForm the single countable collection of dense open sets $\\{G_k\\}_{k=1}^{\\infty}$ by setting $G_{2n-1} = O_n$ and $G_{2n} = U_n$ for all $n \\in \\mathbf{N}$. By Theorem 3.5.2, $\\bigcap_{k=1}^{\\infty} G_k \\neq \\emptyset$. However,\n$$\\bigcap_{k=1}^{\\infty} G_k = \\left(\\bigcap_{n=1}^{\\infty} O_n\\right) \\cap \\left(\\bigcap_{n=1}^{\\infty} U_n\\right) = \\mathbf{Q} \\cap \\mathbf{I} = \\emptyset,$$\na contradiction. Therefore $\\mathbf{Q}$ is not a $G_\\delta$ set. Finally, because a set is $F_\\sigma$ if and only if its complement is $G_\\delta$, it follows that $\\mathbf{I} = \\mathbf{Q}^c$ is not an $F_\\sigma$ set."
+  }
+ ],
+ "prompt": "L11",
+ "shape_problems": []
+}

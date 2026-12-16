@@ -1,0 +1,160 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Take two small $0/1$ circular strips of length $n = 4$: $a = [1, 1, 0, 0]$ and $b = [0, 0, 1, 1]$.\n\nTry every cyclic left shift $s = 0, 1, 2, 3$ of $b$, where position $i$ of $a$ lines up with $b[(i + s) \\bmod 4]$:\n\n- **$s = 0$**: shifted $b$ is $[0, 0, 1, 1]$ vs $a = [1, 1, 0, 0]$.\n  - Overlapping $1$s: none ($0$ collisions, valid!).\n  - Dot product: $1 \\cdot 0 + 1 \\cdot 0 + 0 \\cdot 1 + 0 \\cdot 1 = 0$.\n- **$s = 1$**: shifted $b$ is $[0, 1, 1, 0]$ vs $a = [1, 1, 0, 0]$.\n  - Overlapping $1$s: position $i = 1$ ($1$ collision).\n  - Dot product: $1 \\cdot 0 + 1 \\cdot 1 + 0 \\cdot 1 + 0 \\cdot 0 = 1$.\n- **$s = 2$**: shifted $b$ is $[1, 1, 0, 0]$ vs $a = [1, 1, 0, 0]$.\n  - Overlapping $1$s: positions $i = 0, 1$ ($2$ collisions).\n  - Dot product: $1 \\cdot 1 + 1 \\cdot 1 + 0 \\cdot 0 + 0 \\cdot 0 = 2$.\n- **$s = 3$**: shifted $b$ is $[1, 0, 0, 1]$ vs $a = [1, 1, 0, 0]$.\n  - Overlapping $1$s: position $i = 0$ ($1$ collision).\n  - Dot product: $1 \\cdot 1 + 1 \\cdot 0 + 0 \\cdot 0 + 0 \\cdot 1 = 1$.",
+   "why": "Testing a tiny pair of $0/1$ strips makes the cyclic shifts concrete and lets us compare the overlapping $1$s directly with the dot product formula in the problem."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1"
+   ],
+   "see": "In R1, the dot product at each shift ($0, 1, 2, 1$) equals the exact number of positions where a $1$ on strip $a$ lands opposite a $1$ on strip $b$, so the only collision-free rotation ($s = 0$) is precisely the shift whose dot product is $0$.",
+   "why": "Each product of aligned entries is $1$ only when two $1$s collide and $0$ otherwise, so if even a single pair of $1$s overlapped, there are no negative terms to cancel it out and the dot product would be at least $1$."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "For $0/1$ arrays $a$ and $b$ of length $n$, the cyclic dot product $D[s] = \\sum_{i=0}^{n-1} a[i]\\,b[(i + s) \\bmod n]$ counts the exact number of overlapping $1$s at cyclic shift $s$. Therefore, shift $s$ has no overlapping $1$s if and only if $D[s] = 0$, reducing the circular strips problem to computing $D[s]$ for all $s = 0, 1, \\dots, n-1$."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1"
+   ],
+   "we can": "Computing each $D[s]$ directly takes $O(n^2)$ total time, which is too slow for $n = 10^5$, whereas FFT lets us multiply two polynomials in $O(n \\log n)$ time. Since both $D[s]$ and polynomial multiplication sum products of pairs $a[i]\\,b[j]$, we can try a small general example of both side by side to compare which index pairs $(i, j)$ get multiplied together."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": [
+    "I1"
+   ],
+   "work": "Take $n = 4$ with distinct values $a = [1, 2, 3, 4]$ and $b = [10, 20, 30, 40]$, and write out every cyclic dot product $D[s]$ along with its index pairs $(i, j)$:\n\n- **$D[0]$**: $1 \\cdot 10 + 2 \\cdot 20 + 3 \\cdot 30 + 4 \\cdot 40 = 300$\n  - Index pairs $(i, j)$: $(0, 0),\\; (1, 1),\\; (2, 2),\\; (3, 3)$.\n- **$D[1]$**: $1 \\cdot 20 + 2 \\cdot 30 + 3 \\cdot 40 + 4 \\cdot 10 = 240$\n  - Index pairs $(i, j)$: $(0, 1),\\; (1, 2),\\; (2, 3),\\; (3, 0)$.\n- **$D[2]$**: $1 \\cdot 30 + 2 \\cdot 40 + 3 \\cdot 10 + 4 \\cdot 20 = 220$\n  - Index pairs $(i, j)$: $(0, 2),\\; (1, 3),\\; (2, 0),\\; (3, 1)$.\n- **$D[3]$**: $1 \\cdot 40 + 2 \\cdot 10 + 3 \\cdot 20 + 4 \\cdot 30 = 240$\n  - Index pairs $(i, j)$: $(0, 3),\\; (1, 0),\\; (2, 1),\\; (3, 2)$.",
+   "why": "Using distinct numbers lets us see the exact pattern of index pairs $(i, j)$ summed inside each cyclic dot product $D[s]$."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": [
+    "I1"
+   ],
+   "work": "Using the same arrays $a = [1, 2, 3, 4]$ and $b = [10, 20, 30, 40]$, turn them directly into polynomials $A(x) = 1 + 2x + 3x^2 + 4x^3$ and $B(x) = 10 + 20x + 30x^2 + 40x^3$ and multiply them out:\n\n- **$x^0$**: $1 \\cdot 10 = 10$ — pairs: $(0, 0)$\n- **$x^1$**: $1 \\cdot 20 + 2 \\cdot 10 = 40$ — pairs: $(0, 1),\\; (1, 0)$\n- **$x^2$**: $1 \\cdot 30 + 2 \\cdot 20 + 3 \\cdot 10 = 100$ — pairs: $(0, 2),\\; (1, 1),\\; (2, 0)$\n- **$x^3$**: $1 \\cdot 40 + 2 \\cdot 30 + 3 \\cdot 20 + 4 \\cdot 10 = 200$ — pairs: $(0, 3),\\; (1, 2),\\; (2, 1),\\; (3, 0)$\n- **$x^4$**: $2 \\cdot 40 + 3 \\cdot 30 + 4 \\cdot 20 = 250$ — pairs: $(1, 3),\\; (2, 2),\\; (3, 1)$\n- **$x^5$**: $3 \\cdot 40 + 4 \\cdot 30 = 240$ — pairs: $(2, 3),\\; (3, 2)$\n- **$x^6$**: $4 \\cdot 40 = 160$ — pairs: $(3, 3)$",
+   "why": "Multiplying $A(x)$ and $B(x)$ directly on the same example lets us compare the index pairings of ordinary polynomial multiplication against R2."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R2",
+    "R3"
+   ],
+   "see": "In R2, stepping through the terms of a single shift (such as $(0, 1), (1, 2), (2, 3)$ in $D[1]$) moves both indices forward together by $1$, keeping their difference $j - i$ constant (modulo $4$). In R3, stepping through the terms of a single coefficient (such as $(0, 3), (1, 2), (2, 1), (3, 0)$ in $x^3$) moves $i$ up by $1$ while $j$ drops by $1$, keeping their sum $i + j$ constant.",
+   "why": "Sliding one strip past another pushes every position forward in the same direction, whereas multiplying $x^i \\cdot x^j = x^{i+j}$ forces one index to drop whenever the other rises so their sum stays pinned to the power of $x$."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "Ordinary polynomial multiplication computes convolutions $c[k] = \\sum_{i+j=k} A[i]\\,B[j]$, which group pairs with a constant index sum $i + j = k$, whereas our shifted dot products compute cross-correlations that group pairs with a constant index difference $j - i \\equiv s \\pmod n$."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C2"
+   ],
+   "we can": "Flip the direction of $a$'s indices by reversing the array $a$ before building its polynomial. Then stepping forward through the original elements of $a$ moves backward through the reversed polynomial's indices, turning the constant difference into a constant sum that polynomial multiplication naturally computes."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": [
+    "I2"
+   ],
+   "work": "Take $a = [1, 2, 3, 4]$ and $b = [10, 20, 30, 40]$ from R2. Reverse $a$ to get $a^{\\text{rev}} = [4, 3, 2, 1]$, so $A^{\\text{rev}}(x) = 4 + 3x + 2x^2 + 1x^3$, and multiply by $B(x) = 10 + 20x + 30x^2 + 40x^3$:\n\n- **$x^0$**: $4 \\cdot 10 = 40$ ($a[3]b[0]$)\n- **$x^1$**: $4 \\cdot 20 + 3 \\cdot 10 = 110$ ($a[3]b[1] + a[2]b[0]$)\n- **$x^2$**: $4 \\cdot 30 + 3 \\cdot 20 + 2 \\cdot 10 = 200$ ($a[3]b[2] + a[2]b[1] + a[1]b[0]$)\n- **$x^3$**: $4 \\cdot 40 + 3 \\cdot 30 + 2 \\cdot 20 + 1 \\cdot 10 = 300$\n  - Original terms: $a[3]b[3] + a[2]b[2] + a[1]b[1] + a[0]b[0] = D[0]$ (exact match!).\n- **$x^4$**: $3 \\cdot 40 + 2 \\cdot 30 + 1 \\cdot 20 = 200$\n  - Original terms: $a[2]b[3] + a[1]b[2] + a[0]b[1]$ — almost $D[1] = 240$, missing $a[3]b[0] = 40$ because $a[3]$ (at $x^0$) needed $b[4]$.\n- **$x^5$**: $2 \\cdot 40 + 1 \\cdot 30 = 110$\n  - Original terms: $a[1]b[3] + a[0]b[2]$ — almost $D[2] = 220$, missing $a[2]b[0] + a[3]b[1] = 110$ because $a[2], a[3]$ (at $x^1, x^0$) needed $b[4], b[5]$.\n- **$x^6$**: $1 \\cdot 40 = 40$\n  - Original terms: $a[0]b[3]$ — almost $D[3] = 240$, missing $a[1]b[0] + a[2]b[1] + a[3]b[2] = 200$ because $a[1], a[2], a[3]$ (at $x^2, x^1, x^0$) needed $b[4], b[5], b[6]$.",
+   "why": "Multiplying the reversed $a$ by $b$ lets us check whether the shifted dot products now show up in the coefficients and see what goes wrong with the wrapped-around terms."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R4"
+   ],
+   "see": "In R4, coefficient $x^3$ gives $D[0] = 300$ in full, while $x^4, x^5, x^6$ give all the non-wrapped terms of $D[1], D[2], D[3]$ in exact order; the only missing pieces are the wrapped-around terms where $a[i]$ looked for $b[4], b[5],$ or $b[6]$ past the end of $b$ instead of $b[0], b[1], b[2]$.",
+   "why": "Reversing $a$ places $a[i]$ at exponent $3 - i$, so to contribute to $x^{3+s}$ it always multiplies exponent $(3 + s) - (3 - i) = i + s$ in $B(x)$, which simply hits empty space past the end of $b$ whenever $i + s$ reaches $4$ or more."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "Defining $a^{\\text{rev}}[r] = a[n - 1 - r]$ for $0 \\le r < n$, the coefficient of $x^{(n-1)+s}$ (for $0 \\le s < n$) in $A^{\\text{rev}}(x) B(x)$ is\n$$c[n - 1 + s] = \\sum_{r=0}^{n-1} a^{\\text{rev}}[r]\\,B[n - 1 + s - r] = \\sum_{i=0}^{n-1} a[i]\\,B[i + s]$$\n(via the substitution $i = n - 1 - r$, with $B[j] = 0$ out of bounds). This equals $D[s]$ except that $B[i + s]$ is $0$ instead of $b[(i + s) \\bmod n]$ whenever $n \\le i + s \\le 2n - 2$."
+  },
+  {
+   "id": "I3",
+   "kind": "idea",
+   "from": [
+    "C3"
+   ],
+   "we can": "Supply those missing wrapped-around entries directly by concatenating $b$ with itself to form a length-$2n$ array $b'$ (so $b'[j] = b[j \\bmod n]$ for all $0 \\le j < 2n$), while padding $a^{\\text{rev}}$ with $n$ zeros to the same length $2n$ so that the sum still only includes the $n$ original elements of $a$."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": [
+    "I3"
+   ],
+   "work": "Apply the construction to $a = [1, 2, 3, 4]$ and $b = [10, 20, 30, 40]$ ($n = 4$):\n\n- Reverse $a$ and append $4$ zeros: $a' = [4, 3, 2, 1, 0, 0, 0, 0]$.\n- Append $b$ to itself: $b' = [10, 20, 30, 40, 10, 20, 30, 40]$.\n\nCompute coefficients $c[k] = \\sum_{r=0}^{7} a'[r]\\,b'[k - r]$ for $k = 3, 4, 5, 6$ (note $a'[r] = 0$ for $r \\ge 4$):\n\n- **$c[3]$ ($s = 0$)**: $4 \\cdot 40 + 3 \\cdot 30 + 2 \\cdot 20 + 1 \\cdot 10 = 160 + 90 + 40 + 10 = 300$ ($= D[0]$).\n- **$c[4]$ ($s = 1$)**: $4 \\cdot 10 + 3 \\cdot 40 + 2 \\cdot 30 + 1 \\cdot 20 + 0 \\cdot 10 = 40 + 120 + 60 + 20 = 240$ ($= D[1]$).\n- **$c[5]$ ($s = 2$)**: $4 \\cdot 20 + 3 \\cdot 10 + 2 \\cdot 40 + 1 \\cdot 30 + 0 \\cdot 20 + 0 \\cdot 10 = 80 + 30 + 80 + 30 = 220$ ($= D[2]$).\n- **$c[6]$ ($s = 3$)**: $4 \\cdot 30 + 3 \\cdot 20 + 2 \\cdot 10 + 1 \\cdot 40 + 0 \\cdot 30 + 0 \\cdot 20 + 0 \\cdot 10 = 120 + 60 + 20 + 40 = 240$ ($= D[3]$).\n- (Checking $c[7]$ too: $4 \\cdot 40 + 3 \\cdot 30 + 2 \\cdot 20 + 1 \\cdot 10 = 300$, which just repeats shift $0$.)",
+   "why": "Testing the length-$2n$ polynomial product on our general example checks whether the doubled $b$ restores every missing wrapped term in $c[3], c[4], c[5], c[6]$ without introducing extra junk terms."
+  },
+  {
+   "id": "R6",
+   "kind": "rough",
+   "from": [
+    "I3"
+   ],
+   "work": "Now apply the exact same construction to the $0/1$ circular strips from R1: $a = [1, 1, 0, 0]$ and $b = [0, 0, 1, 1]$ ($n = 4$):\n\n- Reverse $a$ and append $4$ zeros: $a' = [0, 0, 1, 1, 0, 0, 0, 0]$, giving $A'(x) = x^2 + x^3$.\n- Append $b$ to itself: $b' = [0, 0, 1, 1, 0, 0, 1, 1]$, giving $B'(x) = x^2 + x^3 + x^6 + x^7$.\n- Multiply the polynomials:\n$$(x^2 + x^3)(x^2 + x^3 + x^6 + x^7) = x^4 + 2x^5 + x^6 + x^8 + 2x^9 + x^{10}.$$\n- Read off coefficients $c[3], c[4], c[5], c[6]$:\n  - **$c[3] = 0$** ($s = 0$: valid shift with no overlapping $1$s!)\n  - **$c[4] = 1$** ($s = 1$: $1$ collision)\n  - **$c[5] = 2$** ($s = 2$: $2$ collisions)\n  - **$c[6] = 1$** ($s = 3$: $1$ collision)",
+   "why": "Running the same construction on the $0/1$ strips from R1 confirms the full pipeline recovers the collision counts and pinpoints the valid rotations."
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "from": [
+    "R5",
+    "R6"
+   ],
+   "see": "In both R5 and R6, coefficients $c[3], c[4], c[5], c[6]$ of the single product $A'(x) B'(x)$ match all four cyclic dot products $D[0], D[1], D[2], D[3]$ exactly ($300, 240, 220, 240$ in R5 and $0, 1, 2, 1$ in R6), while $c[7]$ merely repeats $D[0]$.",
+   "why": "The second copy of $b$ places the wrapped-around elements $b[0], \\dots, b[n-2]$ right at indices $n, \\dots, 2n-2$ where the reversed $a$ looks for them, while the $n$ trailing zeros in $a'$ prevent any extra indices beyond $n-1$ from adding unwanted terms to the sum."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O4"
+   ],
+   "so": "To compute all cyclic dot products $D[s] = \\sum_{i=0}^{n-1} a[i]\\,b[(i + s) \\bmod n]$ for $s = 0, 1, \\dots, n-1$, construct two length-$2n$ arrays: $a'$ formed by reversing $a$ ($a'[r] = a[n - 1 - r]$ for $0 \\le r < n$) and appending $n$ zeros ($a'[r] = 0$ for $n \\le r < 2n$), and $b'$ formed by concatenating $b$ with itself ($b'[j] = b[j \\bmod n]$ for $0 \\le j < 2n$). Multiply $a'$ and $b'$ as polynomials in $O(n \\log n)$ time via FFT (padding to a power of $2$ of size at least $3n - 1$, or $4n$, and rounding real parts for integers, or using NTT for exact integer arithmetic) to get $c$. For every $k = n - 1 + s$ with $s \\in \\{0, 1, \\dots, n-1\\}$, substituting $i = n - 1 - r$ yields\n$$c[n - 1 + s] = \\sum_{r=0}^{n-1} a'[r]\\,b'[n - 1 + s - r] = \\sum_{i=0}^{n-1} a[i]\\,b'[i + s] = \\sum_{i=0}^{n-1} a[i]\\,b[(i + s) \\bmod n] = D[s],$$\nsince $0 \\le i + s \\le 2n - 2 < 2n$. (Coefficient $c[2n - 1]$ gives the redundant $n$-th shift, equal to $D[0]$.) Building $a'$ and $b'$ takes $O(n)$ time, so the entire computation runs in $O(n \\log n)$ time."
+  },
+  {
+   "id": "C5",
+   "kind": "conclusion",
+   "from": [
+    "O1",
+    "O4"
+   ],
+   "so": "For the two circular $0/1$ strips of length $n = 10^5$, run the length-$2n$ reversed-and-doubled FFT multiplication to obtain $c[n - 1], c[n], \\dots, c[2n - 2]$. Since $c[n - 1 + s] = D[s]$ equals the exact number of overlapping $1$s at cyclic shift $s$, the valid rotations of $b$ where no $1$ on strip $a$ lands opposite a $1$ on strip $b$ are precisely all $s \\in \\{0, 1, \\dots, n-1\\}$ with $c[n - 1 + s] = 0$, found in $O(n \\log n)$ total time."
+  }
+ ],
+ "shape_problems": []
+}

@@ -1,0 +1,254 @@
+{
+ "title": "Basic Topology of R",
+ "lessons": [
+  {
+   "id": "L1",
+   "title": "The Cantor Set",
+   "question": "Start with the closed interval $[0, 1]$, delete its open middle third $(1/3, 2/3)$, then delete the open middle thirds of the two remaining segments, and repeat this process forever; call the surviving set $C$. Clearly all endpoints of the deleted intervals survive. How much total length remains in $C$, is $C$ countable or uncountable, and what dimension $d$ should $C$ have if magnifying a $d$-dimensional object by a factor of $3$ always yields $3^d$ copies of itself?",
+   "lands_on": [
+    "Construction of the Cantor set $C = \\bigcap_{n=0}^{\\infty} C_n$ by iteratively removing open middle thirds from $[0, 1]$, containing all endpoints of the form $m/3^n$",
+    "The total length removed is $\\sum_{n=1}^{\\infty} 2^{n-1}/3^n = 1$, so $C$ has length $0$",
+    "$C$ is uncountable (with the same cardinality as $\\mathbf{R}$), established via a 1-1 correspondence between $C$ and binary sequences $(a_n)$ with $a_n \\in \\{0, 1\\}$",
+    "Magnifying $C$ by a factor of $3$ produces $2$ copies of $C$, giving a fractional scaling dimension $d = \\log 2 / \\log 3$"
+   ],
+   "why": "Computing the removed length yields $1$, tempting the student to guess $C$ is tiny and consists only of the countable set of endpoints; testing countability forces encoding each point's left-or-right choices as a binary sequence, exposing a striking clash between length and cardinality that fractional dimension helps bridge.",
+   "uses": [],
+   "given": [],
+   "pages": [
+    1,
+    3
+   ]
+  },
+  {
+   "id": "L2",
+   "title": "Open Sets",
+   "question": "If a real number $x$ satisfies $0 < x < 1$, perturbing $x$ slightly will never violate the condition; if $x$ satisfies $0 \\le x \\le 1$, perturbing $x$ can break it. What exact condition on a subset $S \\subseteq \\mathbf{R}$ guarantees that every $a \\in S$ survives sufficiently small perturbations (where the allowed size of the perturbation may depend on $a$)? Test this condition on $(c, d)$, $[c, d]$, $\\mathbf{Q}$, $\\mathbf{R}$, and $\\emptyset$, and determine which unions and intersections (finite or infinite) preserve it.",
+   "lands_on": [
+    "Definition 3.2.1: A set $O \\subseteq \\mathbf{R}$ is open if for every $a \\in O$ there exists an $\\epsilon$-neighborhood $V_\\epsilon(a) \\subseteq O$",
+    "Example 3.2.2: $\\mathbf{R}$, $\\emptyset$, and every open interval $(c, d)$ are open sets",
+    "Theorem 3.2.3: (i) The union of an arbitrary collection of open sets is open; (ii) The intersection of a finite collection of open sets is open (while an infinite intersection need not be open)"
+   ],
+   "why": "Making 'survives sufficiently small perturbations' rigorous forces the $\\epsilon$-neighborhood definition of an open set; testing combinations reveals that unions only need one set's $\\epsilon$, finite intersections succeed via $\\min\\{\\epsilon_1, \\dots, \\epsilon_N\\}$, and infinite intersections fail on examples like $\\bigcap_{n=1}^{\\infty} (-1/n, 1/n) = \\{0\\}$.",
+   "uses": [],
+   "given": [
+    "For $a \\in \\mathbf{R}$ and $\\epsilon > 0$, the $\\epsilon$-neighborhood of $a$ is $V_\\epsilon(a) = \\{x \\in \\mathbf{R} : |x - a| < \\epsilon\\} = (a - \\epsilon, a + \\epsilon)$."
+   ],
+   "pages": [
+    3,
+    4
+   ]
+  },
+  {
+   "id": "L3",
+   "title": "Limit Points, Isolated Points, and Closed Sets",
+   "question": "Which subsets $S \\subseteq \\mathbf{R}$ are closed under taking limits—meaning every convergent sequence in $S$ has its limit in $S$? Test $(0, 1)$, $[0, 1]$, $\\{1/n : n \\in \\mathbf{N}\\}$, and $\\mathbf{Q}$. Because every $a \\in S$ is trivially the limit of $(a, a, a, \\dots)$, how can you tell from the immediate vicinity of a point $x \\in \\mathbf{R}$ whether $x$ is genuinely a limit of *other* points of $S$, and which points of $S$ cannot be approached this way at all?",
+   "lands_on": [
+    "Definition 3.2.4: A point $x$ is a limit point of $A$ if every $V_\\epsilon(x)$ intersects $A$ at some point other than $x$",
+    "Theorem 3.2.5: $x$ is a limit point of $A$ if and only if $x = \\lim a_n$ for some sequence $(a_n) \\subseteq A$ with $a_n \\neq x$ for all $n \\in \\mathbf{N}$",
+    "Definition 3.2.6: A point $a \\in A$ is an isolated point of $A$ if it is not a limit point of $A$",
+    "Definition 3.2.7: A set $F \\subseteq \\mathbf{R}$ is closed if it contains all of its limit points",
+    "Theorem 3.2.8: $F \\subseteq \\mathbf{R}$ is closed if and only if every Cauchy sequence contained in $F$ has a limit in $F$",
+    "Example 3.2.9 and Theorem 3.2.10 (Density of $\\mathbf{Q}$ in $\\mathbf{R}$): every point of $\\{1/n\\}$ is isolated with sole limit point $0$; $[c, d]$ is closed; the limit points of $\\mathbf{Q}$ are all of $\\mathbf{R}$, so every $y \\in \\mathbf{R}$ is the limit of a sequence of rational numbers"
+   ],
+   "why": "Asking which sets trap limits immediately forces excluding trivial constant sequences, distinguishing isolated points like $1/n$ from genuine limit points like $0$, linking neighborhood closeness to convergent (and Cauchy) sequences, and turning the density of $\\mathbf{Q}$ into sequential approximation.",
+   "uses": [],
+   "given": [],
+   "pages": [
+    4,
+    6
+   ]
+  },
+  {
+   "id": "L4",
+   "title": "Closure of a Set",
+   "question": "Take a non-closed set—such as $(0, 1)$, $\\{1/n : n \\in \\mathbf{N}\\}$, or $A = \\{1/m + 1/n : m, n \\in \\mathbf{N}\\}$—and adjoin all of its limit points to form an enlarged set. Could adding those limit points create *brand-new* limit points outside the enlarged set, forcing you to repeat the process, or does a single pass always produce a closed set? If it does, how does the resulting set compare to all other closed sets containing $A$?",
+   "lands_on": [
+    "Definition 3.2.11: Given $A \\subseteq \\mathbf{R}$ and its set $L$ of limit points, the closure of $A$ is $\\overline{A} = A \\cup L$",
+    "Theorem 3.2.12: For any $A \\subseteq \\mathbf{R}$, $\\overline{A}$ is a closed set and is the smallest closed set containing $A$"
+   ],
+   "why": "In $\\{1/m + 1/n : m, n \\in \\mathbf{N}\\}$, the limit points $1/m$ themselves converge to $0$, tempting the student to expect a two-step closure; discovering that $0$ was already a limit point of $A$ forces the proof that limit points of limit points are already in $L$, so one pass yields the smallest closed superset.",
+   "uses": [
+    "L3"
+   ],
+   "given": [],
+   "pages": [
+    6,
+    7
+   ]
+  },
+  {
+   "id": "L5",
+   "title": "Complements and Duality of Open and Closed Sets",
+   "question": "The words *open* and *closed* sound like opposites, yet $(0, 1]$ is neither open nor closed, while $\\mathbf{R}$ and $\\emptyset$ are both. What is the true relationship between the open subsets of $\\mathbf{R}$ and the closed subsets of $\\mathbf{R}$? And what does that tell you about which unions and intersections (finite or infinite) of closed sets are guaranteed to remain closed?",
+   "lands_on": [
+    "Open and closed are not antonyms: sets like $(c, d]$ are neither, while $\\mathbf{R}$ and $\\emptyset$ are both",
+    "Theorem 3.2.13: A set $O$ is open if and only if $O^c$ is closed; a set $F$ is closed if and only if $F^c$ is open",
+    "Theorem 3.2.14: (i) The union of a finite collection of closed sets is closed; (ii) The intersection of an arbitrary collection of closed sets is closed"
+   ],
+   "why": "Seeing that 'not open' fails to describe closed sets pushes the student to look at the outside of open and closed sets, discovering duality under complements and using De Morgan's Laws to translate open-set unions and intersections directly into closed-set rules.",
+   "uses": [
+    "L2",
+    "L3"
+   ],
+   "given": [
+    "The complement of a set $A \\subseteq \\mathbf{R}$ is $A^c = \\{x \\in \\mathbf{R} : x \\notin A\\}$."
+   ],
+   "pages": [
+    7,
+    8
+   ]
+  },
+  {
+   "id": "L6",
+   "title": "Compact Sets",
+   "question": "By the Bolzano–Weierstrass Theorem, every sequence inside $[0, 1]$ has a subsequence that converges to a point in $[0, 1]$. For which subsets $K \\subseteq \\mathbf{R}$ is it true that *every* sequence in $K$ has a subsequence converging to a limit inside $K$? Test your answer on $(0, 1)$, $[0, \\infty)$, $\\mathbf{Z}$, and the Cantor set $C$.",
+   "lands_on": [
+    "Definition 3.3.1: A set $K \\subseteq \\mathbf{R}$ is compact if every sequence in $K$ has a subsequence that converges to a limit in $K$",
+    "Example 3.3.2: Every closed interval $[c, d]$ is compact",
+    "Definition 3.3.3: A set $A \\subseteq \\mathbf{R}$ is bounded if there exists $M > 0$ such that $|a| \\le M$ for all $a \\in A$",
+    "Theorem 3.3.4 (Characterization of Compactness in $\\mathbf{R}$): A set $K \\subseteq \\mathbf{R}$ is compact if and only if it is closed and bounded (and hence the Cantor set $C$ is compact)"
+   ],
+   "why": "Trying to break the subsequence property immediately produces two failure modes—escaping to a missing boundary point as in $(0, 1)$, or marching to infinity as in $[0, \\infty)$ and $\\mathbf{Z}$—forcing the exact characterization of compactness as closed and bounded.",
+   "uses": [
+    "L1",
+    "L3",
+    "L5"
+   ],
+   "given": [],
+   "pages": [
+    11,
+    12
+   ]
+  },
+  {
+   "id": "L7",
+   "title": "Nested Compact Sets",
+   "question": "The Nested Interval Property guarantees that any nested sequence of nonempty closed intervals $I_1 \\supseteq I_2 \\supseteq I_3 \\supseteq \\cdots$ has a nonempty intersection. What happens if we drop the requirement that the sets be intervals—for instance, with $A_n = (0, 1/n)$ or $B_n = [n, \\infty)$? What property on a nested sequence of nonempty sets $K_1 \\supseteq K_2 \\supseteq \\cdots$ restores the guarantee that $\\bigcap_{n=1}^{\\infty} K_n$ is nonempty, and how can you prove it without endpoints?",
+   "lands_on": [
+    "Theorem 3.3.5 (Nested Compact Set Property): If $K_1 \\supseteq K_2 \\supseteq K_3 \\supseteq \\cdots$ is a nested sequence of nonempty compact sets, then $\\bigcap_{n=1}^{\\infty} K_n \\neq \\emptyset$"
+   ],
+   "why": "The counterexamples $(0, 1/n)$ and $[n, \\infty)$ eliminate non-closed and unbounded sets, pointing to compactness; without left and right endpoints to take a supremum of, the student is forced to pick $x_n \\in K_n$ and exploit the sequential definition of compactness.",
+   "uses": [
+    "L6"
+   ],
+   "given": [],
+   "pages": [
+    12,
+    12
+   ]
+  },
+  {
+   "id": "L8",
+   "title": "Open Covers and the Heine–Borel Theorem",
+   "question": "You can cover $(0, 1)$ with the infinite family of open intervals $\\{(x/2, 1) : x \\in (0, 1)\\}$ so that no finite subcollection still covers $(0, 1)$, and you can cover $\\mathbf{R}$ with $\\{(-n, n) : n \\in \\mathbf{N}\\}$ with the same outcome. Can you pull off this trick for $[0, 1]$—covering $[0, 1]$ with a collection of open sets from which no finite subcollection suffices? More generally, characterize all subsets $K \\subseteq \\mathbf{R}$ for which every covering by open sets can always be trimmed down to finitely many.",
+   "lands_on": [
+    "Definition 3.3.6: Open cover $\\{O_\\lambda : \\lambda \\in \\Lambda\\}$ of $A$ ($A \\subseteq \\bigcup_{\\lambda \\in \\Lambda} O_\\lambda$) and finite subcover",
+    "Example 3.3.7: The open cover $\\{(x/2, 1) : x \\in (0, 1)\\}$ of $(0, 1)$ has no finite subcover, whereas extending it to $[0, 1]$ with $( -\\epsilon, \\epsilon)$ and $(1 - \\epsilon, 1 + \\epsilon)$ immediately yields a finite subcover",
+    "Theorem 3.3.8 (Heine–Borel Theorem): For $K \\subseteq \\mathbf{R}$, the following are equivalent: (i) $K$ is compact, (ii) $K$ is closed and bounded, and (iii) every open cover for $K$ has a finite subcover"
+   ],
+   "why": "Attempting to patch the $(0, 1)$ cover at the endpoints $0$ and $1$ immediately collapses it to finitely many sets, revealing that unboundedness and missing limit points are precisely what allow an open cover with no finite subcover and forcing the equivalence with compactness.",
+   "uses": [
+    "L2",
+    "L6",
+    "L7"
+   ],
+   "given": [],
+   "pages": [
+    12,
+    14
+   ]
+  },
+  {
+   "id": "L9",
+   "title": "Perfect Sets and Uncountability",
+   "question": "Both $[0, 1]$ and the Cantor set $C$ are uncountable, even though $C$ contains no intervals at all. Meanwhile, $\\mathbf{Q}$ is countable, and $\\{0\\} \\cup \\{1/n : n \\in \\mathbf{N}\\}$ is countable. What topological properties do $[0, 1]$ and $C$ share—that fail for $\\mathbf{Q}$ and for $\\{0\\} \\cup \\{1/n : n \\in \\mathbf{N}\\}$—which by themselves already force any nonempty subset of $\\mathbf{R}$ to be uncountable? Verify that $C$ has these properties and prove they guarantee uncountability.",
+   "lands_on": [
+    "Definition 3.4.1: A set $P \\subseteq \\mathbf{R}$ is perfect if it is closed and contains no isolated points",
+    "Example 3.4.2: The Cantor set $C$ is perfect",
+    "Theorem 3.4.3: Every nonempty perfect set is uncountable"
+   ],
+   "why": "Comparing $[0, 1]$ and $C$ against $\\mathbf{Q}$ isolates closedness, while comparing them against $\\{0\\} \\cup \\{1/n\\}$ isolates the absence of isolated points; assuming a countable enumeration $P = \\{x_1, x_2, \\dots\\}$ then forces dodging each $x_n$ inside nested compact subsets $I_n \\cap P$ via the Nested Compact Set Property.",
+   "uses": [
+    "L1",
+    "L3",
+    "L5",
+    "L6",
+    "L7"
+   ],
+   "given": [],
+   "pages": [
+    17,
+    18
+   ]
+  },
+  {
+   "id": "L10",
+   "title": "Connected Sets",
+   "question": "Intuitively, $(1, 5)$ is all in one piece, whereas $(1, 2) \\cup (2, 5)$ and $\\mathbf{Q}$ can be split into two separate pieces. Yet $(1, 5)$ can be written as the disjoint union $(1, 2] \\cup (2, 5)$, while the two halves of $(1, 2) \\cup (2, 5)$ have zero distance between them. What condition on two nonempty sets $A$ and $B$ truly captures that $A$ and $B$ are separated—so that $(1, 2) \\cup (2, 5)$ and $\\mathbf{Q}$ can be split this way, but $(1, 5)$ cannot? Under your definition, which subsets of $\\mathbf{R}$ can never be split?",
+   "lands_on": [
+    "Definition 3.4.4: Two nonempty sets $A, B \\subseteq \\mathbf{R}$ are separated if $\\overline{A} \\cap B = \\emptyset$ and $A \\cap \\overline{B} = \\emptyset$; $E$ is disconnected if $E = A \\cup B$ for nonempty separated $A, B$, and connected otherwise",
+    "Example 3.4.5: $(1, 2) \\cup (2, 5)$ and $\\mathbf{Q}$ are disconnected, whereas $(1, 2]$ and $(2, 5)$ are not separated",
+    "Theorem 3.4.6: $E \\subseteq \\mathbf{R}$ is connected if and only if for every partition $E = A \\cup B$ into nonempty disjoint sets, there is a convergent sequence in one of $A$ or $B$ whose limit lies in the other",
+    "Theorem 3.4.7: $E \\subseteq \\mathbf{R}$ is connected if and only if whenever $a < c < b$ with $a, b \\in E$, it follows that $c \\in E$ (i.e., $E$ is an interval)"
+   ],
+   "why": "The counterexamples $(1, 2] \\cup (2, 5)$ and $(1, 2) \\cup (2, 5)$ block both naive definitions ('disjoint' and 'positive distance'), leaving only the failure of either set to contain a limit point of the other; characterizing all connected sets in $\\mathbf{R}$ then forces a bisection argument proving they are precisely the intervals.",
+   "uses": [
+    "L3",
+    "L4"
+   ],
+   "given": [],
+   "pages": [
+    19,
+    20
+   ]
+  },
+  {
+   "id": "L11",
+   "title": "F-sigma Sets, G-delta Sets, and Dense Open Sets",
+   "question": "We can easily write $\\mathbf{Q}$ as a countable union of closed sets—just list the singletons $\\{r_n\\}$—and taking complements writes the irrationals $\\mathbf{I}$ as a countable intersection of open sets $\\bigcap_{n=1}^{\\infty} (\\mathbf{R} \\setminus \\{r_n\\})$. Can we reverse the roles: can $\\mathbf{Q}$ be written as a countable intersection of open sets, or equivalently, can $\\mathbf{I}$ be written as a countable union of closed sets?",
+   "lands_on": [
+    "Definition 3.5.1: An $F_\\sigma$ set is a countable union of closed sets; a $G_\\delta$ set is a countable intersection of open sets",
+    "Characterization of dense sets: $G \\subseteq \\mathbf{R}$ is dense in $\\mathbf{R}$ if every open interval contains a point of $G$, equivalently $\\overline{G} = \\mathbf{R}$",
+    "Theorem 3.5.2: If $\\{G_1, G_2, G_3, \\dots\\}$ is a countable collection of dense open sets, then $\\bigcap_{n=1}^{\\infty} G_n \\neq \\emptyset$",
+    "$\\mathbf{I}$ is not an $F_\\sigma$ set, and $\\mathbf{Q}$ is not a $G_\\delta$ set"
+   ],
+   "why": "Assuming $\\mathbf{Q} = \\bigcap G_n$ makes each $G_n$ open and dense, and intersecting them with the dense open sets $\\mathbf{R} \\setminus \\{r_m\\}$ yields an empty countable intersection of dense open sets—forcing the student to prove via nested closed intervals that such an intersection can never be empty.",
+   "uses": [
+    "L2",
+    "L3",
+    "L4",
+    "L5"
+   ],
+   "given": [
+    "$\\mathbf{I} = \\mathbf{R} \\setminus \\mathbf{Q}$ denotes the set of irrational numbers."
+   ],
+   "pages": [
+    21,
+    23
+   ]
+  },
+  {
+   "id": "L12",
+   "title": "Nowhere-Dense Sets and Baire's Theorem",
+   "question": "Neither $\\mathbf{Q}$ nor $\\mathbf{I}$ contains any nonempty open interval, yet just two of them cover the entire real line: $\\mathbf{R} = \\mathbf{Q} \\cup \\mathbf{I}$. By contrast, sets like $\\mathbf{Z}$ and the Cantor set $C$ seem 'thin' in a much stricter sense than $\\mathbf{Q}$ or $\\mathbf{I}$. What topological condition captures this stricter notion of thinness—separating $\\mathbf{Z}$ and $C$ from $\\mathbf{Q}$ and $\\mathbf{I}$—and can $\\mathbf{R}$ ever be written as a countable union of such sets?",
+   "lands_on": [
+    "Definition 3.5.3: A set $E \\subseteq \\mathbf{R}$ is nowhere-dense if $\\overline{E}$ contains no nonempty open intervals",
+    "Theorem 3.5.4 (Baire's Theorem): $\\mathbf{R}$ cannot be written as the countable union of nowhere-dense sets",
+    "Sets of first category (meager sets, countable unions of nowhere-dense sets) and second category sets, with $\\mathbf{R}$ being of second category"
+   ],
+   "why": "Because $\\mathbf{Q}$ and $\\mathbf{I}$ fail to be thin only once you take their closures, distinguishing $\\mathbf{Z}$ and $C$ forces defining nowhere-dense sets via $\\overline{E}$; taking complements of $\\overline{E_n}$ then produces dense open sets whose empty intersection contradicts Theorem 3.5.2.",
+   "uses": [
+    "L1",
+    "L4",
+    "L5",
+    "L11"
+   ],
+   "given": [],
+   "pages": [
+    23,
+    24
+   ]
+  }
+ ],
+ "plan_problems": []
+}

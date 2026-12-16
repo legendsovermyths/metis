@@ -1,0 +1,328 @@
+{
+ "title": "Sequences and Series",
+ "lessons": [
+  {
+   "id": "L1",
+   "title": "The Limit of a Sequence",
+   "question": "Compare these five sequences: (a) (1/\\sqrt{n}), (b) ((n+1)/n), (c) (1, 1, 1, 1, ...), (d) (1, 0, 1, 0, 1, 0, ...), and (e) (1, -1/2, 1/3, -1/4, 1/5, -1/5, 1/5, -1/5, ...). Write a single, airtight mathematical rule for what it means for a sequence (a_n) to settle down to a real number a. Your rule must say YES to (1/\\sqrt{n}) with a = 0, ((n+1)/n) with a = 1, and (1, 1, 1, ...) with a = 1, while saying NO to ((n+1)/n) with a = 0, NO to (1, 0, 1, 0, ...) with a = 0, and NO to sequence (e) with a = 0 or a = 1/5. Start with an informal guess (like 'gets closer and closer' or 'eventually stays within 1/4'), break each draft with one of the five lists, and refine it until it handles all five—and lets you prove that no sequence can settle down to two different real numbers.",
+   "lands_on": [
+    "Definition 2.2.1: A sequence is a function whose domain is N.",
+    "Definition 2.2.3 (Convergence of a Sequence): A sequence (a_n) converges to a real number a if, for every epsilon > 0, there exists N in N such that whenever n >= N it follows that |a_n - a| < epsilon.",
+    "Definition 2.2.4 and 2.2.3B: The epsilon-neighborhood V_epsilon(a) = {x in R : |x - a| < epsilon}, and the topological version of convergence (every epsilon-neighborhood of a contains all but finitely many terms of (a_n)).",
+    "Examples 2.2.5 and 2.2.6: Formal epsilon-N proofs that lim(1/\\sqrt{n}) = 0 and lim((n+1)/n) = 1.",
+    "Theorem 2.2.7 (Uniqueness of Limits): The limit of a sequence, when it exists, is unique.",
+    "Definition 2.2.9 (Divergence) and Example 2.2.8: A sequence that does not converge diverges; disproving (x_n) -> x requires exhibiting a single epsilon > 0 for which no N in N works."
+   ],
+   "why": "Students first try 'gets closer and closer' (broken by (1, 1, 1, ...) and by ((n+1)/n) relative to 0), then 'gets within any epsilon infinitely often' (broken by (1, 0, 1, 0, ...) and sequence (e) near 1/5), then 'eventually stays within a fixed tolerance like 1/4' (broken by sequence (e) near 0). Closing all three loopholes forces the exact forall epsilon > 0, exists N, forall n >= N quantifier structure, epsilon-neighborhoods, quantifier negation for divergence, and separating two putative limits with epsilon = |a - b|/2 to prove uniqueness.",
+   "uses": [],
+   "given": [
+    "Notation: an infinite ordered list of real numbers (a_1, a_2, a_3, ...) is written (a_n), where a_n is the nth term for n in N."
+   ],
+   "pages": [
+    3,
+    8
+   ]
+  },
+  {
+   "id": "L2",
+   "title": "Boundedness and the Algebraic Limit Theorem",
+   "question": "Suppose (a_n) -> a and (b_n) -> b, and you want to justify computing limits by ordinary algebra—such as evaluating lim((2n^2 + 3n)/(5n^2 - 1)) = 2/5—without knowing any explicit formulas for a_n or b_n. Using only your definition of convergence from L1, try to prove that (c a_n) -> c a for any c in R, (a_n + b_n) -> a + b, (a_n b_n) -> a b, and (when b != 0) (a_n / b_n) -> a / b. Watch closely where naive bounding gets stuck on the varying factor |b_n| inside |a_n b_n - a b| and |1/b_n - 1/b|: what general property of every convergent sequence must you prove first?",
+   "lands_on": [
+    "Definition 2.3.1: A sequence (x_n) is bounded if there exists M > 0 such that |x_n| <= M for all n in N.",
+    "Theorem 2.3.2: Every convergent sequence is bounded.",
+    "Theorem 2.3.3 (Algebraic Limit Theorem): If lim a_n = a and lim b_n = b, then (i) lim(c a_n) = c a for all c in R, (ii) lim(a_n + b_n) = a + b, (iii) lim(a_n b_n) = a b, and (iv) lim(a_n / b_n) = a / b provided b != 0."
+   ],
+   "why": "Direct algebra proves (i) and an epsilon/2 triangle-inequality split proves (ii), but |a_n b_n - a b| forces adding and subtracting a b_n, leaving a varying factor |b_n| that cannot be controlled until the student proves every convergent sequence is bounded (Theorem 2.3.2). Similarly, |1/b_n - 1/b| = |b - b_n|/(|b||b_n|) puts |b_n| in the denominator, forcing a uniform lower bound |b_n| > |b|/2 for large n via epsilon_0 = |b|/2.",
+   "uses": [
+    "L1"
+   ],
+   "given": [],
+   "pages": [
+    10,
+    13
+   ]
+  },
+  {
+   "id": "L3",
+   "title": "The Order Limit Theorem and Sequence Tails",
+   "question": "Suppose (a_n) -> a and (b_n) -> b. First, if a_n > 0 for every n in N, must a > 0? Test this on (1/n). Next, could a sequence with a_n >= 0 for all n ever converge to a negative limit a < 0? What if the first ten thousand terms of (a_n) are -1000, and a_n >= 0 holds only for n > 10,000? Finally, combine your answer with L2 to determine what inequalities survive in the limit when a_n <= b_n or c <= b_n (or a_n <= c) holds for all sufficiently large n.",
+   "lands_on": [
+    "Theorem 2.3.4 (Order Limit Theorem): Assume lim a_n = a and lim b_n = b. (i) If a_n >= 0 for all n in N, then a >= 0. (ii) If a_n <= b_n for all n in N, then a <= b. (iii) If c <= b_n for all n in N, then c <= b; similarly, if a_n <= c for all n in N, then a <= c.",
+    "Tail behavior ('eventually'): Modifying finitely many initial terms of a sequence does not affect convergence, its limit, or order limit conclusions."
+   ],
+   "why": "Testing (1/n) immediately shows strict inequalities can become equalities in the limit, while trying to rule out a < 0 forces a proof by contradiction using the specific tolerance epsilon = |a| to trap some term a_N below 0. Allowing finitely many negative initial terms reveals that only the infinite tail matters, and applying (i) to (b_n - a_n) via the Algebraic Limit Theorem proves (ii) and (iii).",
+   "uses": [
+    "L1",
+    "L2"
+   ],
+   "given": [],
+   "pages": [
+    14,
+    15
+   ]
+  },
+  {
+   "id": "L4",
+   "title": "The Monotone Convergence Theorem and Partial Sums",
+   "question": "In L2 we proved every convergent sequence is bounded, and (-1, 1, -1, 1, ...) shows the converse is false. Now examine two other bounded sequences: (1) x_1 = 2 with x_{n+1} = (x_n + 1)/2, and (2) the running totals s_m = 1 + 1/4 + 1/9 + ... + 1/m^2 of the infinite sum 1 + 1/4 + 1/9 + 1/16 + ... (check that s_m < 2 for every m by comparing 1/k^2 with 1/(k(k-1)) = 1/(k-1) - 1/k for k >= 2). For (2) you have no formula for the limit, so you cannot plug a number into the epsilon-N definition. What simple property distinguishes (1) and (2) from (-1, 1, -1, 1, ...), and how does it let you manufacture a candidate limit from the Axiom of Completeness and prove convergence—thereby giving rigorous meaning to the sum of 1/n^2?",
+   "lands_on": [
+    "Definition 2.4.1: A sequence (a_n) is increasing if a_n <= a_{n+1} for all n, decreasing if a_n >= a_{n+1} for all n, and monotone if it is either increasing or decreasing.",
+    "Theorem 2.4.2 (Monotone Convergence Theorem): If a sequence is monotone and bounded, then it converges.",
+    "Definition 2.4.3 (Convergence of a Series): An infinite series \\sum_{n=1}^\\infty b_n converges to B if its sequence of partial sums s_m = b_1 + b_2 + ... + b_m converges to B.",
+    "Example 2.4.4: The series \\sum_{n=1}^\\infty 1/n^2 converges to some real number less than or equal to 2."
+   ],
+   "why": "Because no closed-form value for \\sum 1/n^2 is known, the student cannot apply the epsilon-N definition directly. Contrasting (x_n) and (s_m) with (-1)^n isolates monotonicity, which pairs with boundedness and the Axiom of Completeness to supply s = sup{a_n : n in N} as the limit: for any epsilon > 0, some a_N exceeds s - epsilon, and monotonicity traps every later term between a_N and s.",
+   "uses": [
+    "L1",
+    "L2"
+   ],
+   "given": [
+    "Axiom of Completeness (from Chapter 1): Every nonempty subset of R that is bounded above has a least upper bound (supremum)."
+   ],
+   "pages": [
+    17,
+    19
+   ]
+  },
+  {
+   "id": "L5",
+   "title": "The Harmonic Series and the Cauchy Condensation Test",
+   "question": "In L4 we proved that 1 + 1/4 + 1/9 + 1/16 + ... converges. Now test 1 + 1/2 + 1/3 + 1/4 + 1/5 + 1/6 + 1/7 + 1/8 + ... . Its partial sums grow painfully slowly: s_1 = 1, s_2 = 1.5, s_4 ~ 2.08, s_8 ~ 2.72, s_{16} ~ 3.38. Do they stay bounded, or do they eventually exceed every real number? Examine the blocks added between s_2 and s_4, between s_4 and s_8, and between s_8 and s_{16}. Then push that exact block-grouping method to an arbitrary decreasing sequence of nonnegative terms (b_n) to relate \\sum_{n=1}^\\infty b_n to a series built only from the sparse terms b_1, b_2, b_4, b_8, ..., and determine for which exponents p the series \\sum_{n=1}^\\infty 1/n^p converges.",
+   "lands_on": [
+    "Example 2.4.5 (Harmonic Series): The harmonic series \\sum_{n=1}^\\infty 1/n diverges because s_{2^k} > 1 + k/2 is unbounded.",
+    "Theorem 2.4.6 (Cauchy Condensation Test): If (b_n) is decreasing and b_n >= 0 for all n in N, then \\sum_{n=1}^\\infty b_n converges if and only if \\sum_{n=0}^\\infty 2^n b_{2^n} converges.",
+    "Corollary 2.4.7: The p-series \\sum_{n=1}^\\infty 1/n^p converges if and only if p > 1."
+   ],
+   "why": "Computing initial partial sums deceives intuition into thinking \\sum 1/n might be bounded even though its terms shrink to 0. Grouping terms in dyadic blocks of sizes 2, 4, 8, ... forces each block to exceed 1/2 so s_{2^k} is unbounded; applying both upper and lower dyadic estimates to any decreasing (b_n) >= 0 forces the Cauchy Condensation Test, which collapses \\sum 1/n^p to \\sum (2^{1-p})^n.",
+   "uses": [
+    "L2",
+    "L4"
+   ],
+   "given": [],
+   "pages": [
+    19,
+    20
+   ]
+  },
+  {
+   "id": "L6",
+   "title": "Subsequences, Divergence, and Associativity",
+   "question": "Grouping the infinite sum \\sum_{n=1}^\\infty (-1)^n in two ways gives (-1 + 1) + (-1 + 1) + ... = 0 versus -1 + (1 - 1) + (1 - 1) + ... = -1. Write out the partial sums (s_m) of \\sum_{n=1}^\\infty (-1)^n and compare them with the partial sums of the two grouped series: what operation on the list (s_m) does inserting parentheses perform? More generally, if a sequence (a_n) converges to a, what must happen if you cross out some terms and keep infinitely many in their original order? Use your conclusion to: (1) prove in two lines that (1, -1/2, 1/3, -1/4, 1/5, -1/5, 1/5, -1/5, ...) diverges without testing every real number one by one, and (2) compute the exact limit of (b^n) for 0 < b < 1 (and hence |b| < 1) by comparing (b^n) with its even-indexed terms (b^{2n}).",
+   "lands_on": [
+    "Definition 2.5.1: Given (a_n) and strictly increasing natural numbers n_1 < n_2 < n_3 < ..., the sequence (a_{n_k}) is a subsequence of (a_n).",
+    "Theorem 2.5.2: Subsequences of a convergent sequence converge to the same limit as the original sequence.",
+    "Example 2.5.3: For 0 < b < 1 (and more generally -1 < b < 1), lim(b^n) = 0.",
+    "Example 2.5.4 (Divergence Criterion): If a sequence has two subsequences converging to different limits, then the original sequence diverges.",
+    "Resolution of the associativity paradox for \\sum (-1)^n: inserting parentheses selects a subsequence of partial sums, which must give the same sum only if the original series converges."
+   ],
+   "why": "Proving divergence directly from Definition 2.2.3 requires refuting every real candidate x individually, and L4 gives an unknown limit l for (b^n). Seeing that parenthesizing extracts a subsequence of partial sums forces defining subsequences and proving Theorem 2.5.2 (using n_k >= k), which immediately explains the associativity paradox, provides an economical divergence criterion, and forces l^2 = l for (b^n).",
+   "uses": [
+    "L1",
+    "L2",
+    "L4"
+   ],
+   "given": [],
+   "pages": [
+    23,
+    24
+   ]
+  },
+  {
+   "id": "L7",
+   "title": "The Bolzano-Weierstrass Theorem",
+   "question": "For (-1)^n, the sequence diverges, yet it obviously hides a convergent subsequence inside it. What about a wildly scrambling bounded sequence with no simple repeating pattern, such as (\\sin n)_{n=1}^\\infty—or an arbitrary sequence (a_n) about which you know only that |a_n| <= M for all n in N? Try to construct a sequence trapped inside [-M, M] that contains no convergent subsequence at all. When every attempt fails, turn the exact obstacle that prevents you from keeping infinitely many terms apart inside [-M, M] into a proof that every bounded sequence contains a convergent subsequence.",
+   "lands_on": [
+    "Theorem 2.5.5 (Bolzano-Weierstrass Theorem): Every bounded sequence contains a convergent subsequence."
+   ],
+   "why": "With no formula for (a_n), the student cannot spot a pattern to extract a subsequence; trying to build a counterexample reveals that infinitely many terms inside a finite interval [-M, M] must crowd together somewhere. Formalizing that crowding forces repeatedly bisecting [-M, M] into closed halves containing infinitely many terms, picking indices n_1 < n_2 < ... with a_{n_k} in I_k, and invoking the Nested Interval Property together with M(1/2)^{k-1} -> 0.",
+   "uses": [
+    "L1",
+    "L2",
+    "L6"
+   ],
+   "given": [
+    "Nested Interval Property (from Chapter 1): If I_1 >= I_2 >= I_3 >= ... is a nested sequence of nonempty closed bounded intervals in R, then their intersection is nonempty."
+   ],
+   "pages": [
+    25,
+    25
+   ]
+  },
+  {
+   "id": "L8",
+   "title": "The Cauchy Criterion",
+   "question": "In L4 we proved monotone bounded sequences converge without knowing their limits. Now consider a non-monotone sequence whose limit is unknown, such as the partial sums s_n = 1 + (\\sin 1)/2 + (\\sin 2)/4 + ... + (\\sin n)/2^n. Can you characterize convergence purely in terms of the sequence itself—without mentioning any limit a? First test the natural guess '|a_{n+1} - a_n| -> 0' on the harmonic partial sums h_n = 1 + 1/2 + ... + 1/n from L5. Once you repair that condition, prove that every convergent sequence satisfies it, and then prove the converse: where can you get a candidate limit x when the sequence is not monotone?",
+   "lands_on": [
+    "Definition 2.6.1: A sequence (a_n) is a Cauchy sequence if, for every epsilon > 0, there exists N in N such that whenever m, n >= N it follows that |a_n - a_m| < epsilon.",
+    "Theorem 2.6.2: Every convergent sequence is a Cauchy sequence.",
+    "Lemma 2.6.3: Every Cauchy sequence is bounded.",
+    "Theorem 2.6.4 (Cauchy Criterion): A sequence converges if and only if it is a Cauchy sequence."
+   ],
+   "why": "The first guess |a_{n+1} - a_n| -> 0 fails on the harmonic partial sums where h_{2n} - h_n > 1/2, forcing the stronger condition that all pairs of terms in the tail are close to each other. Proving the converse cannot use sup because the sequence need not be monotone, forcing the student to prove Cauchy sequences are bounded (Lemma 2.6.3), extract a convergent subsequence via Bolzano-Weierstrass (L7), and pull the entire tail to its limit with the triangle inequality.",
+   "uses": [
+    "L1",
+    "L5",
+    "L6",
+    "L7"
+   ],
+   "given": [],
+   "pages": [
+    27,
+    29
+   ]
+  },
+  {
+   "id": "L9",
+   "title": "Completeness Revisited",
+   "question": "Consider the sequence of rational decimal truncations of \\sqrt{2}—(1, 1.4, 1.41, 1.414, 1.4142, ...)—viewed inside the rational numbers Q. Check which of our five major existence principles fail for this sequence in Q: the Axiom of Completeness (AoC), the Nested Interval Property (NIP), the Monotone Convergence Theorem (MCT), the Bolzano-Weierstrass Theorem (BW), and the Cauchy Criterion (CC). In R we proved them in a one-way chain: AoC => {NIP, MCT} => BW => CC. Are these five genuinely distinct properties of R, or can the chain be closed into a loop? Try reversing the arrows—and determine which of the five require the Archimedean Property as an extra assumption to rule out an ordered field where N is bounded above.",
+   "lands_on": [
+    "Equivalence of Completeness Principles (Section 2.6, Completeness Revisited): Assuming the Archimedean Property, AoC, NIP, MCT, BW, and CC are all logically equivalent articulations of the completeness of R.",
+    "None of the five can be proved from the field and order axioms alone, since all five fail in Q.",
+    "Role of the Archimedean Property: AoC, MCT, and BW each imply the Archimedean Property on their own, whereas NIP and CC cannot prove that N is unbounded without assuming the Archimedean Property separately."
+   ],
+   "why": "Testing the decimal approximations of \\sqrt{2} in Q shows all five theorems break at the exact same gap, motivating the student to close the implication chain into an equivalence. Trying to deduce AoC from NIP or CC exposes where 1/2^n -> 0 (the Archimedean Property) is indispensable, whereas AoC, MCT, and BW each contradict a bounded N directly.",
+   "uses": [
+    "L4",
+    "L7",
+    "L8"
+   ],
+   "given": [
+    "Archimedean Property (from Chapter 1): N is not bounded above in R (equivalently, for every x > 0 there exists n in N with 1/n < x)."
+   ],
+   "pages": [
+    29,
+    30
+   ]
+  },
+  {
+   "id": "L10",
+   "title": "Linear Algebra of Series and Geometric Series",
+   "question": "How can you rigorously compute the exact sum of an infinite series like \\sum_{k=0}^\\infty (3/2^k - 5/(-3)^k) directly from the definition of series convergence? First, find a closed formula for the partial sum s_m = a + a r + a r^2 + ... + a r^{m-1} (try multiplying by 1 - r) and determine precisely which values of r in R make \\sum_{k=0}^\\infty a r^k converge and what its sum equals. Then prove that scaling a convergent series by a constant c and adding two convergent series term-by-term always yield the expected sums—and check why the product of two series does not fall out the same way.",
+   "lands_on": [
+    "Theorem 2.7.1 (Algebraic Limit Theorem for Series): If \\sum_{k=1}^\\infty a_k = A and \\sum_{k=1}^\\infty b_k = B, then (i) \\sum_{k=1}^\\infty c a_k = c A for all c in R, and (ii) \\sum_{k=1}^\\infty (a_k + b_k) = A + B.",
+    "Example 2.7.5 (Geometric Series): For a != 0, \\sum_{k=0}^\\infty a r^k = a/(1 - r) if and only if |r| < 1."
+   ],
+   "why": "Evaluating a linear combination of geometric series forces justifying termwise scaling and addition by passing to partial sums and applying the Algebraic Limit Theorem for sequences, and forces deriving s_m = a(1 - r^m)/(1 - r) and combining it with lim(r^m) = 0 iff |r| < 1 from L6. Attempting a product rule fails immediately because the partial sum of a product is not the product of partial sums.",
+   "uses": [
+    "L2",
+    "L4",
+    "L6"
+   ],
+   "given": [],
+   "pages": [
+    32,
+    34
+   ]
+  },
+  {
+   "id": "L11",
+   "title": "The Cauchy Criterion for Series and the Comparison Test",
+   "question": "Unlike geometric series, most infinite series have no closed formula for their partial sums s_m. Determine whether each of these converges or diverges: (a) \\sum_{k=1}^\\infty k/(2k + 1), (b) \\sum_{k=1}^\\infty 1/(k^2 + 3^k), and (c) \\sum_{k=1}^\\infty 1/(k - 1/2). Rewrite the Cauchy Criterion from L8 directly in terms of the terms a_k of an arbitrary series \\sum a_k (without writing s_n). What immediate necessary condition on (a_k) drops out when n = m + 1 (settling (a)), and why is its converse false? Then use your rewritten criterion to prove a comparison principle for nonnegative series that settles (b) and (c) against our known yardsticks from L5 and L10—even when the inequality only starts holding after some index M.",
+   "lands_on": [
+    "Theorem 2.7.2 (Cauchy Criterion for Series): \\sum_{k=1}^\\infty a_k converges if and only if, for every epsilon > 0, there exists N in N such that n > m >= N implies |a_{m+1} + a_{m+2} + ... + a_n| < epsilon.",
+    "Theorem 2.7.3: If \\sum_{k=1}^\\infty a_k converges, then (a_k) -> 0 (the converse fails, as shown by the harmonic series).",
+    "Theorem 2.7.4 (Comparison Test): If 0 <= a_k <= b_k (eventually for all k >= M), then \\sum b_k converges implies \\sum a_k converges, and \\sum a_k diverges implies \\sum b_k diverges."
+   ],
+   "why": "Without closed formulas for s_m, testing convergence forces translating |s_n - s_m| < epsilon into smallness of finite tail blocks |a_{m+1} + ... + a_n| < epsilon. Taking n = m + 1 immediately proves a_k -> 0 (settling (a)), while comparing tail block sums yields the Comparison Test (settling (b) and (c) via p-series and geometric series).",
+   "uses": [
+    "L3",
+    "L5",
+    "L8",
+    "L10"
+   ],
+   "given": [],
+   "pages": [
+    33,
+    34
+   ]
+  },
+  {
+   "id": "L12",
+   "title": "Absolute and Conditional Convergence",
+   "question": "The Comparison Test requires nonnegative terms. Now test two series whose terms change sign: (1) \\sum_{n=1}^\\infty (\\sin n)/n^2, and (2) 1 - 1/2 + 1/3 - 1/4 + 1/5 - 1/6 + ... . In (1), the signs fluctuate erratically, so the partial sums are not monotone. Apply your tail-block criterion from L11 together with the triangle inequality: if the series of absolute values \\sum |a_n| converges, must \\sum a_n converge? Next, try the same argument on (2)—why does it fail? Yet plot the partial sums s_1, s_2, s_3, s_4, s_5, s_6, ... of (2) on a number line: what geometric pattern do they trace, and what general convergence test for alternating series \\sum (-1)^{n+1} a_n does that pattern prove?",
+   "lands_on": [
+    "Theorem 2.7.6 (Absolute Convergence Test): If \\sum_{n=1}^\\infty |a_n| converges, then \\sum_{n=1}^\\infty a_n converges as well.",
+    "Theorem 2.7.7 (Alternating Series Test): If a_1 >= a_2 >= a_3 >= ... and (a_n) -> 0, then the alternating series \\sum_{n=1}^\\infty (-1)^{n+1} a_n converges.",
+    "Definition 2.7.8: A series \\sum a_n converges absolutely if \\sum |a_n| converges, and converges conditionally if \\sum a_n converges while \\sum |a_n| diverges."
+   ],
+   "why": "Erratic signs in \\sum (\\sin n)/n^2 defeat monotonicity and direct comparison, forcing the triangle inequality on Cauchy tail blocks to prove the Absolute Convergence Test. That test fails on the alternating harmonic series because \\sum 1/n diverges, forcing the student to track the oscillating partial sums directly—uncovering monotone bounded even/odd subsequences (or nested intervals) that prove the Alternating Series Test and separate absolute from conditional convergence.",
+   "uses": [
+    "L4",
+    "L5",
+    "L6",
+    "L11"
+   ],
+   "given": [],
+   "pages": [
+    34,
+    36
+   ]
+  },
+  {
+   "id": "L13",
+   "title": "Rearrangements of Absolutely Convergent Series",
+   "question": "Return to the paradox that opened the chapter. Take the two convergent series S = 1 - 1/2 + 1/3 - 1/4 + 1/5 - 1/6 + ... and T = 1 - 1/2 + 1/4 - 1/8 + 1/16 - 1/32 + ... = 2/3, and reorder each by taking two positive terms for every negative term: 1 + 1/3 - 1/2 + 1/5 + 1/7 - 1/4 + ... and 1 + 1/4 - 1/2 + 1/16 + 1/64 - 1/8 + ... . Multiplying S by 1/2 and adding it back to S yields (3/2)S for the first reordered sum, yet the partial sums of the second still approach 2/3. First, give a precise mathematical definition of a 'rearrangement' of a series \\sum a_k so that every term appears exactly once. Then, comparing S and T through L12, prove that if a series converges absolutely to A, every rearrangement of it converges to A—and pinpoint the exact step where conditional convergence breaks down.",
+   "lands_on": [
+    "Definition 2.7.9: A series \\sum_{k=1}^\\infty b_k is a rearrangement of \\sum_{k=1}^\\infty a_k if there exists a one-to-one, onto function f: N -> N such that b_{f(k)} = a_k for all k in N.",
+    "Theorem 2.7.10: If a series converges absolutely, then any rearrangement of this series converges to the same limit."
+   ],
+   "why": "Comparing S and T isolates absolute versus conditional convergence as the deciding property. Estimating |t_m - A| <= |t_m - s_N| + |s_N - A| after advancing past M = max{f(1), ..., f(N)} cancels a_1, ..., a_N and leaves a scattered finite set of tail terms with index > N, whose total magnitude can only be bounded uniformly by epsilon/2 when \\sum |a_k| converges.",
+   "uses": [
+    "L1",
+    "L10",
+    "L11",
+    "L12"
+   ],
+   "given": [],
+   "pages": [
+    36,
+    37
+   ]
+  },
+  {
+   "id": "L14",
+   "title": "Steering Conditionally Convergent Series",
+   "question": "In L13 we proved that absolute convergence locks a series to one sum under every rearrangement, whereas one rearrangement of 1 - 1/2 + 1/3 - 1/4 + ... moved its sum from S to (3/2)S. How much control do you really have over a conditionally convergent series? Try to construct a rearrangement of 1 - 1/2 + 1/3 - 1/4 + ... whose sum equals 100—or any target real number r in R. First check what happens if you sum only the positive terms of a conditionally convergent series, or only its negative terms; then combine that with what L11 tells you about the size of individual terms a_n as n -> \\infty.",
+   "lands_on": [
+    "Section 2.9 (Rearrangements of Conditionally Convergent Series): For any conditionally convergent series \\sum a_n, the positive terms alone diverge to +\\infty and the negative terms alone diverge to -\\infty; consequently, for every r in R there exists a rearrangement of \\sum a_n that converges to r."
+   ],
+   "why": "A student might guess that reordering only produces a few nearby values like S or (3/2)S. Realizing that both the positive subseries and negative subseries must diverge supplies unlimited positive and negative fuel to overshoot and undershoot any target r indefinitely, while a_n -> 0 forces the oscillations around r to shrink to zero.",
+   "uses": [
+    "L5",
+    "L11",
+    "L12",
+    "L13"
+   ],
+   "given": [],
+   "pages": [
+    44,
+    44
+   ]
+  },
+  {
+   "id": "L15",
+   "title": "Double Summations and Products of Infinite Series",
+   "question": "Return to the infinite grid {a_{ij} : i, j in N} from the opening of the chapter, where a_{ij} = 1/2^{j-i} if j > i, a_{ij} = -1 if j = i, and a_{ij} = 0 if j < i. Summing across each row first gives \\sum_{i=1}^\\infty 0 = 0, whereas summing down each column first gives \\sum_{j=1}^\\infty (-1/2^{j-1}) = -2. Compute also the limit of the expanding n x n square sums s_{nn} = \\sum_{i=1}^n \\sum_{j=1}^n a_{ij}, and compare with summing along diagonals d_k = \\sum_{i+j=k} a_{ij}. Inspired by L13, what condition on {|a_{ij}|} guarantees that row sums, column sums, square sums s_{nn}, and diagonal sums all converge to the same value? Apply this to the product grid a_{ij} = a_i b_j to resolve the missing product rule for (\\sum a_i)(\\sum b_j)—and test what happens along diagonals when you square the conditionally convergent series \\sum_{n=1}^\\infty (-1)^n/\\sqrt{n}.",
+   "lands_on": [
+    "Iterated summations \\sum_{i=1}^\\infty \\sum_{j=1}^\\infty a_{ij} and \\sum_{j=1}^\\infty \\sum_{i=1}^\\infty a_{ij}, rectangular partial sums s_{mn} = \\sum_{i=1}^m \\sum_{j=1}^n a_{ij}, square partial sums s_{nn}, and diagonal sums \\sum_{k=2}^\\infty d_k with d_k = a_{1,k-1} + a_{2,k-2} + ... + a_{k-1,1}.",
+    "Theorem 2.8.1: If \\sum_{i=1}^\\infty \\sum_{j=1}^\\infty |a_{ij}| converges, then lim_{n->\\infty} s_{nn} = \\sum_{i=1}^\\infty \\sum_{j=1}^\\infty a_{ij} = \\sum_{j=1}^\\infty \\sum_{i=1}^\\infty a_{ij}.",
+    "Cauchy product of two series (\\sum_{i=1}^\\infty a_i)(\\sum_{j=1}^\\infty b_j) = \\sum_{k=2}^\\infty d_k where d_k = a_1 b_{k-1} + ... + a_{k-1} b_1: converges to AB when both series converge absolutely (and in fact when just one converges absolutely), whereas squaring a conditionally convergent series like \\sum (-1)^n/\\sqrt{n} can produce a divergent Cauchy product (though if it converges, it equals AB)."
+   ],
+   "why": "Computing s_{nn} -> -2 while row sums give 0 proves 2D summation depends on order unless \\sum_i \\sum_j |a_{ij}| < \\infty, which bounds t_{mn} by B = sup t_{mn}, makes (s_{nn}) Cauchy, and forces row, column, and diagonal sums to equal lim s_{nn}. Setting a_{ij} = a_i b_j directly yields the Cauchy product, while squaring \\sum (-1)^n/\\sqrt{n} gives |d_k| >= 1, proving conditional convergence on both factors can fail.",
+   "uses": [
+    "L4",
+    "L8",
+    "L10",
+    "L11",
+    "L12",
+    "L13"
+   ],
+   "given": [],
+   "pages": [
+    40,
+    45
+   ]
+  }
+ ],
+ "plan_problems": []
+}

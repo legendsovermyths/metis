@@ -1,0 +1,226 @@
+{
+ "title": "Sequences and Series of Functions",
+ "lessons": [
+  {
+   "id": "L1",
+   "title": "Uniform Convergence and the Continuous Limit Theorem",
+   "question": "For each $n \\in \\mathbb{N}$, the function $g_n(x) = x^n$ is continuous on $[0, 1]$, yet for each fixed $x \\in [0, 1]$ the numbers $g_n(x)$ converge to a function $g(x)$ that has a jump at $x = 1$. Suppose you try to prove that the limit $f$ of a sequence of continuous functions $(f_n)$ on $A \\subseteq \\mathbb{R}$ must be continuous at $c \\in A$ using the three-piece estimate $|f(x) - f(c)| \\le |f(x) - f_n(x)| + |f_n(x) - f_n(c)| + |f_n(c) - f(c)|$. Run this attempted proof on $g_n(x) = x^n$ at $c = 1$ with $\\epsilon = 1$ and pinpoint the exact step where it breaks down. What stronger condition on how $f_n$ approaches $f$ repairs the proof? Test your new condition on $h_n(x) = \\frac{1}{n(1 + x^2)}$ on $\\mathbb{R}$, and on $f_n(x) = \\frac{x^2 + nx}{n}$ on $\\mathbb{R}$ versus on $[-b, b]$.",
+   "lands_on": [
+    "Definition 6.2.1 & 6.2.1B (Pointwise Convergence): $(f_n)$ converges pointwise on $A$ to $f$ if for every $\\epsilon > 0$ and $x \\in A$ there exists $N \\in \\mathbb{N}$ (possibly depending on $x$) such that $|f_n(x) - f(x)| < \\epsilon$ whenever $n \\ge N$.",
+    "Examples 6.2.2(i)-(ii): $f_n(x) = (x^2 + nx)/n \\to x$ pointwise on $\\mathbb{R}$; $g_n(x) = x^n$ converges pointwise on $[0, 1]$ to a discontinuous limit.",
+    "Definition 6.2.3 (Uniform Convergence): $(f_n)$ converges uniformly on $A$ to $f$ if for every $\\epsilon > 0$ there exists $N \\in \\mathbb{N}$ such that $|f_n(x) - f(x)| < \\epsilon$ whenever $n \\ge N$ and $x \\in A$ (geometrically, $f_n$ eventually lies entirely inside an $\\epsilon$-strip around $f$).",
+    "Example 6.2.4: $1/(n(1 + x^2)) \\to 0$ uniformly on $\\mathbb{R}$; $(x^2 + nx)/n \\to x$ is not uniform on $\\mathbb{R}$ but is uniform on $[-b, b]$.",
+    "Theorem 6.2.6 (Continuous Limit Theorem): If $(f_n)$ converges uniformly on $A$ to $f$ and each $f_n$ is continuous at $c \\in A$, then $f$ is continuous at $c$."
+   ],
+   "why": "The student tries to make all three pieces smaller than $\\epsilon/3$ by fixing $N$ at $c$ and then choosing $\\delta$ from the continuity of $f_N$, only to discover that $x \\in (c-\\delta, c+\\delta)$ varies after $N$ is frozen—and for $x^n$, points closer to $1$ require ever larger $n$. Removing the dependence of $N$ on $x$ literally invents uniform convergence and immediately proves the Continuous Limit Theorem.",
+   "uses": [],
+   "given": [],
+   "pages": [
+    2,
+    8
+   ]
+  },
+  {
+   "id": "L2",
+   "title": "The Cauchy Criterion for Uniform Convergence",
+   "question": "Define a sequence of continuous functions on $\\mathbb{R}$ recursively by $f_1(x) = 0$ and $f_{n+1}(x) = \\frac{1}{3}\\sin(x + f_n(x))$ for $n \\ge 1$. You want to use L1 to prove that $(f_n)$ converges to a continuous function $f$ on $\\mathbb{R}$, but you have no closed-form formula for $f(x)$ (it would solve $f(x) = \\frac{1}{3}\\sin(x + f(x))$). Find an equivalent characterization of uniform convergence of a sequence $(f_n)$ on a set $A \\subseteq \\mathbb{R}$ that never mentions the limit function $f$, prove both directions, and apply it to show that $(f_n)$ converges uniformly to a continuous limit on $\\mathbb{R}$.",
+   "lands_on": [
+    "Theorem 6.2.5 (Cauchy Criterion for Uniform Convergence): A sequence of functions $(f_n)$ defined on $A \\subseteq \\mathbb{R}$ converges uniformly on $A$ if and only if for every $\\epsilon > 0$ there exists $N \\in \\mathbb{N}$ such that $|f_n(x) - f_m(x)| < \\epsilon$ whenever $m, n \\ge N$ and $x \\in A$."
+   ],
+   "why": "Because no explicit formula for $f(x)$ exists, the student cannot apply the definition of uniform convergence directly, even though the Mean Value Theorem easily bounds $|f_{n+1}(x) - f_n(x)| \\le 3^{-n}$ independently of $x$. This forces the student to lift the real Cauchy Criterion to a uniform condition on $|f_n(x) - f_m(x)|$, obtain $f(x)$ pointwise by completeness of $\\mathbb{R}$, and pass to the limit $m \\to \\infty$ to recover uniform convergence.",
+   "uses": [
+    "L1"
+   ],
+   "given": [],
+   "pages": [
+    7,
+    7
+   ]
+  },
+  {
+   "id": "L3",
+   "title": "Uniform Convergence and Differentiation",
+   "question": "For each $n \\in \\mathbb{N}$, the function $h_n(x) = x^{1 + \\frac{1}{2n-1}}$ is differentiable on $[-1, 1]$ and converges uniformly on $[-1, 1]$ to $|x|$, which is not differentiable at $0$. Worse still, $u_n(x) = \\frac{\\sin(nx)}{n}$ converges uniformly on $\\mathbb{R}$ to the differentiable function $0$, while its derivatives $u'_n(x) = \\cos(nx)$ fail to converge almost everywhere. Clearly, uniform convergence of $(f_n)$ does not guarantee that the limit $f$ is differentiable with $f' = \\lim f'_n$. For a sequence of differentiable functions $(f_n)$ on $[a, b]$, find what stronger convergence assumption guarantees $f' = \\lim f'_n$, and prove it. Then check how little you actually need to assume about the convergence of $(f_n)$ itself (test your intuition on constant functions $f_n(x) = c_n$) for $(f_n)$ to automatically converge uniformly to a differentiable limit.",
+   "lands_on": [
+    "Example 6.2.2(iii): $h_n(x) = x^{1 + 1/(2n-1)} \\to |x|$ uniformly on $[-1, 1]$, showing uniform convergence alone does not preserve differentiability.",
+    "Theorem 6.3.1 (Differentiable Limit Theorem): If $f_n \\to f$ pointwise on $[a, b]$, each $f_n$ is differentiable, and $(f'_n)$ converges uniformly on $[a, b]$ to $g$, then $f$ is differentiable and $f' = g$.",
+    "Theorem 6.3.2: If $(f_n)$ are differentiable on $[a, b]$, $(f'_n)$ converges uniformly on $[a, b]$, and $f_n(x_0)$ converges at some $x_0 \\in [a, b]$, then $(f_n)$ converges uniformly on $[a, b]$.",
+    "Theorem 6.3.3 (Stronger Differentiable Limit Theorem): Under the hypotheses of Theorem 6.3.2 with $f'_n \\to g$ uniformly, $(f_n)$ converges uniformly to a differentiable function $f$ with $f' = g$."
+   ],
+   "why": "Since uniform convergence of $(f_n)$ fails to control slopes, the student is pushed to require uniform convergence of the derivatives $(f'_n)$. Controlling the difference quotient $(f(x)-f(c))/(x-c)$ via an $\\epsilon/3$ estimate forces applying the Mean Value Theorem to $f_m - f_N$ together with the uniform Cauchy Criterion from L2, which simultaneously reveals that convergence at a single anchor point $x_0$ suffices to make $(f_n)$ uniformly Cauchy.",
+   "uses": [
+    "L1",
+    "L2"
+   ],
+   "given": [],
+   "pages": [
+    13,
+    15
+   ]
+  },
+  {
+   "id": "L4",
+   "title": "Series of Functions and the Weierstrass M-Test",
+   "question": "Consider the infinite series of functions $f(x) = \\sum_{n=1}^{\\infty} \\frac{\\sin(nx)}{n^3}$ on $\\mathbb{R}$. First formulate what it means for an infinite series $\\sum_{n=1}^{\\infty} f_n(x)$ to converge pointwise or uniformly on a set $A \\subseteq \\mathbb{R}$, and translate L1, L2, and L3 into theorems for infinite series. Then decide whether $f$ is continuous on $\\mathbb{R}$, whether $f$ is differentiable on $\\mathbb{R}$ with $f'(x) = \\sum_{n=1}^{\\infty} \\frac{\\cos(nx)}{n^2}$, and what goes wrong if you try to differentiate a second time to get $-\\sum_{n=1}^{\\infty} \\frac{\\sin(nx)}{n}$. From your work on the first two series, extract a general comparison test for uniform convergence of $\\sum_{n=1}^{\\infty} f_n(x)$ on $A$.",
+   "lands_on": [
+    "Definition 6.4.1: Pointwise and uniform convergence of $\\sum_{n=1}^{\\infty} f_n(x)$ on $A$, defined via the sequence of partial sums $s_k(x) = \\sum_{n=1}^{k} f_n(x)$.",
+    "Theorem 6.4.2 (Term-by-term Continuity Theorem): If each $f_n$ is continuous on $A$ and $\\sum_{n=1}^{\\infty} f_n$ converges uniformly on $A$ to $f$, then $f$ is continuous on $A$.",
+    "Theorem 6.4.3 (Term-by-term Differentiability Theorem): If $f_n$ are differentiable on an interval $A$, $\\sum_{n=1}^{\\infty} f'_n$ converges uniformly to $g$ on $A$, and $\\sum_{n=1}^{\\infty} f_n(x_0)$ converges at some point $x_0$, then $\\sum_{n=1}^{\\infty} f_n$ converges uniformly to a differentiable function $f$ with $f' = g$.",
+    "Theorem 6.4.4 (Cauchy Criterion for Uniform Convergence of Series): $\\sum_{n=1}^{\\infty} f_n$ converges uniformly on $A$ iff for every $\\epsilon > 0$ there exists $N \\in \\mathbb{N}$ such that $|\\sum_{k=m+1}^{n} f_k(x)| < \\epsilon$ whenever $n > m \\ge N$ and $x \\in A$.",
+    "Corollary 6.4.5 (Weierstrass M-Test): If $|f_n(x)| \\le M_n$ for all $x \\in A$ and $\\sum_{n=1}^{\\infty} M_n$ converges, then $\\sum_{n=1}^{\\infty} f_n$ converges uniformly on $A$."
+   ],
+   "why": "Checking continuity and term-by-term differentiability for $\\sum \\sin(nx)/n^3$ forces the student to express series convergence via partial sums and verify uniform convergence of both $\\sum \\sin(nx)/n^3$ and $\\sum \\cos(nx)/n^2$ without knowing their sums. Bounding each term uniformly by $1/n^3$ and $1/n^2$ and invoking the Cauchy Criterion directly invents the Weierstrass M-Test, while the second derivative $\\sum \\sin(nx)/n$ exposes the limit of the test.",
+   "uses": [
+    "L1",
+    "L2",
+    "L3"
+   ],
+   "given": [],
+   "pages": [
+    17,
+    18
+   ]
+  },
+  {
+   "id": "L5",
+   "title": "Radius of Convergence and Interior Uniformity of Power Series",
+   "question": "Can you choose real coefficients $(a_n)$ so that the power series $\\sum_{n=0}^{\\infty} a_n x^n$ converges at $x = 3$ yet diverges at $x = -2$? Try to construct such a sequence $(a_n)$, or prove that it is impossible. What does your answer force about the possible shapes of the set of all $x \\in \\mathbb{R}$ where a power series converges? Finally, determine on which subsets of this domain the power series must converge uniformly (and therefore define a continuous function).",
+   "lands_on": [
+    "Theorem 6.5.1: If $\\sum_{n=0}^{\\infty} a_n x^n$ converges at some $x_0 \\in \\mathbb{R}$, then it converges absolutely for every $x$ satisfying $|x| < |x_0|$.",
+    "Radius of convergence $R \\in [0, \\infty]$: The convergence set of a power series must be $\\{0\\}$, $\\mathbb{R}$, or a bounded interval centered at $0$ of the form $(-R, R)$, $[-R, R)$, $(-R, R]$, or $[-R, R]$.",
+    "Theorem 6.5.2: If $\\sum_{n=0}^{\\infty} a_n x^n$ converges absolutely at $x_0$, then it converges uniformly on $[-c, c]$ where $c = |x_0|$ (and hence every power series is continuous on the open interval $(-R, R)$)."
+   ],
+   "why": "Attempting to build a series that converges at $3$ and diverges at $-2$ fails because convergence at $x_0 = 3$ forces $|a_n 3^n| \\le M$, which dominates $|a_n (-2)^n|$ by the convergent geometric series $M(2/3)^n$. This immediately yields absolute convergence inside $|x| < |x_0|$, the radius of convergence, and—via the Weierstrass M-Test from L4—uniform convergence on every closed interval $[-c, c]$ where $|a_n|c^n$ is summable.",
+   "uses": [
+    "L4"
+   ],
+   "given": [
+    "A power series (centered at $0$) is an infinite series of functions of the form $\\sum_{n=0}^{\\infty} a_n x^n$ with real coefficients $a_n$."
+   ],
+   "pages": [
+    20,
+    21
+   ]
+  },
+  {
+   "id": "L6",
+   "title": "Continuity at a Conditional Endpoint: Abel's Theorem",
+   "question": "The power series $g(x) = \\sum_{n=1}^{\\infty} \\frac{(-1)^{n+1} x^n}{n}$ converges on $(-1, 1]$, and by L5 it is continuous on $(-1, 1)$. At the endpoint $x = 1$ it converges to the alternating harmonic series $1 - \\frac{1}{2} + \\frac{1}{3} - \\frac{1}{4} + \\cdots$. Must $g$ also be continuous at $x = 1$, so that $\\lim_{x \\to 1^-} g(x) = 1 - \\frac{1}{2} + \\frac{1}{3} - \\cdots$? First verify why the Weierstrass M-Test from L4 fails on $[0, 1]$. Then, for any power series $\\sum_{n=0}^{\\infty} a_n x^n$ that converges (even only conditionally) at $x = R > 0$, prove that it converges uniformly on $[0, R]$ by keeping the signs intact in the Cauchy tail rather than taking absolute values term-by-term. What does this imply about uniform convergence on any compact subset $K$ of the set of points where a power series converges?",
+   "lands_on": [
+    "Lemma 6.5.3 (Abel's Lemma): If $b_1 \\ge b_2 \\ge \\cdots \\ge 0$ and $|a_1 + \\cdots + a_n| \\le A$ for all $n \\in \\mathbb{N}$, then $|\\sum_{k=1}^{n} a_k b_k| \\le A b_1$ for all $n \\in \\mathbb{N}$.",
+    "Theorem 6.5.4 (Abel's Theorem): If $\\sum_{n=0}^{\\infty} a_n x^n$ converges at $x = R > 0$, then it converges uniformly on $[0, R]$ (and analogously on $[-R, 0]$ if it converges at $-R$).",
+    "Theorem 6.5.5: If a power series converges pointwise on $A \\subseteq \\mathbb{R}$, then it converges uniformly on every compact set $K \\subseteq A$, and consequently defines a continuous function on all of $A$."
+   ],
+   "why": "Because $\\sum |a_n R^n|$ diverges under conditional convergence, the M-Test and triangle inequality are useless on $[0, R]$. Writing $a_k x^k = (a_k R^k)(x/R)^k$ and needing to bound the Cauchy tail using only the smallness of the unweighted partial sums $\\sum a_k R^k$ and the monotonicity of $(x/R)^k$ forces summation by parts, inventing Abel's Lemma and Abel's Theorem.",
+   "uses": [
+    "L4",
+    "L5"
+   ],
+   "given": [],
+   "pages": [
+    21,
+    23
+   ]
+  },
+  {
+   "id": "L7",
+   "title": "Term-by-Term Differentiation of Power Series",
+   "question": "General series of differentiable functions can fail badly when differentiated term-by-term, yet power series behave remarkably like infinite polynomials. Suppose $f(x) = \\sum_{n=0}^{\\infty} a_n x^n$ converges on an interval $A$ with interior $(-R, R)$. Does multiplying the $n$th coefficient by $n$ shrink the radius of convergence of $\\sum_{n=1}^{\\infty} n a_n x^{n-1}$? Use your answer together with L4, L5, and L6 to decide whether $f$ is continuous on $A$ and infinitely differentiable on $(-R, R)$ with derivatives computed term-by-term. Finally, test $f(x) = \\sum_{n=1}^{\\infty} \\frac{x^n}{n}$ at $x = -1$ to check whether differentiability necessarily survives at a convergent endpoint.",
+   "lands_on": [
+    "Theorem 6.5.6: If $\\sum_{n=0}^{\\infty} a_n x^n$ converges for all $x \\in (-R, R)$, then the differentiated series $\\sum_{n=1}^{\\infty} n a_n x^{n-1}$ converges on $(-R, R)$ as well, and therefore converges uniformly on compact subsets of $(-R, R)$ (though convergence can be lost at an endpoint, as in $\\sum x^n/n$ at $x = -1$).",
+    "Theorem 6.5.7: If $f(x) = \\sum_{n=0}^{\\infty} a_n x^n$ converges on an interval $A \\subseteq \\mathbb{R}$, then $f$ is continuous on $A$ and infinitely differentiable on any open interval $(-R, R) \\subseteq A$, with all successive derivatives obtained by term-by-term differentiation."
+   ],
+   "why": "To apply the Term-by-term Differentiability Theorem (L4), the student must establish uniform convergence of $\\sum n a_n x^{n-1}$ on compact subsets of $(-R, R)$. Comparing any $|x| < R$ against an intermediate radius $|x| < r < R$ reveals that the linear factor $n$ is crushed by the exponential decay $(|x|/r)^n$, preserving the radius of convergence and allowing induction to all higher derivatives.",
+   "uses": [
+    "L4",
+    "L5",
+    "L6"
+   ],
+   "given": [],
+   "pages": [
+    23,
+    24
+   ]
+  },
+  {
+   "id": "L8",
+   "title": "Taylor's Formula and Lagrange's Remainder Theorem",
+   "question": "Starting from the geometric series $\\frac{1}{1 - x} = \\sum_{n=0}^{\\infty} x^n$ for $|x| < 1$, L7 immediately produces power series for $\\frac{1}{(1 - x)^2}$ and $\\arctan(x)$. Now try to represent $\\sin(x)$ as a power series $\\sum_{n=0}^{\\infty} a_n x^n$ and prove that your series actually equals $\\sin(x)$ for every $x \\in \\mathbb{R}$. First determine what the coefficients $a_n$ must be for any function $f$ that has a power series representation centered at $0$ (or centered at $a \\neq 0$). Then confront the logical gap: knowing what $a_n$ must be does not prove the partial sums $S_N(x) = \\sum_{n=0}^{N} a_n x^n$ converge to $f(x)$! Without assuming in advance that $f$ equals a power series, express the error $E_N(x) = f(x) - S_N(x)$ in terms of $f^{(N+1)}$, and use your error formula to prove that the series converges uniformly to $\\sin(x)$ on every interval $[-R, R]$.",
+   "lands_on": [
+    "Example 6.6.1: Deriving power series for $1/(1 - x)^2$ and $\\arctan(x)$ from the geometric series via term-by-term differentiation and antidifferentiation.",
+    "Theorem 6.6.2 (Taylor's Formula): If $f(x) = \\sum_{n=0}^{\\infty} a_n x^n$ on a nontrivial interval centered at $0$, then $a_n = f^{(n)}(0)/n!$ (and $c_n = f^{(n)}(a)/n!$ for expansions $\\sum c_n(x - a)^n$ centered at $a$).",
+    "Theorem 6.6.3 (Lagrange's Remainder Theorem): If $f$ is differentiable $N + 1$ times on $(-R, R)$ and $S_N(x) = \\sum_{n=0}^{N} \\frac{f^{(n)}(0)}{n!} x^n$, then for each $x \\neq 0$ in $(-R, R)$ there exists $c$ with $|c| < |x|$ such that $E_N(x) = f(x) - S_N(x) = \\frac{f^{(N+1)}(c)}{(N+1)!} x^{N+1}$ (and analogously $\\frac{f^{(N+1)}(c)}{(N+1)!}(x - a)^{N+1}$ when centered at $a$).",
+    "Example 6.6.4: The Taylor series $x - \\frac{x^3}{3!} + \\frac{x^5}{5!} - \\cdots$ converges uniformly to $\\sin(x)$ on every interval $[-R, R]$."
+   ],
+   "why": "Differentiating $f(x) = \\sum a_n x^n$ repeatedly at $0$ via L7 forces Taylor's formula for $a_n$, immediately exposing that this only proves uniqueness, not convergence to $f$. Trying to bound $E_N(x)$ by repeated ordinary Mean Value Theorem loses the $(N+1)!$ denominator and fails for $|x| \\ge 1$, forcing the student to compare $E_N(x)$ directly against $x^{N+1}$ via the Generalized Mean Value Theorem to discover Lagrange's Remainder Theorem.",
+   "uses": [
+    "L7"
+   ],
+   "given": [],
+   "pages": [
+    26,
+    31
+   ]
+  },
+  {
+   "id": "L9",
+   "title": "When a Taylor Series Converges to the Wrong Function",
+   "question": "In L8, you saw how to generate a Taylor series for any infinitely differentiable function $f$. Suppose $f : \\mathbb{R} \\to \\mathbb{R}$ is infinitely differentiable everywhere on $\\mathbb{R}$, and suppose its Taylor series centered at $0$ converges uniformly on all of $\\mathbb{R}$. Must the series converge to $f(x)$? Test this conjecture on the function $g(x) = e^{-1/x^2}$ for $x \\neq 0$ and $g(0) = 0$. Compute $g(0)$, $g'(0)$, $g''(0)$, and determine $g^{(n)}(0)$ for all $n \\in \\mathbb{N}$. What is the Taylor series of $g$ centered at $0$, where does it converge, and what does it converge to?",
+   "lands_on": [
+    "Cauchy's Counterexample: The function $g(x) = e^{-1/x^2}$ ($x \\neq 0$), $g(0) = 0$ is infinitely differentiable on $\\mathbb{R}$ with $g^{(n)}(0) = 0$ for all $n \\in \\mathbb{N}$, so its Taylor series converges uniformly on $\\mathbb{R}$ to the zero function, which agrees with $g(x)$ only at $x = 0$.",
+    "Key insight: Not every infinitely differentiable real function can be represented by its Taylor series; derivatives at a single point do not in general determine a smooth real function away from that point."
+   ],
+   "why": "After succeeding with $\\sin(x)$ and other elementary functions, the student naturally expects that an infinitely differentiable function whose Taylor series converges must equal its series. Computing $g^{(n)}(0) = 0$ for every $n$ shatters that assumption cleanly and forces the realization that local derivative data at $0$ need not control global values.",
+   "uses": [
+    "L8"
+   ],
+   "given": [],
+   "pages": [
+    32,
+    32
+   ]
+  },
+  {
+   "id": "L10",
+   "title": "Polygonal Approximation and Reducing to the Absolute Value Function",
+   "question": "L9 shows that even infinitely differentiable functions can fail to be approximated by their Taylor polynomials—and a merely continuous function on $[a, b]$ might not be differentiable anywhere. Moreover, forcing a high-degree polynomial to interpolate evenly spaced points on a graph can produce wild oscillations between those points. Before tackling polynomials directly, try a simpler class of building blocks: continuous piecewise-linear functions. Prove that for every continuous function $f : [a, b] \\to \\mathbb{R}$ and every $\\epsilon > 0$, there is a continuous piecewise-linear function $\\phi$ with $|f(x) - \\phi(x)| < \\epsilon$ for all $x \\in [a, b]$. Then show how every continuous piecewise-linear function on $[a, b]$ can be written as a finite linear combination of $1$, $x$, and shifted copies $|x - c_k|$—identifying a single concrete function whose uniform polynomial approximation would unlock uniform polynomial approximation for all continuous functions.",
+   "lands_on": [
+    "Definition 6.7.2: A continuous function $\\phi : [a, b] \\to \\mathbb{R}$ is polygonal if there is a partition $a = x_0 < x_1 < \\cdots < x_n = b$ such that $\\phi$ is linear on each subinterval $[x_{i-1}, x_i]$.",
+    "Theorem 6.7.3: For every continuous $f : [a, b] \\to \\mathbb{R}$ and every $\\epsilon > 0$, there exists a polygonal function $\\phi$ satisfying $|f(x) - \\phi(x)| < \\epsilon$ for all $x \\in [a, b]$.",
+    "Reduction of polynomial approximation: Because every polygonal function is built from linear functions and shifted corners $|x - c_k|$, uniformly approximating $|x|$ by polynomials suffices to uniformly approximate every continuous function on $[a, b]$."
+   ],
+   "why": "With Taylor series and direct polynomial interpolation both blocked, connecting closely spaced points on the graph of $f$ with line segments uses uniform continuity on the compact interval $[a, b]$ to yield polygonal approximation immediately. Decomposing any polygonal function's slope jumps into translates of $|x|$ isolates the single corner $|x|$ as the sole obstacle to approximating every continuous function by polynomials.",
+   "uses": [
+    "L1",
+    "L9"
+   ],
+   "given": [],
+   "pages": [
+    34,
+    37
+   ]
+  },
+  {
+   "id": "L11",
+   "title": "Approximating |x| and the Weierstrass Approximation Theorem",
+   "question": "From L10, proving that every continuous function on $[a, b]$ can be uniformly approximated by polynomials reduces to finding polynomials that converge uniformly to $|x|$ on $[-1, 1]$. Because $|x|$ has a sharp corner at $0$, it has no Taylor series—so rewrite $|x| = \\sqrt{1 - (1 - x^2)}$, where $u = 1 - x^2 \\in [0, 1]$, and compute the Taylor series of $f(u) = \\sqrt{1 - u}$ centered at $0$. First try to prove that this Taylor series converges to $\\sqrt{1 - u}$ on $[0, 1]$ using Lagrange's Remainder Theorem from L8: for which values of $u$ does the error bound fail, and why? Find how to prove convergence on $[0, 1)$ anyway, extend uniform convergence to the endpoint $u = 1$, and combine your polynomials for $|x|$ with L10 to prove that every continuous function on $[a, b]$ can be uniformly approximated by a polynomial.",
+   "lands_on": [
+    "Limitations of Lagrange's Remainder Theorem: For $f(u) = \\sqrt{1 - u}$, the factor $(u/(1 - c))^{N+1/2}$ in Lagrange's remainder blows up when $u > 1/2$, necessitating an alternative error expression (Cauchy's Remainder Formula) to establish $\\sqrt{1 - u} = \\sum_{n=0}^{\\infty} a_n u^n$ on $(-1, 1)$.",
+    "Uniform polynomial approximation of $|x|$ on $[-1, 1]$: Extending the Taylor series of $\\sqrt{1 - u}$ to $u = \\pm 1$ (via Abel's Theorem) and substituting $u = 1 - x^2$ produces polynomials converging uniformly to $|x|$ on $[-1, 1]$.",
+    "Theorem 6.7.1 (Weierstrass Approximation Theorem): Let $f : [a, b] \\to \\mathbb{R}$ be continuous. Given $\\epsilon > 0$, there exists a polynomial $p(x)$ satisfying $|f(x) - p(x)| < \\epsilon$ for all $x \\in [a, b]$."
+   ],
+   "why": "Trying to prove the Taylor series of $\\sqrt{1 - u}$ converges on $[0, 1]$ using Lagrange's Remainder Theorem breaks down for $u > 1/2$, forcing a sharper remainder formula (Cauchy's) on $(-1, 1)$ and Abel's Theorem (L6) to capture the critical endpoint $u = 1$ (which corresponds to the corner $x = 0$ of $|x|$). Substituting $u = 1 - x^2$ and combining with L10's polygonal decomposition completes Lebesgue's proof of the Weierstrass Approximation Theorem.",
+   "uses": [
+    "L6",
+    "L8",
+    "L10"
+   ],
+   "given": [],
+   "pages": [
+    37,
+    40
+   ]
+  }
+ ],
+ "plan_problems": []
+}

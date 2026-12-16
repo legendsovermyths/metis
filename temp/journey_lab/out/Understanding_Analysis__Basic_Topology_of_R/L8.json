@@ -1,0 +1,185 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Start with the open intervals $O_x = (x/2, 1)$ for $x \\in (0, 1)$ from the problem. On $(0, 1)$, any finite subcollection such as $\\{O_{0.8}, O_{0.2}\\} = (0.4, 1) \\cup (0.1, 1) = (0.1, 1)$ misses $(0, 0.1]$.\n\nNow try to extend this to cover $[0, 1]$ by adding two open sets for the endpoints $0$ and $1$:\n- Let $O_0 = (-0.1, 0.1)$ and $O_1 = (0.9, 1.1)$.\n- To cover the remaining middle $[0.1, 0.9]$, pick $x = 0.15$, giving $O_{0.15} = (0.075, 1)$.\n- Then $O_0 \\cup O_{0.15} \\cup O_1 = (-0.1, 0.1) \\cup (0.075, 1) \\cup (0.9, 1.1) = (-0.1, 1.1) \\supseteq [0, 1]$. Just **3 sets** suffice!\n\nTry being sneakier with tiny endpoint sets: $O_0 = (-0.001, 0.001)$ and $O_1 = (0.999, 1.001)$.\n- Pick $x = 0.0015$, giving $O_{0.0015} = (0.00075, 1)$.\n- Since $0.00075 < 0.001$, the 3 sets $\\{O_0, O_{0.0015}, O_1\\}$ still cover all of $[0, 1]$.",
+   "why": "The simplest way to test if the $(0, 1)$ trick works on $[0, 1]$ is to keep the same intervals and just patch the two missing endpoints with open sets."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Try piling up infinitely many intervals toward an interior point of $[0, 1]$, say $1/2$.\n- Take $A_n = (-1, 1/2 - 1/n)$ and $B_n = (1/2 + 1/n, 2)$ for $n = 2, 3, 4, \\dots$.\n- Together these cover $[0, 1] \\setminus \\{1/2\\}$, and no finite subcollection works: for instance, $\\{A_2, A_{10}, B_2, B_{10}\\} = (-1, 0.4) \\cup (0.6, 2)$ misses $0.45$ and $0.55$.\n\nNow patch the hole at $1/2$ with an open set containing $1/2$, say $C = (0.49, 0.51)$.\n- Choose $n = 200$: $A_{200} = (-1, 0.495)$ and $B_{200} = (0.505, 2)$.\n- Since $0.49 < 0.495$ and $0.505 < 0.51$, we get $A_{200} \\cup C \\cup B_{200} = (-1, 2) \\supseteq [0, 1]$.\n- Again, just **3 sets** cover all of $[0, 1]$.",
+   "why": "Maybe the trick failed in R1 only because we aimed at the endpoints; let's see if piling up intervals around an interior point like $1/2$ fares any better."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1",
+    "R2"
+   ],
+   "see": "In both R1 and R2, the infinite collection only resisted finite trimming while a point ($0$ in R1, $1/2$ in R2) was missing from the set. As soon as we included that point and covered it with any open set, that single open set swallowed a whole buffer around the point ($0.001$ in R1, $0.01$ in R2) and left only finitely many sets needed.",
+   "why": "Because an open set cannot cover a single point without also covering a small $\\epsilon$-neighborhood around it, sealing off any infinite pile-up approaching that point."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "Let us name the concepts: an **open cover** of a set $A \\subseteq \\mathbf{R}$ is a (possibly infinite) collection of open sets $\\{O_\\lambda : \\lambda \\in \\Lambda\\}$ such that $A \\subseteq \\bigcup_{\\lambda \\in \\Lambda} O_\\lambda$, and a **finite subcover** is a finite subcollection $\\{O_{\\lambda_1}, \\dots, O_{\\lambda_n}\\}$ whose union still contains $A$. Both $(0, 1)$ and $[0, 1] \\setminus \\{1/2\\}$ admit open covers with no finite subcover, whereas patching either cover to include the missing point immediately produces a finite subcover for $[0, 1]$."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1"
+   ],
+   "we can": "Look at the sets where we already know how to build an open cover with no finite subcover: $\\mathbf{R}$ (which is unbounded), and $(0, 1)$ and $[0, 1] \\setminus \\{1/2\\}$ (which are missing a limit point, i.e., not closed). Let's test whether *every* unbounded set and *every* non-closed set admits an open cover with no finite subcover."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": "I1",
+   "work": "Test two unbounded sets by placing an open interval of radius $1$, $O_x = (x - 1, x + 1)$, around each point $x \\in K$:\n\n1. $K_1 = \\{1, 4, 9, 16, \\dots\\}$:\n   - The cover is $O_1 = (0, 2), O_4 = (3, 5), O_9 = (8, 10), O_{16} = (15, 17), \\dots$.\n   - Try a finite subcollection $\\{O_1, O_4, O_9\\}$: its union lies entirely inside $(0, 10)$, so it misses $16, 25, \\dots$.\n\n2. $K_2 = [0, \\infty)$:\n   - Try a finite subcollection $\\{O_0, O_2, O_5\\} = (-1, 1) \\cup (1, 3) \\cup (4, 6)$.\n   - Its union lies inside $(-1, 6)$, so it misses $7 \\in [0, \\infty)$.\n   - In general, any finite subcollection $\\{O_{x_1}, \\dots, O_{x_n}\\}$ stays below $\\max\\{x_1, \\dots, x_n\\} + 1$, missing larger elements of $K_2$.",
+   "why": "We want a uniform way to build an open cover with no finite subcover for any unbounded set $K$, not just $\\mathbf{R}$."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R3"
+   ],
+   "see": "Covering every point $x \\in K$ with the radius-$1$ interval $(x - 1, x + 1)$ means any finite subcollection is contained in a single bounded interval (like $(0, 10)$ or $(-1, 6)$ in R3), so it can never cover an unbounded set $K$.",
+   "why": "Finitely many intervals of fixed length $2$ can only reach a finite maximum distance from $0$, leaving arbitrarily large points of an unbounded set uncovered."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "If every open cover of $K \\subseteq \\mathbf{R}$ has a finite subcover, then $K$ must be **bounded**. *Proof*: Consider the open cover $\\{V_1(x) : x \\in K\\}$ where $V_1(x) = (x - 1, x + 1)$. By assumption, it has a finite subcover $\\{V_1(x_1), \\dots, V_1(x_n)\\}$. Setting $M = \\max\\{|x_1|, \\dots, |x_n|\\} + 1$, every $x \\in K$ belongs to some $V_1(x_i)$ and hence satisfies $|x| < |x_i| + 1 \\le M$, so $K$ is bounded."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": "I1",
+   "work": "Test two bounded, non-closed sets by putting around each $x \\in K$ an open interval of radius *half the distance* from $x$ to a missing limit point $y \\notin K$, i.e., $O_x = V_{|x - y|/2}(x)$:\n\n1. $K_1 = [0, 2) \\cup (2, 3]$ (missing limit point $y = 2$):\n   - For $x = 1$: distance to $2$ is $1$, radius $0.5$, so $O_1 = (0.5, 1.5)$.\n   - For $x = 1.9$: distance to $2$ is $0.1$, radius $0.05$, so $O_{1.9} = (1.85, 1.95)$.\n   - For $x = 2.04$: distance to $2$ is $0.04$, radius $0.02$, so $O_{2.04} = (2.02, 2.06)$.\n   - Take the finite subcollection $\\{O_1, O_{1.9}, O_{2.04}\\}$. Their smallest radius is $\\epsilon_0 = \\min\\{0.5, 0.05, 0.02\\} = 0.02$. Every point in $O_1 \\cup O_{1.9} \\cup O_{2.04}$ stays at distance at least $0.02$ from $2$ (nothing enters $(1.98, 2.02)$), so $1.99 \\in K_1$ is missed.\n\n2. $K_2 = \\{1/n : n \\in \\mathbf{N}\\}$ (missing limit point $y = 0$):\n   - Here $O_{1/n} = (\\frac{1}{2n}, \\frac{3}{2n})$. For instance, $O_1 = (0.5, 1.5)$, $O_{1/2} = (0.25, 0.75)$, $O_{1/10} = (0.05, 0.15)$.\n   - For $\\{O_1, O_{1/2}, O_{1/10}\\}$, the smallest radius is $\\epsilon_0 = 0.05$; nothing in their union falls below $0.05$, so $1/25 = 0.04 \\in K_2$ is missed.",
+   "why": "If $K$ is missing a limit point $y$, we can keep every open interval safely separated from $y$ by making its radius shrink as $x$ gets closer to $y$."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R4"
+   ],
+   "see": "When $y \\notin K$ is a limit point of $K$, covering each $x \\in K$ by an interval of radius $|x - y|/2$ keeps every interval at distance at least $|x - y|/2$ from $y$. Any finite subcollection therefore has a positive minimum buffer $\\epsilon_0$ around $y$ ($0.02$ and $0.05$ in R4) that none of its sets enter, so it misses points of $K$ that lie closer than $\\epsilon_0$ to $y$.",
+   "why": "The minimum of finitely many positive distances is still positive, whereas a limit point of $K$ has points of $K$ arbitrarily close to it."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "If every open cover of $K \\subseteq \\mathbf{R}$ has a finite subcover, then $K$ must be **closed**. *Proof*: Let $y$ be any limit point of $K$ (equivalently, the limit of a Cauchy sequence $(y_n) \\subseteq K$), and assume for contradiction that $y \\notin K$. Then $|x - y| > 0$ for every $x \\in K$, so $\\{O_x : x \\in K\\}$ with $O_x = V_{|x - y|/2}(x)$ is an open cover of $K$. By assumption it has a finite subcover $\\{O_{x_1}, \\dots, O_{x_n}\\}$. Set $\\epsilon_0 = \\min\\{|x_i - y|/2 : 1 \\le i \\le n\\} > 0$. For every $i$ and every $z \\in O_{x_i}$, the triangle inequality gives $|z - y| \\ge |x_i - y| - |z - x_i| > |x_i - y|/2 \\ge \\epsilon_0$. Yet since $y$ is a limit point of $K$, there exists $w \\in K$ with $|w - y| < \\epsilon_0$, so $w \\notin \\bigcup_{i=1}^n O_{x_i}$, a contradiction. Thus $y \\in K$, and $K$ is closed."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C2",
+    "C3"
+   ],
+   "we can": "Notice that C2 and C3 force any set with the finite-subcover property to be closed and bounded—which by Theorem 3.3.4 is exactly the same as being **compact**. To test whether the converse is true (starting with $[0, 1]$ from the problem), we can assume for contradiction that $[0, 1]$ has an open cover with no finite subcover and try to hunt down the exact \"trouble spot\" in $[0, 1]$ that forces infinitely many sets."
+  },
+  {
+   "id": "I3",
+   "kind": "idea",
+   "from": [
+    "I2"
+   ],
+   "we can": "Hunt for the trouble spot by repeatedly cutting the interval in half: split $[0, 1]$ into $[0, 1/2]$ and $[1/2, 1]$. If both halves could be finitely covered, combining those two finite lists would finitely cover $[0, 1]$, so at least one half must still be impossible to finitely cover. Keep halving the \"bad\" half to trap the trouble spot in smaller and smaller intervals."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": "I3",
+   "work": "Watch the halving hunt on a cover we *know* has no finite subcover: $K = [0, 1] \\setminus \\{1/3\\}$ with $O_x = V_{|x - 1/3|/2}(x)$.\n\n- **Step 1**: Split $I_1 = [0, 1]$ into $[0, 0.5]$ and $[0.5, 1]$.\n  - On $[0.5, 1]$: $O_{0.5} = (5/12, 7/12) \\approx (0.417, 0.583)$ and $O_{0.8} = (17/30, 31/30) \\approx (0.567, 1.033)$ overlap since $17/30 < 7/12$, so just 2 sets cover $[0.5, 1]$.\n  - Thus the bad half is $I_2 = [0, 0.5]$ (length $1/2$).\n- **Step 2**: Split $I_2 = [0, 0.5]$ into $[0, 0.25]$ and $[0.25, 0.5]$.\n  - On $[0, 0.25]$: $O_0 = (-1/6, 1/6) \\approx (-0.167, 0.167)$ and $O_{0.2} = (2/15, 4/15) \\approx (0.133, 0.267)$ cover $[0, 0.25]$ in 2 sets.\n  - Thus the bad half is $I_3 = [0.25, 0.5]$ (length $1/4$).\n- **Step 3**: Split $I_3 = [0.25, 0.5]$ into $[0.25, 0.375]$ and $[0.375, 0.5]$.\n  - On $[0.375, 0.5]$: $O_{0.375} = (17/48, 19/48) \\approx (0.354, 0.396)$ and $O_{0.45} = (47/120, 61/120) \\approx (0.392, 0.508)$ cover $[0.375, 0.5]$ in 2 sets.\n  - Thus the bad half is $I_4 = [0.25, 0.375]$ (length $1/8$).\n- **Step 4**: Split $I_4 = [0.25, 0.375]$ into $[0.25, 0.3125]$ and $[0.3125, 0.375]$.\n  - On $[0.25, 0.3125]$: $O_{0.25} = (5/24, 7/24) \\approx (0.208, 0.292)$ and $O_{0.3} = (17/60, 19/60) \\approx (0.283, 0.317)$ cover $[0.25, 0.3125]$ in 2 sets.\n  - Thus the bad half is $I_5 = [0.3125, 0.375]$ (length $1/16$).\n\nThe nested intervals $I_1 \\supseteq I_2 \\supseteq I_3 \\supseteq I_4 \\supseteq I_5 \\supseteq \\cdots$ zero straight in on $1/3$.",
+   "why": "Testing the halving procedure on an explicit cover with a known trouble spot ($1/3$) shows concretely how the bad halves locate the trouble spot."
+  },
+  {
+   "id": "R6",
+   "kind": "rough",
+   "from": "R5",
+   "work": "Now put $1/3$ back into the set so we are covering all of $[0, 1]$, and add an open set containing $1/3$, say $O^* = (1/3 - 0.05, 1/3 + 0.05) \\approx (0.2833, 0.3833)$ (radius $\\epsilon = 0.05$).\n\nCompare $O^*$ against the shrinking intervals from R5:\n- $I_4 = [0.25, 0.375]$ (length $0.125$): sticks out past $0.2833$, not yet inside $O^*$.\n- $I_5 = [0.3125, 0.375]$ (length $0.0625$): already satisfies $0.2833 < 0.3125 < 0.375 < 0.3833$, so $I_5 \\subseteq O^*$!\n- Even regardless of how $1/3$ is positioned inside the interval, by step 6 the interval $I_6 = [0.3125, 0.34375]$ has length $1/32 = 0.03125 < 0.05 = \\epsilon$. Because $1/3 \\in I_6$, every point $t \\in I_6$ satisfies $|t - 1/3| \\le 0.03125 < 0.05$, guaranteeing $I_6 \\subseteq O^*$.\n\nSo $I_6$ is covered by **one single set** $O^*$, contradicting that it was supposed to be a \"bad\" interval.",
+   "why": "We want to see what stops the halving hunt when the trapped point actually belongs to $[0, 1]$ and must be covered by some open set."
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "from": [
+    "R5",
+    "R6"
+   ],
+   "see": "Repeatedly choosing the half that cannot be finitely covered generates a nested sequence of closed intervals $I_1 \\supseteq I_2 \\supseteq \\cdots$ whose lengths halve at every step ($1, 1/2, 1/4, \\dots$) and trap a point $x \\in [0, 1]$ (like $1/3$ in R5). Since $x \\in [0, 1]$, some open set $O_{\\lambda_0}$ contains an $\\epsilon$-neighborhood around $x$ (radius $0.05$ in R6), and once $I_n$ has length less than $\\epsilon$ ($1/32 < 0.05$ in R6), the entire interval $I_n$ fits inside that single open set.",
+   "why": "If an interval contains $x$ and has total length smaller than $\\epsilon$, no point in the interval can be as far as $\\epsilon$ away from $x$, so a single open set covers the whole interval at once."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O4"
+   ],
+   "so": "Every open cover $\\{O_\\lambda : \\lambda \\in \\Lambda\\}$ of $[0, 1]$ has a finite subcover—so the answer to the first question is **no**, you cannot pull off the trick for $[0, 1]$. *Proof*: Assume for contradiction that $[0, 1]$ has an open cover $\\{O_\\lambda\\}$ with no finite subcover. Let $I_1 = [0, 1]$, and inductively bisect each $I_n$ (of length $1/2^{n-1}$) into two closed halves of length $1/2^n$, picking a half $I_{n+1}$ that cannot be finitely covered (at least one exists, or else combining two finite subcovers would cover $I_n$). Since $I_1 \\supseteq I_2 \\supseteq \\cdots$ are nonempty compact intervals, the Nested Compact Set Property (Theorem 3.3.5) yields a point $x \\in \\bigcap_{n=1}^\\infty I_n \\subseteq [0, 1]$. Pick $\\lambda_0 \\in \\Lambda$ with $x \\in O_{\\lambda_0}$; since $O_{\\lambda_0}$ is open, there is $\\epsilon > 0$ with $V_\\epsilon(x) \\subseteq O_{\\lambda_0}$. Choose $N$ with $1/2^{N-1} < \\epsilon$. Since $x \\in I_N$ and $I_N$ has length $1/2^{N-1} < \\epsilon$, every $y \\in I_N$ satisfies $|y - x| \\le 1/2^{N-1} < \\epsilon$, so $I_N \\subseteq V_\\epsilon(x) \\subseteq O_{\\lambda_0}$, contradicting that $I_N$ has no finite subcover."
+  },
+  {
+   "id": "I4",
+   "kind": "idea",
+   "from": [
+    "C4"
+   ],
+   "we can": "Extend the exact same halving argument from $[0, 1]$ to any closed and bounded set $K \\subseteq \\mathbf{R}$: enclose $K$ inside $[-M, M]$ (using boundedness) and bisect $[-M, M]$, tracking the pieces $K \\cap I_n$ that cannot be finitely covered. Let's test this on a closed and bounded set with gaps (and contrast it with a non-closed one) to check why the trapped point cannot fall into a gap outside $K$."
+  },
+  {
+   "id": "R7",
+   "kind": "rough",
+   "from": "I4",
+   "work": "Compare bisecting $I_1 = [0, 1]$ on two sets with gaps:\n\n1. **Closed and bounded**: $K = \\{0\\} \\cup \\{1/n : n \\in \\mathbf{N}\\}$, with $O_{1/n} = (\\frac{1}{2n}, \\frac{3}{2n})$ and $O_0 = (-0.1, 0.1)$.\n   - Any subinterval falling purely inside a gap, such as $[0.6, 0.9]$, has $K \\cap [0.6, 0.9] = \\emptyset$, which is trivially covered by $0$ sets—so a bad piece $K_n = K \\cap I_n$ can never be empty.\n   - Bisecting $[0, 1]$: $K \\cap [0.5, 1] = \\{1, 1/2\\}$ is finite (covered by 2 sets), leaving $I_2 = [0, 0.5]$ and $K_2 = \\{0, 1/2, 1/3, \\dots\\}$.\n   - Continuing: $K \\cap [0.25, 0.5] = \\{1/2, 1/3, 1/4\\}$ (3 sets) $\\implies I_3 = [0, 0.25]$; $K \\cap [0.125, 0.25]$ has 5 points $\\implies I_4 = [0, 0.125]$; $K \\cap [0.0625, 0.125]$ has 9 points $\\implies I_5 = [0, 0.0625]$.\n   - Every $K_n = K \\cap I_n$ is nonempty, closed, and bounded, and $0 \\in \\bigcap_{n=1}^\\infty K_n \\subseteq K$. Since $I_5$ has length $0.0625 < 0.1$, $K_5 \\subseteq I_5 \\subseteq (-0.1, 0.1) = O_0$—one set covers all of $K_5$!\n\n2. **Bounded, not closed**: $K' = \\{1/n : n \\in \\mathbf{N}\\}$ with $\\{O_{1/n}\\}$ (no $O_0$).\n   - The same bisection produces $I_n = [0, 1/2^{n-1}]$ with nonempty pieces $K'_n = \\{1/k : k \\ge 2^{n-1}\\}$, yet $\\bigcap_{n=1}^\\infty K'_n = \\emptyset$ because the trapped point $0$ is missing from $K'$.",
+   "why": "Testing a set with gaps checks whether the bisection could get fooled by empty gaps or converge to a point outside $K$."
+  },
+  {
+   "id": "O5",
+   "kind": "observation",
+   "from": [
+    "R7"
+   ],
+   "see": "When bisecting $[-M, M]$ around a closed and bounded set $K$, every bad piece $K_n = K \\cap I_n$ is guaranteed to be nonempty (empty gaps need zero sets), closed, and bounded—hence compact. Unlike the non-closed set $K'$ in R7 where $\\bigcap K'_n = \\emptyset$, the closedness of $K$ ensures that the nested compact pieces $K_1 \\supseteq K_2 \\supseteq \\cdots$ trap a point $x \\in K$, whose covering open set then swallows $I_n$ (and therefore $K_n$) once $I_n$ shrinks below its radius.",
+   "why": "Since each $K_n$ contains points of $K$ inside shrinking intervals, any point they shrink onto must be in $K$ or a limit point of $K$, and a closed set contains all its limit points."
+  },
+  {
+   "id": "C5",
+   "kind": "conclusion",
+   "from": [
+    "O5"
+   ],
+   "so": "If $K \\subseteq \\mathbf{R}$ is closed and bounded, then every open cover $\\{O_\\lambda : \\lambda \\in \\Lambda\\}$ of $K$ has a finite subcover. *Proof*: Assume for contradiction that $\\{O_\\lambda\\}$ has no finite subcover of $K$. Since $K$ is bounded, choose $M > 0$ with $K \\subseteq I_1 = [-M, M]$. Inductively, given a closed interval $I_n$ of length $2M/2^{n-1}$ such that $K \\cap I_n$ cannot be finitely covered, bisect $I_n$ into two closed halves of length $2M/2^n$ and let $I_{n+1}$ be a half for which $K \\cap I_{n+1}$ cannot be finitely covered. Set $K_n = K \\cap I_n$. Each $K_n$ is nonempty (otherwise $0$ sets cover it), closed (as the intersection of closed sets $K$ and $I_n$, Theorem 3.2.14), and bounded (contained in $[-M, M]$), hence compact by Theorem 3.3.4. By the Nested Compact Set Property (Theorem 3.3.5), there exists $x \\in \\bigcap_{n=1}^\\infty K_n$. Since $x \\in K$, there is $\\lambda_0 \\in \\Lambda$ with $x \\in O_{\\lambda_0}$, and since $O_{\\lambda_0}$ is open, $V_\\epsilon(x) \\subseteq O_{\\lambda_0}$ for some $\\epsilon > 0$. Pick $N$ with $2M/2^{N-1} < \\epsilon$. Because $x \\in I_N$ and $I_N$ has length $2M/2^{N-1} < \\epsilon$, we obtain $K_N = K \\cap I_N \\subseteq I_N \\subseteq V_\\epsilon(x) \\subseteq O_{\\lambda_0}$, contradicting that $K_N$ has no finite subcover."
+  },
+  {
+   "id": "C6",
+   "kind": "conclusion",
+   "from": [
+    "O2",
+    "O3",
+    "O5"
+   ],
+   "so": "**Theorem 3.3.8 (Heine–Borel Theorem)**: For any subset $K \\subseteq \\mathbf{R}$, the following three statements are equivalent:\n(i) $K$ is compact;\n(ii) $K$ is closed and bounded;\n(iii) Every open cover of $K$ has a finite subcover.\n\nIndeed, (i) $\\iff$ (ii) is Theorem 3.3.4, (iii) $\\implies$ (ii) combines C2 and C3, and (ii) $\\implies$ (iii) is C5. Thus the subsets $K \\subseteq \\mathbf{R}$ for which every open cover can always be trimmed to finitely many sets are precisely the **compact** (i.e., closed and bounded) subsets of $\\mathbf{R}$."
+  }
+ ],
+ "prompt": "L8",
+ "shape_problems": []
+}

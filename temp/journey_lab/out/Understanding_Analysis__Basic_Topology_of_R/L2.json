@@ -1,0 +1,280 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Test concrete points inside $(0, 1)$ and see how much wiggle room each point has before leaving $(0, 1)$:\n- Pick $a = 0.5$: perturbing by anything less than $0.5$ keeps us inside $(0, 1)$, so $V_{0.5}(0.5) = (0, 1) \\subseteq (0, 1)$ (or even $V_{0.2}(0.5) = (0.3, 0.7) \\subseteq (0, 1)$).\n- Pick $a = 0.99$: radius $0.2$ fails because $0.99 + 0.1 = 1.09 \\notin (0, 1)$. Shrink the radius to $\\epsilon = 0.01$: then $V_{0.01}(0.99) = (0.98, 1) \\subseteq (0, 1)$.\n- Pick $a = 0.0001$: shrink again to $\\epsilon = 0.0001$, giving $V_{0.0001}(0.0001) = (0, 0.0002) \\subseteq (0, 1)$.\n\nNo matter how close $a$ gets to $0$ or $1$, we can always find a small enough $\\epsilon > 0$ so that the entire neighborhood $V_\\epsilon(a)$ stays inside $(0, 1)$.",
+   "why": "The problem highlights $(0, 1)$ as a set where small perturbations never break membership, so testing points near the middle and near the edges lets us see what 'small enough' means using $\\epsilon$-neighborhoods."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Test concrete points inside $[0, 1]$:\n- Pick $a = 0.5$: $V_{0.5}(0.5) = (0, 1) \\subseteq [0, 1]$, so interior points still have wiggle room.\n- Pick $a = 0$: try $\\epsilon = 0.1$; $V_{0.1}(0) = (-0.1, 0.1)$ contains $-0.05 \\notin [0, 1]$. Try $\\epsilon = 0.001$; $V_{0.001}(0) = (-0.001, 0.001)$ contains $-0.0005 \\notin [0, 1]$. In fact, for any $\\epsilon > 0$, the point $-\\epsilon/2$ lies in $V_\\epsilon(0)$ but not in $[0, 1]$.\n- Pick $a = 1$: for any $\\epsilon > 0$, $1 + \\epsilon/2 \\in V_\\epsilon(1)$ is greater than $1$, so $V_\\epsilon(1) \\not\\subseteq [0, 1]$.",
+   "why": "Comparing $[0, 1]$ with $(0, 1)$ at specific points shows exactly where and how the perturbation property breaks down."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1",
+    "R2"
+   ],
+   "see": "In $(0, 1)$, every point $a$ has some positive radius $\\epsilon$ (which shrinks as $a$ nears the edges) such that the entire $\\epsilon$-neighborhood $V_\\epsilon(a)$ stays inside the set; in $[0, 1]$, this fails at $a = 0$ and $a = 1$ because every $V_\\epsilon(a)$ pokes outside the set.",
+   "why": "A point survives all sufficiently small perturbations precisely when there is a buffer $V_\\epsilon(a)$ completely inside the set, because if no such buffer fits around $a$ then arbitrarily tiny nudges will always step outside the set."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "**Definition 3.2.1 (Open Set).** A subset $O \\subseteq \\mathbf{R}$ is called *open* if for every $a \\in O$, there exists an $\\epsilon > 0$ such that the $\\epsilon$-neighborhood $V_\\epsilon(a) = (a - \\epsilon, a + \\epsilon)$ satisfies $V_\\epsilon(a) \\subseteq O$."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1"
+   ],
+   "we can": "Now that we have an exact definition of an open set in terms of $V_\\epsilon(a)$, we can test it directly on the five sets asked for in the problem: general open intervals $(c, d)$, closed intervals $[c, d]$, the rationals $\\mathbf{Q}$, the whole line $\\mathbf{R}$, and the empty set $\\emptyset$."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": [
+    "I1"
+   ],
+   "work": "Test general open intervals with concrete endpoints, say $(2, 7)$ and $(-5, -1)$:\n- In $(2, 7)$, pick $a = 3$. Distance to left endpoint is $3 - 2 = 1$; distance to right endpoint is $7 - 3 = 4$. Trying $\\epsilon = 4$ gives $V_4(3) = (-1, 7) \\not\\subseteq (2, 7)$, which crosses the left endpoint. Trying the smaller distance $\\epsilon = \\min\\{1, 4\\} = 1$ gives $V_1(3) = (2, 4) \\subseteq (2, 7)$.\n- In $(2, 7)$, pick $a = 6.5$. Distances are $6.5 - 2 = 4.5$ and $7 - 6.5 = 0.5$. Choosing $\\epsilon = \\min\\{4.5, 0.5\\} = 0.5$ gives $V_{0.5}(6.5) = (6, 7) \\subseteq (2, 7)$.\n- In $(-5, -1)$, pick $a = -4.8$. Distances are $-4.8 - (-5) = 0.2$ and $-1 - (-4.8) = 3.8$. Choosing $\\epsilon = \\min\\{0.2, 3.8\\} = 0.2$ gives $V_{0.2}(-4.8) = (-5, -4.6) \\subseteq (-5, -1)$.",
+   "why": "Trying points closer to either the left or right endpoint of concrete intervals $(c, d)$ helps us find an explicit formula for $\\epsilon$ in terms of $a$, $c$, and $d$."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R3"
+   ],
+   "see": "For any point $a$ in an open interval $(c, d)$, the distances $a - c$ and $d - a$ to the two endpoints are both strictly positive, and taking $\\epsilon$ to be the smaller of the two keeps $V_\\epsilon(a)$ completely inside $(c, d)$.",
+   "why": "Restricting the radius to the shorter distance to the two walls ensures you cannot cross either wall, whereas picking a radius larger than the nearer wall would immediately poke past that endpoint."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "Every open interval $(c, d)$ (with $c < d$) is an open set: for any $a \\in (c, d)$, let $\\epsilon = \\min\\{a - c, d - a\\} > 0$; then $a - \\epsilon \\ge c$ and $a + \\epsilon \\le d$, so $V_\\epsilon(a) = (a - \\epsilon, a + \\epsilon) \\subseteq (c, d)$."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": [
+    "I1"
+   ],
+   "work": "Test concrete closed intervals $[2, 7]$ and $[4, 4] = \\{4\\}$:\n- In $[2, 7]$, check the left endpoint $a = 2$. Distance to the left edge is $2 - 2 = 0$. For $\\epsilon = 0.01$, $2 - 0.005 = 1.995 \\in V_{0.01}(2)$ is outside $[2, 7]$. For any $\\epsilon > 0$, $2 - \\epsilon/2 \\in V_\\epsilon(2)$ satisfies $2 - \\epsilon/2 < 2$, so $V_\\epsilon(2) \\not\\subseteq [2, 7]$. (The right endpoint $a = 7$ fails the same way on the right.)\n- In $[4, 4] = \\{4\\}$, at $a = 4$, any $\\epsilon > 0$ puts $4 - \\epsilon/2$ and $4 + \\epsilon/2$ inside $V_\\epsilon(4)$, neither of which equals $4$.",
+   "why": "Testing closed intervals at their endpoints checks whether our open-interval formula breaks down whenever an endpoint is included."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R4"
+   ],
+   "see": "At an endpoint $c$ (or $d$) of a closed interval $[c, d]$, the distance to the edge is $0$, so every $\\epsilon$-neighborhood around $c$ includes points strictly smaller than $c$ and therefore escapes $[c, d]$.",
+   "why": "Standing directly on the boundary leaves zero room on the outside, because if a positive radius stayed inside $[c, d]$ then points strictly to the left of $c$ would have to belong to $[c, d]$, which is impossible."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "No nonempty closed interval $[c, d]$ (with $c \\le d$) is open: at $a = c \\in [c, d]$, for every $\\epsilon > 0$ the point $c - \\epsilon/2$ belongs to $V_\\epsilon(c)$ but not to $[c, d]$, so $V_\\epsilon(c) \\not\\subseteq [c, d]$."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": [
+    "I1"
+   ],
+   "work": "Test $\\mathbf{Q}$ at specific rational points with shrinking neighborhoods:\n- Pick $a = 0 \\in \\mathbf{Q}$ and $\\epsilon = 1$: $V_1(0) = (-1, 1)$ contains $\\sqrt{2}/2 \\approx 0.707 \\notin \\mathbf{Q}$.\n- Shrink to $\\epsilon = 0.01$: $V_{0.01}(0) = (-0.01, 0.01)$ contains $\\sqrt{2}/1000 \\approx 0.001414 \\notin \\mathbf{Q}$.\n- Pick $a = 1/2 \\in \\mathbf{Q}$ and $\\epsilon = 0.001$: the number $1/2 + \\sqrt{2}/2000 \\approx 0.500707$ lies in $V_{0.001}(1/2)$, and it is irrational (if it were rational, subtracting $1/2$ and multiplying by $2000$ would make $\\sqrt{2}$ rational).\n- For any $a \\in \\mathbf{Q}$ and any $\\epsilon > 0$, choosing an integer $n > \\sqrt{2}/\\epsilon$ gives $a + \\sqrt{2}/n \\in V_\\epsilon(a) \\setminus \\mathbf{Q}$.",
+   "why": "The rationals are spread out everywhere along the real line, so trying explicit $\\epsilon$-neighborhoods around concrete rational numbers reveals whether any tiny interval can avoid irrational numbers."
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "from": [
+    "R5"
+   ],
+   "see": "No matter how small $\\epsilon > 0$ is chosen around a rational point $a$, the interval $V_\\epsilon(a)$ always traps irrational numbers like $a + \\sqrt{2}/n$ for large $n$, so $V_\\epsilon(a)$ never stays inside $\\mathbf{Q}$.",
+   "why": "Every open interval contains irrationals packed arbitrarily close to any point, because if some $V_\\epsilon(a)$ contained only rationals we could never shrink $\\sqrt{2}/n$ below $\\epsilon$, which contradicts the existence of arbitrarily large integers $n$."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O4"
+   ],
+   "so": "The set of rational numbers $\\mathbf{Q}$ is not open: for any $a \\in \\mathbf{Q}$ and any $\\epsilon > 0$, pick $n \\in \\mathbf{N}$ such that $\\sqrt{2}/n < \\epsilon$; then $a + \\sqrt{2}/n \\in V_\\epsilon(a)$ is irrational, so $V_\\epsilon(a) \\not\\subseteq \\mathbf{Q}$."
+  },
+  {
+   "id": "R6",
+   "kind": "rough",
+   "from": [
+    "I1"
+   ],
+   "work": "Test $\\mathbf{R}$ at arbitrary points with any positive radius:\n- Pick $a = 0 \\in \\mathbf{R}$ and $\\epsilon = 1$: $V_1(0) = (-1, 1) \\subseteq \\mathbf{R}$.\n- Pick $a = -1000 \\in \\mathbf{R}$ and $\\epsilon = 50$: $V_{50}(-1000) = (-1050, -950) \\subseteq \\mathbf{R}$.\n- Since every element of $V_\\epsilon(a)$ is by definition a real number, any choice of $\\epsilon > 0$ works for every $a \\in \\mathbf{R}$.",
+   "why": "Testing $\\mathbf{R}$ checks the largest possible subset of the real line against Definition 3.2.1."
+  },
+  {
+   "id": "O5",
+   "kind": "observation",
+   "from": [
+    "R6"
+   ],
+   "see": "For any point $a \\in \\mathbf{R}$, every $\\epsilon$-neighborhood $V_\\epsilon(a)$ automatically sits inside $\\mathbf{R}$.",
+   "why": "There are no real numbers outside $\\mathbf{R}$ to escape to, because failing openness would require finding a point in $V_\\epsilon(a)$ that is not a real number, which is impossible."
+  },
+  {
+   "id": "C5",
+   "kind": "conclusion",
+   "from": [
+    "O5"
+   ],
+   "so": "The entire real line $\\mathbf{R}$ is an open set: for every $a \\in \\mathbf{R}$, any $\\epsilon > 0$ (for instance $\\epsilon = 1$) gives $V_\\epsilon(a) \\subseteq \\mathbf{R}$."
+  },
+  {
+   "id": "R7",
+   "kind": "rough",
+   "from": [
+    "I1"
+   ],
+   "work": "Test $\\emptyset$ by trying to disprove openness the same way we disproved it for $[2, 7]$ and $\\mathbf{Q}$:\n- To prove a set $S$ is *not* open, we must find a specific counterexample point $a \\in S$ such that every $V_\\epsilon(a)$ escapes $S$.\n- For $[2, 7]$, we exhibited $a = 2 \\in [2, 7]$. For $\\mathbf{Q}$, we exhibited $a = 0 \\in \\mathbf{Q}$.\n- Now try to exhibit a failing point $a \\in \\emptyset$: is $0 \\in \\emptyset$? No. Is $2 \\in \\emptyset$? No. Is $-3.5 \\in \\emptyset$? No. There are no elements in $\\emptyset$ at all, so the search for a counterexample point can never succeed.",
+   "why": "Checking how a set *fails* Definition 3.2.1 makes it concrete why the empty set behaves the way it does."
+  },
+  {
+   "id": "O6",
+   "kind": "observation",
+   "from": [
+    "R7"
+   ],
+   "see": "Because $\\emptyset$ contains no elements at all, there is no point $a \\in \\emptyset$ at which the open-set condition can ever fail.",
+   "why": "A requirement 'for every $a \\in S$, ...' holds automatically when $S$ has no elements, because for it to be false there would have to be at least one element inside $\\emptyset$ that violates it."
+  },
+  {
+   "id": "C6",
+   "kind": "conclusion",
+   "from": [
+    "O6"
+   ],
+   "so": "The empty set $\\emptyset$ is an open set (the condition in Definition 3.2.1 holds vacuously, since there is no $a \\in \\emptyset$ that can fail it)."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C2",
+    "C5",
+    "C6"
+   ],
+   "we can": "Now that we have plenty of open sets—especially open intervals $(c, d)$—we can address the last part of the problem by testing what happens when we combine open sets using finite and infinite unions."
+  },
+  {
+   "id": "R8",
+   "kind": "rough",
+   "from": [
+    "I2"
+   ],
+   "work": "Test both a finite union and two infinite unions of open intervals:\n1. **Finite union:** $U = (0, 2) \\cup (1, 5)$.\n   - Pick $a = 1.5 \\in U$. Since $1.5 \\in (0, 2)$, we get $V_{0.5}(1.5) = (1, 2) \\subseteq (0, 2) \\subseteq U$.\n   - Pick $a = 3 \\in U$. Since $3 \\in (1, 5)$, we get $V_2(3) = (1, 5) \\subseteq U$.\n2. **Infinite nested union:** $W = \\bigcup_{n=1}^{\\infty} (1/n, 2) = (1, 2) \\cup (1/2, 2) \\cup (1/3, 2) \\cup \\dots = (0, 2)$.\n   - Pick $a = 0.003 \\in W$. Even though $W$ is an infinite union, $0.003$ belongs to one particular piece—for instance $(1/1000, 2)$ since $0.001 < 0.003 < 2$. Inside $(1/1000, 2)$, we get $V_{0.002}(0.003) = (0.001, 0.005) \\subseteq (1/1000, 2) \\subseteq W$.\n3. **Infinite disjoint union:** $Z = \\bigcup_{n=1}^{\\infty} (2n, 2n + 1) = (2, 3) \\cup (4, 5) \\cup (6, 7) \\cup \\dots$.\n   - Pick $a = 6.2 \\in Z$. It lies in the single piece $(6, 7)$, so $V_{0.2}(6.2) = (6, 6.4) \\subseteq (6, 7) \\subseteq Z$.",
+   "why": "Trying finite, nested infinite, and disjoint infinite unions lets us see whether having infinitely many sets ever interferes with finding a neighborhood around a point."
+  },
+  {
+   "id": "O7",
+   "kind": "observation",
+   "from": [
+    "R8"
+   ],
+   "see": "Whether a union of open sets is finite or infinite, any point $a$ in the union belongs to at least one individual open set in the collection, and the $\\epsilon$-neighborhood that fits inside that one open set automatically stays inside the whole union.",
+   "why": "Taking a union only adds more points around $a$ and never removes any, because if a neighborhood $V_\\epsilon(a)$ already sits inside one piece of the union it could never somehow step outside the larger union."
+  },
+  {
+   "id": "C7",
+   "kind": "conclusion",
+   "from": [
+    "O7"
+   ],
+   "so": "**Theorem 3.2.3 (i).** The union of an arbitrary collection $\\{O_\\lambda : \\lambda \\in \\Lambda\\}$ of open sets is open: if $a \\in O = \\bigcup_{\\lambda \\in \\Lambda} O_\\lambda$, then $a \\in O_{\\lambda'}$ for some $\\lambda' \\in \\Lambda$; since $O_{\\lambda'}$ is open, there exists $\\epsilon > 0$ such that $V_\\epsilon(a) \\subseteq O_{\\lambda'} \\subseteq O$."
+  },
+  {
+   "id": "I3",
+   "kind": "idea",
+   "from": [
+    "C7"
+   ],
+   "we can": "Unions were easy because we only needed a neighborhood inside *one* of the open sets. For an intersection, a single neighborhood must stay inside *every* open set at once—so let's test finite intersections of concrete open intervals first to see how to build one common radius."
+  },
+  {
+   "id": "R9",
+   "kind": "rough",
+   "from": [
+    "I3"
+   ],
+   "work": "Test finite intersections of open intervals:\n1. **Two sets:** $O_1 = (0, 4)$ and $O_2 = (2, 5)$, so $O_1 \\cap O_2 = (2, 4)$. Pick $a = 2.5 \\in O_1 \\cap O_2$.\n   - In $O_1 = (0, 4)$, $a = 2.5$ has radius $\\epsilon_1 = 1.5$, giving $V_{1.5}(2.5) = (1, 4) \\subseteq O_1$.\n   - In $O_2 = (2, 5)$, $a = 2.5$ has radius $\\epsilon_2 = 0.5$, giving $V_{0.5}(2.5) = (2, 3) \\subseteq O_2$.\n   - Using $\\epsilon_1 = 1.5$ fails for $O_2$ (since $1.5 \\in V_{1.5}(2.5) \\setminus O_2$), but taking the smaller radius $\\epsilon = \\min\\{1.5, 0.5\\} = 0.5$ gives $V_{0.5}(2.5) = (2, 3)$, which sits inside both $V_{1.5}(2.5) \\subseteq O_1$ and $V_{0.5}(2.5) \\subseteq O_2$.\n2. **Three sets:** $O_1 = (-10, 10)$, $O_2 = (-1, 5)$, $O_3 = (-0.2, 0.3)$, with $a = 0$.\n   - Individual radii: $\\epsilon_1 = 10$, $\\epsilon_2 = 1$, $\\epsilon_3 = 0.2$.\n   - Taking $\\epsilon = \\min\\{10, 1, 0.2\\} = 0.2 > 0$ gives $V_{0.2}(0) = (-0.2, 0.2)$, which is contained in all three sets and hence in $O_1 \\cap O_2 \\cap O_3$.",
+   "why": "Testing two and three overlapping open intervals at a shared point shows how to reconcile conflicting radii from different open sets."
+  },
+  {
+   "id": "O8",
+   "kind": "observation",
+   "from": [
+    "R9"
+   ],
+   "see": "For a point $a$ in a finite intersection $O_1 \\cap \\dots \\cap O_N$ of open sets, each set provides a positive radius $\\epsilon_k > 0$, and taking the smallest one $\\epsilon = \\min\\{\\epsilon_1, \\dots, \\epsilon_N\\}$ gives a strictly positive radius whose neighborhood fits inside every $O_k$ simultaneously.",
+   "why": "The minimum of finitely many positive numbers is always strictly positive and shrinks the neighborhood to fit inside every larger one, whereas choosing any radius larger than the smallest $\\epsilon_k$ could spill outside the tightest set."
+  },
+  {
+   "id": "C8",
+   "kind": "conclusion",
+   "from": [
+    "O8"
+   ],
+   "so": "**Theorem 3.2.3 (ii).** The intersection of a finite collection $\\{O_1, O_2, \\dots, O_N\\}$ of open sets is open: if $a \\in \\bigcap_{k=1}^N O_k$, then for each $1 \\le k \\le N$ there exists $\\epsilon_k > 0$ with $V_{\\epsilon_k}(a) \\subseteq O_k$; setting $\\epsilon = \\min\\{\\epsilon_1, \\epsilon_2, \\dots, \\epsilon_N\\} > 0$ ensures $V_\\epsilon(a) \\subseteq V_{\\epsilon_k}(a) \\subseteq O_k$ for all $k$, so $V_\\epsilon(a) \\subseteq \\bigcap_{k=1}^N O_k$."
+  },
+  {
+   "id": "I4",
+   "kind": "idea",
+   "from": [
+    "C8"
+   ],
+   "we can": "Our proof for finite intersections depended critically on $\\epsilon = \\min\\{\\epsilon_1, \\dots, \\epsilon_N\\}$ being strictly positive. If we intersect *infinitely* many open sets whose radii shrink toward $0$ (like $1/n$), there might be no positive minimum—so let's test infinite intersections of shrinking open intervals to see if openness breaks."
+  },
+  {
+   "id": "R10",
+   "kind": "rough",
+   "from": [
+    "I4"
+   ],
+   "work": "Test infinite intersections of open intervals:\n1. **Shrinking around $0$:** Let $O_n = (-1/n, 1/n)$ for $n = 1, 2, 3, \\dots$:\n   - $O_1 = (-1, 1)$, $O_2 = (-0.5, 0.5)$, $O_3 = (-1/3, 1/3)$, $O_{100} = (-0.01, 0.01)$, $\\dots$\n   - Clearly $0 \\in O_n$ for all $n$. Pick any nonzero number, say $x = 0.005$: for $n = 201$, $1/201 < 0.005$, so $0.005 \\notin O_{201}$. In general, every $x \\neq 0$ is excluded once $n > 1/|x|$.\n   - Hence $\\bigcap_{n=1}^{\\infty} (-1/n, 1/n) = \\{0\\}$.\n   - Check openness at $a = 0$: for any $\\epsilon > 0$, $V_\\epsilon(0) = (-\\epsilon, \\epsilon)$ contains $\\epsilon/2 \\neq 0$, so $V_\\epsilon(0) \\not\\subseteq \\{0\\}$. Thus $\\{0\\}$ is not open! Notice the allowed radii in $O_n$ are at most $\\epsilon_n = 1/n$, which shrink to $0$.\n2. **Shrinking around $[0, 1]$:** Let $U_n = (-1/n, 1 + 1/n)$ for $n = 1, 2, \\dots$. Every $x \\in [0, 1]$ lies in all $U_n$, while any $x < 0$ or $x > 1$ is eventually cut off once $1/n$ is smaller than its distance to $[0, 1]$. Thus $\\bigcap_{n=1}^{\\infty} (-1/n, 1 + 1/n) = [0, 1]$, which is not open.\n3. **Contrast (sometimes still open):** $\\bigcap_{n=1}^{\\infty} (0, n) = (0, 1)$ *is* open because the intervals do not keep shrinking past $(0, 1)$.",
+   "why": "Testing infinite sequences of open intervals whose widths shrink like $1/n$ directly probes whether the loss of a positive minimum can destroy openness."
+  },
+  {
+   "id": "O9",
+   "kind": "observation",
+   "from": [
+    "R10"
+   ],
+   "see": "Intersecting infinitely many open sets can squeeze the allowed radii $\\epsilon_n$ all the way down to $0$, turning open intervals into non-open sets like $\\{0\\}$ or $[0, 1]$ (even though some infinite intersections like $\\bigcap_{n=1}^{\\infty} (0, n) = (0, 1)$ happen to remain open).",
+   "why": "An infinite list of shrinking positive radii like $1/n$ has no positive minimum, because if there were a positive radius $\\epsilon$ smaller than every $1/n$, we would never be able to choose an integer $n > 1/\\epsilon$."
+  },
+  {
+   "id": "C9",
+   "kind": "conclusion",
+   "from": [
+    "O9"
+   ],
+   "so": "An infinite intersection of open sets need *not* be open. For example, each $O_n = (-1/n, 1/n)$ ($n \\in \\mathbf{N}$) is open, yet $\\bigcap_{n=1}^{\\infty} (-1/n, 1/n) = \\{0\\}$ is not open (since $\\epsilon/2 \\in V_\\epsilon(0) \\setminus \\{0\\}$ for every $\\epsilon > 0$); likewise $\\bigcap_{n=1}^{\\infty} (-1/n, 1 + 1/n) = [0, 1]$ is not open."
+  }
+ ],
+ "prompt": "L2",
+ "shape_problems": []
+}

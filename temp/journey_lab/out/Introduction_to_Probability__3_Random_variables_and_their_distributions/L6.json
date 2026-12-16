@@ -1,0 +1,153 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "For the balanced dial $U \\in [0, 1]$, we know $P(U = x) = 0$ everywhere, but interval probabilities equal the length of the portion inside $[0, 1]$. Let's compute $P(a < U \\le b)$ for a few concrete intervals and compare with the cumulative probability $P(U \\le x)$:\\n\\n- First compute $P(U \\le x)$ at a few cutoffs:\\n  - $P(U \\le -5) = 0$, $P(U \\le -1) = 0$\\n  - $P(U \\le 0.3) = P(0 \\le U \\le 0.3) = 0.3$\\n  - $P(U \\le 0.7) = P(0 \\le U \\le 0.7) = 0.7$\\n  - $P(U \\le 2) = P(0 \\le U \\le 1) = 1$\\n- Now test $P(a < U \\le b)$ against $P(U \\le b) - P(U \\le a)$:\\n  - $P(0.3 < U \\le 0.7) = 0.7 - 0.3 = 0.4$, and $P(U \\le 0.7) - P(U \\le 0.3) = 0.7 - 0.3 = 0.4$.\\n  - $P(0.7 < U \\le 2) = P(0.7 < U \\le 1) = 0.3$, and $P(U \\le 2) - P(U \\le 0.7) = 1 - 0.7 = 0.3$.\\n  - $P(-5 < U \\le 0.3) = P(0 \\le U \\le 0.3) = 0.3$, and $P(U \\le 0.3) - P(U \\le -5) = 0.3 - 0 = 0.3$.\\n  - $P(-5 < U \\le -1) = 0$, and $P(U \\le -1) - P(U \\le -5) = 0 - 0 = 0$.",
+   "why": "Since single-point probabilities vanish for $U$ but interval probabilities are given by lengths, testing the condition $P(a < U \\le b) = F(b) - F(a)$ on concrete intervals suggests looking at the probability of landing at or to the left of $x$."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Now let's test the same condition on $X \\sim \\text{Bin}(4, 1/2)$, whose PMF is:\\n$$P(X=0)=\\frac{1}{16},\\; P(X=1)=\\frac{4}{16},\\; P(X=2)=\\frac{6}{16},\\; P(X=3)=\\frac{4}{16},\\; P(X=4)=\\frac{1}{16}.$$\\nBecause $X$ has positive mass at integers, let's test **both** candidate definitions $P(X \\le x)$ and $P(X < x)$ on concrete intervals $(a, b]$:\\n\\n1. Interval $(1, 2]$: actual $P(1 < X \\le 2) = P(X=2) = 6/16$.\\n   - Using $\\le$: $P(X \\le 2) - P(X \\le 1) = \\frac{1+4+6}{16} - \\frac{1+4}{16} = \\frac{11}{16} - \\frac{5}{16} = \\frac{6}{16}$ (matches).\\n   - Using $<$: $P(X < 2) - P(X < 1) = \\frac{1+4}{16} - \\frac{1}{16} = \\frac{5}{16} - \\frac{1}{16} = \\frac{4}{16}$ (fails; this gives $P(X=1)$ instead of $P(X=2)$).\\n2. Interval $(0.5, 2]$: actual $P(0.5 < X \\le 2) = P(X=1) + P(X=2) = 10/16$.\\n   - Using $\\le$: $P(X \\le 2) - P(X \\le 0.5) = \\frac{11}{16} - \\frac{1}{16} = \\frac{10}{16}$ (matches).\\n   - Using $<$: $P(X < 2) - P(X < 0.5) = \\frac{5}{16} - \\frac{1}{16} = \\frac{4}{16}$ (fails; misses $X=2$).\\n3. Interval $(1, 3.5]$: actual $P(1 < X \\le 3.5) = P(X=2) + P(X=3) = 10/16$.\\n   - Using $\\le$: $P(X \\le 3.5) - P(X \\le 1) = \\frac{15}{16} - \\frac{5}{16} = \\frac{10}{16}$ (matches).\\n   - Using $<$: $P(X < 3.5) - P(X < 1) = \\frac{15}{16} - \\frac{1}{16} = \\frac{14}{16}$ (fails; includes $X=1$).",
+   "why": "Testing a discrete random variable where boundary points actually carry positive probability reveals whether the defining event should use $\\le$ or $<$."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1",
+    "R2"
+   ],
+   "see": "For both the dial $U$ and $X \\sim \\text{Bin}(4, 1/2)$, the probability $P(a < X \\le b)$ always matches $P(X \\le b) - P(X \\le a)$, whereas $P(X < b) - P(X < a)$ fails on intervals like $(1, 2]$ and $(0.5, 2]$ whenever an endpoint has positive mass. Moreover, $P(U \\le x)$ gives a meaningful, non-zero description of $U$ (rising from $0$ to $1$ across $[0, 1]$) even though $P(U = x) = 0$ everywhere.",
+   "why": "Everything up to $b$ splits cleanly into what is at most $a$ and what lies in $(a, b]$, whereas if we excluded the right endpoint by using $<$ instead of $\\le$, we would miss the probability sitting right on $b$ and fail to remove the probability sitting on $a$."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "Define the **cumulative distribution function (CDF)** of any random variable $X$ by $F_X(x) = P(X \\le x)$ for all $x \\in \\mathbb{R}$. Since for any $a < b$ the event $\\{X \\le b\\}$ is the disjoint union $\\{X \\le a\\} \\cup \\{a < X \\le b\\}$, additivity of probability gives $P(X \\le b) = P(X \\le a) + P(a < X \\le b)$, so $P(a < X \\le b) = F_X(b) - F_X(a)$ for every random variable $X$. In particular, for the balanced dial $U$, $F_U(x) = 0$ for $x < 0$, $F_U(x) = x$ for $0 \\le x \\le 1$, and $F_U(x) = 1$ for $x > 1$."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1"
+   ],
+   "we can": "Evaluate $F_X(x) = P(X \\le x)$ for $X \\sim \\text{Bin}(4, 1/2)$ at integers, fractional points, and values just below and just above each integer so we can sketch its graph accurately and see how the CDF and PMF encode each other."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": "I1",
+   "work": "Let's evaluate $F_X(x) = P(X \\le x)$ for $X \\sim \\text{Bin}(4, 1/2)$ across the whole real line:\\n\\n- For $x = -2, -0.01$: no support values are $\\le x$, so $F_X(x) = 0$.\\n- For $x = 0, 0.5, 0.99$: only $0 \\le x$, so $F_X(x) = P(X=0) = \\frac{1}{16} = 0.0625$.\\n- For $x = 1, 1.5, 1.99$: values $0, 1 \\le x$, so $F_X(x) = \\frac{1}{16} + \\frac{4}{16} = \\frac{5}{16} = 0.3125$.\\n- For $x = 2, 2.5, 2.99$: values $0, 1, 2 \\le x$, so $F_X(x) = \\frac{5}{16} + \\frac{6}{16} = \\frac{11}{16} = 0.6875$.\\n- For $x = 3, 3.5, 3.99$: values $0, 1, 2, 3 \\le x$, so $F_X(x) = \\frac{11}{16} + \\frac{4}{16} = \\frac{15}{16} = 0.9375$.\\n- For $x = 4, 4.5, 10$: all values $0, 1, 2, 3, 4 \\le x$, so $F_X(x) = \\frac{15}{16} + \\frac{1}{16} = 1$.\\n\\nNow compare the value just before each point with the value at the point:\\n- At $x = 0$: $F_X(-0.01) = 0$, $F_X(0) = 1/16 \\implies$ jump $= 1/16 - 0 = 1/16 = P(X=0)$.\\n- At $x = 1$: $F_X(0.99) = 1/16$, $F_X(1) = 5/16 \\implies$ jump $= 5/16 - 1/16 = 4/16 = P(X=1)$.\\n- At $x = 2$: $F_X(1.99) = 5/16$, $F_X(2) = 11/16 \\implies$ jump $= 11/16 - 5/16 = 6/16 = P(X=2)$.\\n- At $x = 3$: $F_X(2.99) = 11/16$, $F_X(3) = 15/16 \\implies$ jump $= 15/16 - 11/16 = 4/16 = P(X=3)$.\\n- At $x = 4$: $F_X(3.99) = 15/16$, $F_X(4) = 1 \\implies$ jump $= 1 - 15/16 = 1/16 = P(X=4)$.\\n- At a non-integer like $x = 1.5$: $F_X(1.49) = 5/16$, $F_X(1.5) = 5/16 \\implies$ jump $= 0 = P(X=1.5)$.\\n\\nPlotting these points produces a staircase with horizontal segments on $(-\\infty, 0), [0, 1), [1, 2), [2, 3), [3, 4), [4, \\infty)$, an open circle at the bottom of each jump (left limit), and a solid dot at the top of each jump (value at the integer).",
+   "why": "Checking values just below, at, and between the integers shows both the exact geometry of the staircase graph and the exact jump size at every point."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R3"
+   ],
+   "see": "For $X \\sim \\text{Bin}(4, 1/2)$, $F_X(x)$ is the running sum of all PMF bars at support values $\\le x$; its graph is a step function that stays completely flat on regions outside the support and jumps upward at each support point $k \\in \\{0, 1, 2, 3, 4\\}$ by a height equal to $P(X = k)$, with the solid dot at the top of each jump.",
+   "why": "Moving $x$ across values that $X$ can never take adds no new probability so the graph must stay flat, whereas if the graph did not jump by $P(X = k)$ right at a support point $k$, that probability mass would either be missing or counted at the wrong place."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "The graph of $F_X$ for $X \\sim \\text{Bin}(4, 1/2)$ is the right-continuous step function given by\\n$$F_X(x) = \\begin{cases} 0 & x < 0, \\\\ 1/16 & 0 \\le x < 1, \\\\ 5/16 & 1 \\le x < 2, \\\\ 11/16 & 2 \\le x < 3, \\\\ 15/16 & 3 \\le x < 4, \\\\ 1 & x \\ge 4, \\end{cases}$$\\nwith flat horizontal steps on each interval, hollow (open) circles at $(0, 0), (1, 1/16), (2, 5/16), (3, 11/16), (4, 15/16)$, and solid (closed) dots at $(0, 1/16), (1, 5/16), (2, 11/16), (3, 15/16), (4, 1)$."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "For any discrete random variable $X$ with PMF $p_X$, the PMF and CDF contain the exact same information and convert back and forth as follows:\\n- **PMF to CDF**: $F_X(x) = P(X \\le x) = \\sum_{t \\le x} p_X(t)$, summing over all values $t$ in the support of $X$ with $t \\le x$.\\n- **CDF to PMF**: $p_X(x) = F_X(x) - \\lim_{t \\to x^-} F_X(t)$ is the height of the jump in $F_X$ at $x$ (which equals $0$ on flat regions outside the support). In particular, when $X$ is integer-valued, $p_X(k) = F_X(k) - F_X(k - 1)$ for every integer $k$.\\nThus a discrete distribution can be specified equivalently by its PMF, its CDF, or its story."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C1",
+    "C3"
+   ],
+   "we can": "Compare the CDFs of $U$ and $X \\sim \\text{Bin}(4, 1/2)$ side by side—and also test unbounded discrete random variables whose values go on forever—to spot the general properties that every CDF must satisfy."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": "I2",
+   "work": "Let's check how $F_U$ and $F_X$ ($X \\sim \\text{Bin}(4, 1/2)$) behave as $x$ increases and when we zoom in on a point $a$ from both sides:\\n\\n1. **Ordering as $x$ increases**:\\n   - For $U$: $F_U(-1) = 0 \\le F_U(0.2) = 0.2 \\le F_U(0.8) = 0.8 \\le F_U(3) = 1$.\\n   - For $X$: $F_X(-1) = 0 \\le F_X(0.5) = 1/16 \\le F_X(0.9) = 1/16 \\le F_X(2) = 11/16 \\le F_X(5) = 1$.\\n\\n2. **Zooming in on a jump point $a = 2$ for $X$** (where $F_X(2) = 11/16$):\\n   - From the left: $F_X(1.9) = 5/16$, $F_X(1.99) = 5/16$, $F_X(1.999) = 5/16 \\to 5/16 \\ne F_X(2)$. Notice $F_X(2) - F_X(2 - 10^{-n}) = P(2 - 10^{-n} < X \\le 2) = 6/16$ because the intervals $(1.9, 2] \\supseteq (1.99, 2] \\supseteq \\cdots$ shrink down to $\\{2\\}$, not $\\emptyset$.\\n   - From the right: $F_X(2.1) = 11/16$, $F_X(2.01) = 11/16$, $F_X(2.001) = 11/16 \\to 11/16 = F_X(2)$. Here $(2, 2.1] \\supseteq (2, 2.01] \\supseteq \\cdots$ shrinks to $\\emptyset$ (and already contains no integers once $x < 3$).\\n\\n3. **Zooming in on a non-integer $a = 2.9$ for $X$**:\\n   - Since $X$ only takes integer values, $F_X(x) = P(X \\le \\lfloor x \\rfloor)$. So $F_X(2.9) = F_X(2) = 11/16$, and for any $0 < b < 0.1$ we have $2.9 + b < 3$, so $F_X(2.9 + b) = F_X(2) = 11/16 = F_X(2.9)$.\\n\\n4. **Zooming in on $a = 0.5$ for $U$** (where $F_U(0.5) = 0.5$):\\n   - From the right: $F_U(0.51) = 0.51$, $F_U(0.501) = 0.501$, $F_U(0.5001) = 0.5001 \\to 0.5 = F_U(0.5)$. The differences $F_U(0.5 + 10^{-n}) - F_U(0.5) = P(0.5 < U \\le 0.5 + 10^{-n}) = 10^{-n} \\to 0$ as $(0.5, 0.5 + 10^{-n}]$ shrinks to $\\emptyset$.",
+   "why": "Testing increasing inputs and zooming in from the left and right on both a discrete jump and a smooth point shows which continuity and ordering properties survive across all CDFs."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": "I2",
+   "work": "Both $F_U$ and $F_X$ actually reach $0$ and $1$ at finite $x$. To see what happens in general at the extremes, let's test an unbounded discrete r.v. $Y$ with $P(Y = n) = (1/2)^{n+1}$ for $n = 0, 1, 2, \\dots$ (a valid PMF since $\\sum_{n=0}^{\\infty} (1/2)^{n+1} = 1$), as well as its reflection $-Y$ (supported on $0, -1, -2, \\dots$):\\n\\n- For $Y$:\\n  - $F_Y(-10) = 0$, $F_Y(-1) = 0$, $F_Y(-0.001) = 0$.\\n  - $F_Y(0) = 1/2 = 0.5$.\\n  - $F_Y(1) = 1/2 + 1/4 = 3/4 = 0.75$.\\n  - $F_Y(4.9) = F_Y(4) = \\sum_{n=0}^{4} (1/2)^{n+1} = 1 - (1/2)^5 = 31/32 = 0.96875$.\\n  - $F_Y(9.3) = F_Y(9) = 1 - (1/2)^{10} = 1023/1024 \\approx 0.99902$.\\n  - In general, for $x \\ge 0$, $F_Y(x) = \\sum_{n=0}^{\\lfloor x \\rfloor} P(Y = n) = 1 - (1/2)^{\\lfloor x \\rfloor + 1}$, which increases toward $1$ as $x \\to \\infty$ without ever reaching $1$ at any finite $x$.\\n\\n- For $-Y$:\\n  - $F_{-Y}(0) = P(-Y \\le 0) = 1$.\\n  - $F_{-Y}(-1) = P(Y \\ge 1) = 1/2 = 0.5$.\\n  - $F_{-Y}(-4) = P(Y \\ge 4) = 1/16 = 0.0625$.\\n  - $F_{-Y}(-10) = P(Y \\ge 10) = 1/1024 \\approx 0.00098$.\\n  - As $x \\to -\\infty$, the events $\\{-Y \\le -n\\}$ shrink down to $\\emptyset$ and $F_{-Y}(-n) = (1/2)^n \\to 0$, without ever reaching $0$ at any finite $x$.",
+   "why": "Testing unbounded random variables checks whether $0$ and $1$ are always reached at finite points or only approached in the limit as $x \\to \\pm\\infty$."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R4",
+    "R5"
+   ],
+   "see": "Across all four examples ($U$, $\\text{Bin}(4, 1/2)$, $Y$, and $-Y$), whenever $x_1 \\le x_2$, we always have $F(x_1) \\le F(x_2)$: the CDF can stay flat on some intervals, but it never decreases.",
+   "why": "Raising the cutoff from $x_1$ to $x_2$ can only include more possible outcomes, because if $F$ ever dropped downward, the interval $(x_1, x_2]$ between them would have to have negative probability."
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "from": [
+    "R4"
+   ],
+   "see": "At every point $a$—including jump points like $a = 2$ for $\\text{Bin}(4, 1/2)$ where the left-hand limit misses $F_X(a)$—approaching $a$ from the right always converges to $F(a)$, because the interval $(a, x]$ shrinks to $\\emptyset$ as $x \\to a^+$ (and for integer-valued $X$, $F_X(x) = F_X(\\lfloor x \\rfloor)$ is actually constant immediately to the right of $a$).",
+   "why": "Approaching $a$ from the right shrinks the extra interval $(a, x]$ down to nothing, whereas if $F(x)$ did not meet $F(a)$ from the right there would have to be a positive chunk of probability trapped inside an arbitrarily tiny interval containing no point at all."
+  },
+  {
+   "id": "O5",
+   "kind": "observation",
+   "from": [
+    "R5"
+   ],
+   "see": "As $x \\to -\\infty$, $F(x)$ approaches $0$, and as $x \\to \\infty$, $F(x)$ approaches $1$; sometimes $0$ or $1$ is hit at a finite cutoff (as for $U$ and $\\text{Bin}(4, 1/2)$), and sometimes it is only approached asymptotically (as for $Y$ at $+\\infty$ and $-Y$ at $-\\infty$).",
+   "why": "Every outcome of $X$ is a finite real number, so if $F(x)$ did not approach $1$ as $x \\to \\infty$ or $0$ as $x \\to -\\infty$, some positive probability would be lost at infinity instead of landing on the real line."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "**Property 1 (Increasing / non-decreasing):** Every CDF $F$ satisfies $x_1 \\le x_2 \\implies F(x_1) \\le F(x_2)$.\\n*Proof:* If $x_1 \\le x_2$, then the event $\\{X \\le x_1\\}$ is a subset of the event $\\{X \\le x_2\\}$ (equivalently, $F(x_2) - F(x_1) = P(x_1 < X \\le x_2) \\ge 0$), so $F(x_1) = P(X \\le x_1) \\le P(X \\le x_2) = F(x_2)$."
+  },
+  {
+   "id": "C5",
+   "kind": "conclusion",
+   "from": [
+    "O4"
+   ],
+   "so": "**Property 2 (Right-continuous):** Every CDF $F$ satisfies $F(a) = \\lim_{x \\to a^+} F(x)$ for every $a \\in \\mathbb{R}$.\\n*Proof:* For a discrete r.v. $X$ taking values in $\\{0, 1, 2, \\dots\\}$, we have $F(x) = P(X \\le \\lfloor x \\rfloor)$, so $F(a + b) = F(a)$ for every $b > 0$ small enough that $a + b < \\lfloor a \\rfloor + 1$; hence $\\lim_{x \\to a^+} F(x) = F(a)$. More generally, for any r.v. $X$ and any decreasing sequence $x_n \\downarrow a$, the events $B_n = \\{a < X \\le x_n\\}$ are nested ($B_1 \\supseteq B_2 \\supseteq \\cdots$) with $\\bigcap_{n=1}^{\\infty} B_n = \\emptyset$, so by continuity of probability $F(x_n) - F(a) = P(B_n) \\to P(\\emptyset) = 0$. Since $F$ is increasing, it follows that $\\lim_{x \\to a^+} F(x) = F(a)$."
+  },
+  {
+   "id": "C6",
+   "kind": "conclusion",
+   "from": [
+    "O5"
+   ],
+   "so": "**Property 3 (Limits at $\\pm\\infty$):** Every CDF $F$ satisfies $\\lim_{x \\to -\\infty} F(x) = 0$ and $\\lim_{x \\to \\infty} F(x) = 1$.\\n*Proof:* For a discrete r.v. $X$ taking values in $\\{0, 1, 2, \\dots\\}$, we have $F(x) = 0$ for all $x < 0$ (so $\\lim_{x \\to -\\infty} F(x) = 0$) and $\\lim_{x \\to \\infty} F(x) = \\lim_{x \\to \\infty} \\sum_{n=0}^{\\lfloor x \\rfloor} P(X = n) = \\sum_{n=0}^{\\infty} P(X = n) = 1$. More generally, for any r.v. $X$, since $F$ is increasing it suffices to take integer limits: the events $A_n = \\{X \\le n\\}$ satisfy $A_1 \\subseteq A_2 \\subseteq \\cdots$ with $\\bigcup_{n=1}^{\\infty} A_n = S$, so $F(n) = P(A_n) \\to P(S) = 1$; and the events $D_n = \\{X \\le -n\\}$ satisfy $D_1 \\supseteq D_2 \\supseteq \\cdots$ with $\\bigcap_{n=1}^{\\infty} D_n = \\emptyset$, so $F(-n) = P(D_n) \\to P(\\emptyset) = 0$."
+  }
+ ],
+ "prompt": "L6",
+ "shape_problems": []
+}

@@ -1,0 +1,59 @@
+{
+ "issues": [
+  {
+   "step": 2,
+   "quote": "Color $1$ dies shielded; keeping all blocks costs $O(n^2)$.",
+   "type": "asserted",
+   "question": "Why does keeping all blocks cost $O(n^2)$ when no update algorithm has been designed yet? Even keeping only exposed blocks can leave up to $n$ entries on the stack, so dropping shielded blocks alone does not explain how we avoid $O(n^2)$."
+  },
+  {
+   "step": 3,
+   "quote": "Suppose a barrier of lifetime $y$ separates an earlier color-$c$ run of lifetime $x$ from $R$:\n- **$y > \\min(x, z)$:** If $y > z$, $R$ dies before $y$ (leaving a gap if $x > y$). If $y > x$, the earlier run dies shielded. No merge.",
+   "type": "jump",
+   "question": "Step 2 established that stack entries have strictly decreasing lifetimes, so any barrier to the right of $(c, x)$ on the stack already has $y < x$. Why are we analyzing $y > x$ and $y = x$ here—are we suddenly talking about raw blocks rather than stack entries?"
+  },
+  {
+   "step": 3,
+   "quote": "$R$ loses $y$ copies by second $y$, pauses behind $c$ for $x - y$ seconds until $x$, then loses $z - y$ copies, dying at $x + z - y$.",
+   "type": "asserted",
+   "question": "Why does $R$ necessarily lose all $z - y$ remaining copies after second $x$ and die at $x + z - y$? If there is another color-$c$ run deeper on the stack, $R$ could pause again; this silently assumes there are no deeper runs."
+  },
+  {
+   "step": 3,
+   "quote": "If $y = z < x$, $R$ and the barrier die at $z$, handing off with zero gap to $x = x + z - y$.",
+   "type": "why",
+   "question": "Step 3 asked for $R$'s lifetime, which here is $z$, not $x$. Why is it safe to treat the merged color-$c$ run as having lifetime $x$ without later steps mistakenly thinking $R$ is still alive at second $x$?"
+  },
+  {
+   "step": 4,
+   "quote": "Pop it and set $y = \\max(y, l_{\\text{top}})$.",
+   "type": "why",
+   "question": "What does $y$ represent inside the loop, and why do we take $\\max(y, l_{\\text{top}})$ instead of just $y = l_{\\text{top}}$? Since we scan from top to bottom where lifetimes strictly increase, isn't $l_{\\text{top}}$ always strictly greater than the previous $y$?"
+  },
+  {
+   "step": 5,
+   "quote": "Either way, pop it, set $l_{\\text{new}} = l_{\\text{top}} + l - y$, keep $y$, and continue.",
+   "type": "why",
+   "question": "In the $y = l$ case, our block is already dead at second $y$. Why is it safe to continue the loop instead of stopping immediately? The text even writes 'if $l_{\\text{next}} \\le l_{\\text{new}}$' right afterward without pointing out that $l_{\\text{new}} = l_{\\text{top}} < l_{\\text{next}}$ forces the loop to stop."
+  },
+  {
+   "step": 6,
+   "quote": "By (1), no prior pop had color $c$, so $y = T = l_{j+1}$—the exact tail max by (3), with $y < l_j$ and $y \\le l$.",
+   "type": "wrong",
+   "question": "Saying 'no prior pop had color $c$' is false in chained merges—for example, in Step 5's example $(4,0),(3,1),(2,0),(1,1),(3,0)$, entry $(0,2)$ was popped with color $0$ before reaching $(0,4)$. Invariant (1) only guarantees that the immediately prior pop (if any) did not have color $c$."
+  },
+  {
+   "step": 6,
+   "quote": "Pushing $(c, l)$ ($r_{m+1} = i$) preserves (1) ($m = 0$ or $c_m \\neq c, l_m > l$), (2) ($c$ covers $[1, l]$ via $d_i = l$ or zero-gap handoff at $d_i = y$), and (3) (popped entries are $\\le l$, giving $\\max(l_{m+1}^{\\text{old}}, d_i) = l$, and $d_i \\le l < l_m \\le l_{j+1}$ for $j < m$).",
+   "type": "jump",
+   "question": "Neither $d_i$ nor $m$ is defined anywhere in the explanation, and 'entry $j$ ends at block $r_j$' is never clarified. Even inferring that $d_i$ is block $i$'s actual lifetime and $m$ is the remaining stack size, the proof never deduces $d_i = l$ (or $d_i = y$ when $y = l$) from $l = a_i + P(T)$, nor verifies that $c_m$ still covers $(l, l_m]$ with no gap."
+  },
+  {
+   "step": 6,
+   "quote": "Without (3), $y = 3$ at step $6$ isn't proved to dominate it; summing barriers ($1 + 3 = 4$) gives $5 + 4 - 4 = 5$, not $6$.",
+   "type": "why",
+   "question": "Why is Invariant (3) needed at all? The loop proof of $l_{\\text{new}} = a_i + P(l_j)$ only uses Invariants (1) and (2) (the right-edge schedule), never (3); once (2) guarantees color $0$ holds the edge on $(3, 5]$, why do we need a separate invariant to say $y = 3$ dominates popped block $3$?"
+  }
+ ],
+ "overall": "The explanation builds the intuition and monotonic-stack algorithm clearly, and all worked numerical examples check out. However, Step 3 blurs isolated three-block cases with general stack runs (assuming no deeper merges and discussing $y \\ge x$ cases that cannot occur on the stack), and Steps 4–5 leave $y$'s role and the safety of continuing after a $y = l$ zero-gap handoff under-explained. Step 6 is the weakest part: it contains a false claim ('no prior pop had color $c$'), introduces undefined notation ($d_i$, $m$), asserts the link between $l$ and $d_i$ without proof, and treats Invariant (3) as essential even though the induction only relies on Invariants (1) and (2)."
+}
