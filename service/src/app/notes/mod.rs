@@ -22,6 +22,7 @@ pub enum Anchor {
     },
     Explanation {
         explanation_id: i64,
+        lesson_idx: Option<usize>,
         step_idx: Option<usize>,
     },
 }

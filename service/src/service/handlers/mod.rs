@@ -19,6 +19,7 @@ pub mod get_context;
 pub mod get_dialogue;
 pub mod get_dialogue_location;
 pub mod get_explanation;
+pub mod get_explanation_material;
 pub mod get_folders;
 pub mod get_journey;
 pub mod get_next_dialogue;

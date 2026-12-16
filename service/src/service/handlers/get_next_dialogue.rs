@@ -47,6 +47,7 @@ fn seed_reference(kind: ReferenceKind, parent_id: i64) -> Result<(ArtifactRefere
             Ok((
                 ArtifactReference::Explanation {
                     explanation_id: parent_id,
+                    lesson_idx: progress.lesson_idx,
                     step_idx: progress.step_idx,
                 },
                 progress.is_complete,

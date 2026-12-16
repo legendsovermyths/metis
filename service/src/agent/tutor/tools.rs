@@ -15,7 +15,7 @@ use crate::{
     app::dialogue::Dialogue,
     error::{MetisError, Result},
     llm_client::tool::{Parameter, Tool},
-    utils::narrator::{load_explanation_material, load_topic_content},
+    utils::narrator::{load_lesson_brief, load_topic_content},
 };
 
 pub struct FetchMoreDialoguesTool;
@@ -109,9 +109,13 @@ impl Tool for FetchReferenceMaterialTool {
                         ))?;
                 load_topic_content(&artifacts.chapter_dir, &topic.name)
             }
-            ArtifactReference::Explanation { explanation_id, .. } => {
+            ArtifactReference::Explanation {
+                explanation_id,
+                lesson_idx,
+                ..
+            } => {
                 let artifacts = Repository::<ExplanationArtifacts>::find_by_id(explanation_id)?;
-                load_explanation_material(&artifacts.read().explanation_directory)
+                load_lesson_brief(&artifacts.read().explanation_directory, *lesson_idx)
             }
             ArtifactReference::None => {
                 return Ok(json!({

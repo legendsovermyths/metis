@@ -1,4 +1,10 @@
-import type { BackgroundTask, NodeCounts, NodeStatus, TaskDetail } from "@/lib/service";
+import type {
+  BackgroundTask,
+  ExplanationSource,
+  NodeCounts,
+  NodeStatus,
+  TaskDetail,
+} from "@/lib/service";
 
 /** How each task type reads in the scriptorium: a byline kind, a verb, and an identity glyph. */
 export const TASK_KINDS: Record<string, { kind: string; action: string; glyph: string }> = {
@@ -22,8 +28,12 @@ const NODE_STAGES: Record<string, { label: string; phrase: string; each?: string
   extract_topics: { label: "Find topics", phrase: "finding the topics" },
   generate_journey: { label: "Chart arcs", phrase: "charting the arcs" },
   create_topic_map: { label: "Draw topic map", phrase: "drawing the topic map" },
-  load_material: { label: "Gather material", phrase: "gathering the material" },
-  discover: { label: "Discover", phrase: "tracing the discovery" },
+  load_problem: { label: "Gather problem", phrase: "reading the problem" },
+  load_document: { label: "Read document", phrase: "reading the document" },
+  outline: { label: "Outline", phrase: "outlining the material" },
+  write: { label: "Write", phrase: "writing the material", each: "writing section {n}" },
+  plan: { label: "Pose lessons", phrase: "posing the lessons" },
+  discover: { label: "Discover", phrase: "tracing the discovery", each: "tracing lesson {n}" },
   draft: { label: "Narrate", phrase: "writing the passage", each: "writing passage {n}" },
   curate: { label: "Lay out board", phrase: "laying out the board", each: "laying out board {n}" },
   illustrate: { label: "Illustrate", phrase: "drawing the figure", each: "drawing figure {n}" },
@@ -120,7 +130,7 @@ function num(v: unknown): number | null {
 
 type DraftReference =
   | { Journey: { journey_id: number; arc_idx: number; topic_idx: number } }
-  | { Explanation: { explanation_id: number; step_idx: number } };
+  | { Explanation: { explanation_id: number; lesson_idx: number; step_idx: number } };
 
 export function taskSubject(
   task: Pick<BackgroundTask, "name" | "params">,
@@ -141,8 +151,15 @@ export function taskSubject(
       };
     }
     case "create_explanation": {
-      const pid = num(params.problem_resource_id);
-      const problem = pid != null ? lookup.resource(pid) : undefined;
+      const source = params.source as ExplanationSource | undefined;
+      if (source?.kind === "topic") {
+        return { title: source.topic || "A new concept", detail: "writing the concept", link: null };
+      }
+      if (source?.kind === "document") {
+        const doc = lookup.resource(source.resource_id);
+        return { title: doc || "A new concept", detail: "studying the document", link: null };
+      }
+      const problem = source ? lookup.resource(source.problem_resource_id) : undefined;
       return { title: problem || "A new problem", detail: kind.action, link: null };
     }
     case "draft_dialogue": {
@@ -150,10 +167,10 @@ export function taskSubject(
       const ref = params.dialogue_reference as DraftReference | undefined;
       const passages = count != null ? `${count} ${count === 1 ? "passage" : "passages"}` : "passages";
       if (ref && typeof ref === "object" && "Explanation" in ref) {
-        const { explanation_id: id, step_idx } = ref.Explanation;
+        const { explanation_id: id, lesson_idx, step_idx } = ref.Explanation;
         return {
           title: lookup.explanation(id) || "An explanation",
-          detail: `drafting ${passages} from step ${step_idx + 1}`,
+          detail: `drafting ${passages} from lesson ${lesson_idx + 1}, step ${step_idx + 1}`,
           link: `/explanations/${id}`,
         };
       }

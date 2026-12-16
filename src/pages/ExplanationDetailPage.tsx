@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
   explanationCounts,
-  explanationSteps,
   getExplanation,
+  lessonSteps,
   nodeHeadline,
   teachingInit,
   type ExplanationRow,
@@ -17,6 +17,7 @@ import { MathInline, MathMarkdown, PROSE_CLASSES } from "@/lib/markdown";
 import { DiscoveryMap } from "@/components/explanation/DiscoveryMap";
 import { DiscoveryNodeCard } from "@/components/explanation/DiscoveryNodeCard";
 import { KindLegend, KindMark } from "@/components/explanation/KindMark";
+import { MaterialSheet } from "@/components/explanation/MaterialSheet";
 import {
   KIND_LABEL,
   PROBLEM_ID,
@@ -24,6 +25,7 @@ import {
   indexDiscovery,
   sourcesOf,
   stepStates,
+  walkedIn,
 } from "@/components/explanation/discovery";
 
 type View = "route" | "map";
@@ -39,6 +41,7 @@ export default function ExplanationDetailPage() {
   const [view, setView] = useState<View>("route");
   const [openStep, setOpenStep] = useState<string | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
+  const [lessonPick, setLessonPick] = useState<number | null>(null);
 
   useEffect(() => {
     if (!Number.isFinite(numericId)) {
@@ -54,7 +57,9 @@ export default function ExplanationDetailPage() {
       .finally(() => setLoading(false));
   }, [numericId]);
 
-  const steps = row ? explanationSteps(row.explanation) : [];
+  const lessons = row?.explanation.lessons ?? [];
+  const multi = lessons.length > 1;
+  const concept = !!row && row.explanation.source !== "problem";
   const { completed: completedSteps, total: totalSteps } = row
     ? explanationCounts(row)
     : { completed: 0, total: 0 };
@@ -63,14 +68,27 @@ export default function ExplanationDetailPage() {
 
   const glyph = useMemo(() => (row ? journeyGlyph(row.id) : ""), [row]);
 
-  const currentId = !allDone && row ? (row.explanation.order[completedSteps] ?? null) : null;
-  const index = useMemo(() => (row ? indexDiscovery(row.explanation) : null), [row]);
+  const readingLesson = row && !row.progress.is_complete ? row.progress.lesson_idx : 0;
+  const lessonIdx = Math.min(lessonPick ?? readingLesson, Math.max(lessons.length - 1, 0));
+  const lesson = lessons[lessonIdx];
+  const steps = useMemo(() => (lesson ? lessonSteps(lesson) : []), [lesson]);
+  const walked = row && lesson ? walkedIn(row.progress, lessonIdx, lesson) : 0;
+  const lessonDone = !!lesson && lesson.order.length > 0 && walked >= lesson.order.length;
+  const isHere = !!row && !row.progress.is_complete && row.progress.lesson_idx === lessonIdx;
+  const currentId = isHere && lesson ? (lesson.order[walked] ?? null) : null;
+  const index = useMemo(() => (lesson ? indexDiscovery(lesson) : null), [lesson]);
   const states = useMemo(
-    () => (row ? stepStates(row.explanation, completedSteps, allDone, currentId) : new Map()),
-    [row, completedSteps, allDone, currentId],
+    () => (lesson ? stepStates(lesson, walked, lessonDone, currentId) : new Map()),
+    [lesson, walked, lessonDone, currentId],
   );
-  const selectedId = picked ?? currentId ?? row?.explanation.order[0] ?? null;
+  const selectedId = picked ?? currentId ?? lesson?.order[0] ?? null;
   const selectedNode = selectedId && index ? index.byId.get(selectedId) : undefined;
+
+  const chooseLesson = (i: number) => {
+    setLessonPick(i);
+    setOpenStep(null);
+    setPicked(null);
+  };
 
   const handleContinue = async () => {
     if (starting) return;
@@ -105,7 +123,12 @@ export default function ExplanationDetailPage() {
     );
   }
 
-  const title = row.title || "Untitled explanation";
+  const title = row.title || (concept ? "Untitled concept" : "Untitled explanation");
+  const progressLabel = multi
+    ? allDone
+      ? `${lessons.length} lessons walked`
+      : `lesson ${row.progress.lesson_idx + 1} of ${lessons.length}`
+    : `step ${completedSteps} of ${totalSteps}`;
 
   const continueButton = (
     <Button
@@ -167,7 +190,9 @@ export default function ExplanationDetailPage() {
             {glyph}
           </span>
 
-          <p className="label-whisper text-text-tertiary mb-4 relative z-10">A worked problem</p>
+          <p className="label-whisper text-text-tertiary mb-4 relative z-10">
+            {concept ? "A concept" : "A worked problem"}
+          </p>
           <h1 className="display-hero text-4xl md:text-5xl text-foreground leading-tight mb-0 relative z-10">
             {title}
           </h1>
@@ -176,11 +201,26 @@ export default function ExplanationDetailPage() {
             style={{ backgroundColor: "hsl(var(--amber))", transformOrigin: "left" }}
           />
           <p className="font-display italic text-base text-text-secondary leading-relaxed relative z-10 max-w-md">
-            The route from first grasp to the applied result, worked one step at a time.
+            {concept
+              ? "Each lesson is a question; each answer, an idea you find for yourself."
+              : "The route from first grasp to the applied result, worked one step at a time."}
           </p>
           <p className="label-whisper text-text-tertiary tabular-nums relative z-10 mt-3">
+            {multi && `${lessons.length} lessons · `}
             {totalSteps > 0 ? `${totalSteps} ${totalSteps === 1 ? "step" : "steps"}` : "no steps yet"}
           </p>
+          {concept && (
+            <MaterialSheet
+              explanationId={row.id}
+              title={title}
+              trigger={
+                <button className="group relative z-10 mt-5 inline-flex items-center gap-1.5 font-display text-sm italic text-text-secondary transition-colors hover:text-foreground">
+                  Read the material
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+                </button>
+              }
+            />
+          )}
         </header>
 
         {/* Verso action — the spread's title page carries progress + CTA;
@@ -189,7 +229,7 @@ export default function ExplanationDetailPage() {
           <div className="mt-2 hidden animate-blur-in spread:block">
             <div className="mb-4 flex items-baseline gap-3">
               <span className="font-display italic text-xs text-text-tertiary tabular-nums">
-                step {completedSteps} of {totalSteps}
+                {progressLabel}
               </span>
               <div className="relative h-px flex-1 overflow-hidden bg-border/30">
                 {totalSteps > 0 && (
@@ -207,7 +247,7 @@ export default function ExplanationDetailPage() {
         {view === "map" && selectedNode && index && (
           <DiscoveryNodeCard
             node={selectedNode}
-            explanation={row.explanation}
+            lesson={lesson}
             index={index}
             states={states}
             onSelect={setPicked}
@@ -218,6 +258,72 @@ export default function ExplanationDetailPage() {
 
         {/* ── Recto: the route ── */}
         <div>
+
+        {multi && (
+          <section className="mb-14 animate-blur-in">
+            <div className="mb-1 flex items-baseline gap-4">
+              <span className="label-whisper text-text-tertiary">The Lessons</span>
+              <div className="h-px flex-1 bg-border/30" />
+              <span className="label-whisper text-text-tertiary tabular-nums">
+                {lessons.length} questions
+              </span>
+            </div>
+            <ol>
+              {lessons.map((l, i) => {
+                const w = walkedIn(row.progress, i, l);
+                const done = l.order.length > 0 && w >= l.order.length;
+                const here = !row.progress.is_complete && row.progress.lesson_idx === i;
+                const chosen = i === lessonIdx;
+                return (
+                  <li key={i} className="border-b border-border/15 last:border-0">
+                    <button
+                      type="button"
+                      onClick={() => chooseLesson(i)}
+                      aria-current={chosen ? "true" : undefined}
+                      className="group flex w-full items-baseline gap-4 py-4 text-left"
+                    >
+                      <span
+                        className={cn(
+                          "w-6 shrink-0 font-display italic tabular-nums transition-colors",
+                          chosen ? "text-amber" : "text-text-tertiary group-hover:text-foreground",
+                        )}
+                      >
+                        {i + 1}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span
+                          className={cn(
+                            "block font-display text-[1.05rem] italic leading-snug transition-colors",
+                            chosen ? "text-foreground" : "text-foreground/75 group-hover:text-foreground",
+                          )}
+                        >
+                          <MathInline>{l.title}</MathInline>
+                        </span>
+                        {chosen && l.question && (
+                          <span className="mt-2 block font-display text-sm italic leading-relaxed text-text-secondary animate-blur-in">
+                            <MathInline>{l.question}</MathInline>
+                          </span>
+                        )}
+                      </span>
+                      <span className="shrink-0 font-display text-[11px] italic tabular-nums text-text-tertiary">
+                        {here ? (
+                          <span className="text-amber">you are here</span>
+                        ) : done ? (
+                          <span className="inline-flex items-center gap-1">
+                            <Check className="h-3 w-3" style={{ color: "hsl(var(--amber))", opacity: 0.7 }} />
+                            walked
+                          </span>
+                        ) : (
+                          `${l.order.length} steps`
+                        )}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        )}
 
         {steps.length === 0 ? (
           <p className="mt-4 font-display italic text-sm text-text-secondary animate-blur-in">
@@ -243,16 +349,17 @@ export default function ExplanationDetailPage() {
               ))}
               <div className="h-px flex-1 bg-border/30" />
               <span className="label-whisper text-text-tertiary tabular-nums">
-                {completedSteps}/{totalSteps} steps
+                {multi && `lesson ${lessonIdx + 1} · `}
+                {walked}/{steps.length} steps
               </span>
             </div>
 
             {view === "route" && (
-              <div key="route" className="relative mt-4 animate-fade-in">
+              <div key={`route-${lessonIdx}`} className="relative mt-4 animate-fade-in">
                 <div className="absolute left-[4px] top-3 bottom-3 w-px bg-border/25" />
 
                 {steps.map((step, i) => {
-                  const done = i < completedSteps || allDone;
+                  const done = i < walked || lessonDone;
                   const current = step.id === currentId;
                   const state = current ? "current" : done ? "done" : "ahead";
                   const open = done && openStep === step.id;
@@ -344,14 +451,14 @@ export default function ExplanationDetailPage() {
             )}
 
             {view === "map" && index && (
-              <div key="map" className="mt-6 animate-fade-in">
+              <div key={`map-${lessonIdx}`} className="mt-6 animate-fade-in">
                 <p className="mb-5 max-w-lg font-display text-sm italic leading-relaxed text-text-tertiary">
                   The discovery as it was found — each step drawn from the ones above it. Choose any step to
                   read it closely.
                 </p>
                 <div className="rounded-xl border border-border/30 bg-card/30 p-4 shadow-soft md:p-6">
                   <DiscoveryMap
-                    explanation={row.explanation}
+                    lesson={lesson}
                     states={states}
                     selected={selectedId}
                     onSelect={setPicked}
@@ -363,7 +470,7 @@ export default function ExplanationDetailPage() {
                 {selectedNode && (
                   <DiscoveryNodeCard
                     node={selectedNode}
-                    explanation={row.explanation}
+                    lesson={lesson}
                     index={index}
                     states={states}
                     onSelect={setPicked}
@@ -394,7 +501,7 @@ export default function ExplanationDetailPage() {
           </div>
           <div className="mx-auto flex max-w-2xl items-center justify-between px-6 py-3">
             <span className="font-display italic text-xs text-text-tertiary tabular-nums">
-              step {completedSteps} of {totalSteps}
+              {progressLabel}
             </span>
             {continueButton}
           </div>

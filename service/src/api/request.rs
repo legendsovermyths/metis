@@ -73,6 +73,7 @@ pub enum ServiceRequestType {
     GetArtifact,
     GetAllExplanations,
     GetExplanation,
+    GetExplanationMaterial,
     DeleteExplanation,
     MoveExplanation,
     MoveJourney,

@@ -62,19 +62,32 @@ export function journeyToStudy(row: JourneyRow): StudyItem {
 
 export function explanationToStudy(row: ExplanationRow): StudyItem {
   const { completed, total } = explanationCounts(row);
+  const concept = row.explanation.source !== "problem";
+  const lessons = row.explanation.lessons.length;
   return {
     key: `explanation-${row.id}`,
     kind: "Explanation",
     id: row.id,
-    title: row.title || "Untitled explanation",
-    kindLabel: "Explainer",
-    subtitle: `a route of ${total} ${total === 1 ? "step" : "steps"}`,
+    title: row.title || (concept ? "Untitled concept" : "Untitled explanation"),
+    kindLabel: concept ? "Concept" : "Explainer",
+    subtitle: concept
+      ? `${lessons} ${lessons === 1 ? "lesson" : "lessons"}, ${total} ${total === 1 ? "step" : "steps"}`
+      : `a route of ${total} ${total === 1 ? "step" : "steps"}`,
     folderId: row.folder_id ?? null,
     createdAt: row.created_at,
     completed,
     total,
-    segments: Array.from({ length: Math.max(total, 0) }, (_, idx) =>
+    segments: multiLessonSegments(row) ?? Array.from({ length: Math.max(total, 0) }, (_, idx) =>
       idx < completed ? 1 : 0,
     ),
   };
+}
+
+function multiLessonSegments(row: ExplanationRow): number[] | null {
+  const { lessons } = row.explanation;
+  if (lessons.length < 2) return null;
+  const p = row.progress;
+  return lessons.map((l, i) =>
+    p.is_complete || i < p.lesson_idx ? 1 : i === p.lesson_idx && l.order.length ? p.step_idx / l.order.length : 0,
+  );
 }

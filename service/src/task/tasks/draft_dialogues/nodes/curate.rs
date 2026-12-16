@@ -7,9 +7,9 @@ use crate::{
     task::{
         ctx::NodeCtx,
         node::TaskNode,
+        store::{has_index, indexed},
         tasks::draft_dialogues::{
             curator::{Curator, CuratorRequest},
-            has_index, indexed,
             nodes::illustrate::Illustrate,
             DialogueField, DialogueStore,
         },

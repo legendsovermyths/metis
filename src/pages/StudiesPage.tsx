@@ -354,7 +354,11 @@ export default function StudiesPage() {
               {explanationTasks.map((task) => (
                 <PendingStudy
                   key={task.id}
-                  kindLabel="Explainer"
+                  kindLabel={
+                    (task.params.source as { kind?: string } | undefined)?.kind === "problem"
+                      ? "Explainer"
+                      : "Concept"
+                  }
                   title={taskSubject(task, lookup).title}
                   fallback="charting the route…"
                   task={task}

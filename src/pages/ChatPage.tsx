@@ -259,21 +259,20 @@ export default function ChatPage() {
         },
       };
     }
-    if (pending?.kind === "explainer") {
+    if (pending?.kind === "explanation") {
+      const concept = pending.source.kind !== "problem";
       return {
-        label: "Compose the explanation",
+        label: concept ? "Begin the concept" : "Compose the explanation",
         disabled: false,
         onClick: async () => {
           try {
-            await createExplanation(
-              pending.problem_resource_id,
-              pending.solution_resource_id,
-              pending.notes,
-            );
+            await createExplanation(pending.source, pending.notes);
             await clearDone();
             await tasks.refresh();
-            toast.success("Composing your explanation", {
-              description: "Metis is charting the route. It will appear in your study.",
+            toast.success(concept ? "Composing your concept" : "Composing your explanation", {
+              description: concept
+                ? "Metis is writing the material and charting the lessons. It will appear in your study."
+                : "Metis is charting the route. It will appear in your study.",
             });
             navigate("/studies");
           } catch {
@@ -490,7 +489,7 @@ export default function ChatPage() {
             <span className="label-whisper text-text-tertiary">
               {pending?.kind === "journey"
                 ? "the path is clear"
-                : pending?.kind === "explainer"
+                : pending?.kind === "explanation"
                   ? "the thread is found"
                   : "the conversation is at rest"}
             </span>

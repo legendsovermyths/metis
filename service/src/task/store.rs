@@ -1,3 +1,5 @@
+use std::collections::BTreeMap;
+
 use serde::{de::DeserializeOwned, Serialize};
 
 use crate::{
@@ -15,6 +17,20 @@ pub fn require<T: Clone>(field: &Option<T>, name: &str) -> Result<T> {
     field
         .clone()
         .ok_or_else(|| MetisError::InternalDataError(format!("store field `{name}` is not set")))
+}
+
+pub fn indexed<T: Clone>(field: &Option<BTreeMap<usize, T>>, idx: usize, name: &str) -> Result<T> {
+    field
+        .as_ref()
+        .and_then(|map| map.get(&idx))
+        .cloned()
+        .ok_or_else(|| {
+            MetisError::InternalDataError(format!("store field `{name}` has no entry {idx}"))
+        })
+}
+
+pub fn has_index<T>(field: &Option<BTreeMap<usize, T>>, idx: usize) -> bool {
+    field.as_ref().is_some_and(|map| map.contains_key(&idx))
 }
 
 #[macro_export]
