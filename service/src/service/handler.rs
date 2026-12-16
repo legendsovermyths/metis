@@ -17,11 +17,12 @@ use crate::{
         get_all_journeys::get_all_journeys, get_all_notes::get_all_notes,
         get_all_resources::get_all_resources, get_artifact::get_artifact, get_context::get_context,
         get_dialogue::get_dialogue, get_dialogue_location::get_dialogue_location,
-        get_explanation::get_explanation, get_folders::get_folders, get_journey::get_journey,
-        get_next_dialogue::get_next_dialogue, get_task::get_task, list_tasks::list_tasks,
-        move_explanation::move_explanation, move_folder::move_folder, move_journey::move_journey,
-        move_note::move_note, rename_folder::rename_folder, retry_task::retry_task,
-        set_chat::set_chat, set_dialogue::set_dialogue, set_teaching::set_teaching,
+        get_explanation::get_explanation, get_explanation_material::get_explanation_material,
+        get_folders::get_folders, get_journey::get_journey, get_next_dialogue::get_next_dialogue,
+        get_task::get_task, list_tasks::list_tasks, move_explanation::move_explanation,
+        move_folder::move_folder, move_journey::move_journey, move_note::move_note,
+        rename_folder::rename_folder, retry_task::retry_task, set_chat::set_chat,
+        set_dialogue::set_dialogue, set_teaching::set_teaching,
         submit_user_input::submit_user_input, teaching_init::teaching_init,
         update_note::update_note,
     },
@@ -76,6 +77,10 @@ impl<'a> ServiceHandler<'a> {
         handler.register(ServiceRequestType::GetArtifact, get_artifact);
         handler.register(ServiceRequestType::GetAllExplanations, get_all_explanations);
         handler.register(ServiceRequestType::GetExplanation, get_explanation);
+        handler.register(
+            ServiceRequestType::GetExplanationMaterial,
+            get_explanation_material,
+        );
         handler.register(ServiceRequestType::DeleteExplanation, delete_explanation);
         handler.register(ServiceRequestType::MoveExplanation, move_explanation);
         handler.register(ServiceRequestType::MoveJourney, move_journey);

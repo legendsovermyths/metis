@@ -133,9 +133,10 @@ pub fn format_reference(d: &Dialogue) -> String {
     match d.reference {
         crate::app::dialogue::ArtifactReference::None => String::new(),
         crate::app::dialogue::ArtifactReference::Explanation {
-            explanation_id: _,
+            lesson_idx,
             step_idx,
-        } => format!("step {}", step_idx),
+            ..
+        } => format!("lesson {}, step {}", lesson_idx, step_idx),
         crate::app::dialogue::ArtifactReference::Journey {
             journey_id: _,
             arc_idx,

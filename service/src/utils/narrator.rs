@@ -28,6 +28,10 @@ pub fn load_topic_content(chapter_dir: &str, topic_name: &str) -> String {
     content[start_pos..end_pos].to_string()
 }
 
-pub fn load_explanation_material(explanation_dir: &str) -> String {
-    std::fs::read_to_string(format!("{}/content.md", explanation_dir)).unwrap_or_default()
+pub fn lesson_brief_path(explanation_dir: &str, lesson_idx: usize) -> String {
+    format!("{explanation_dir}/lessons/{lesson_idx}.md")
+}
+
+pub fn load_lesson_brief(explanation_dir: &str, lesson_idx: usize) -> String {
+    std::fs::read_to_string(lesson_brief_path(explanation_dir, lesson_idx)).unwrap_or_default()
 }

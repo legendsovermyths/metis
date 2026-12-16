@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Watermark } from "@/components/Watermark";
 import { useResources } from "@/context/ResourceContext";
 import { useTasks } from "@/context/TasksContext";
-import { createJourney, type Resource } from "@/lib/service";
+import { createExplanation, createJourney, type Resource } from "@/lib/service";
 import { canBuildJourney, resourceCover, resourceStructure } from "@/lib/resources";
 import { useMasthead, mastheadStyle } from "@/lib/editorial";
 import {
@@ -28,9 +28,11 @@ export default function ResourceDetailPage() {
   const [building, setBuilding] = useState(false);
   const [removing, setRemoving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  // A build the reader has asked for but not yet confirmed. `label` names what
-  // they're about to weave (the whole volume, or a single chapter).
-  const [pending, setPending] = useState<{ chapterId: number | null; label: string } | null>(null);
+  // A build the reader has asked for but not yet confirmed: a journey through a
+  // chapter, or a concept on a document. `label` names what they're about to build.
+  const [pending, setPending] = useState<
+    { kind: "journey"; chapterId: number; label: string } | { kind: "concept"; label: string } | null
+  >(null);
 
   const resource = useMemo<Resource | undefined>(
     () => resources.find((r) => String(r.id) === id),
@@ -39,9 +41,9 @@ export default function ResourceDetailPage() {
 
   const confirmBuild = () => {
     if (!pending) return;
-    const { chapterId } = pending;
+    const build = pending;
     setPending(null);
-    void build(chapterId);
+    void (build.kind === "journey" ? buildJourney(build.chapterId) : buildConcept());
   };
 
   const confirmRemove = async () => {
@@ -59,24 +61,38 @@ export default function ResourceDetailPage() {
     }
   };
 
-  const build = async (chapterId: number | null) => {
-    if (!resource || resource.id == null || building) return;
+  const startBuild = async (create: () => Promise<string>, toastTitle: string, description: string) => {
+    if (building) return;
     setBuilding(true);
     try {
-      await createJourney({
-        resource_id: resource.id,
-        chapter_id: chapterId,
-        advisor_notes: "",
-      });
+      await create();
       await tasks.refresh();
-      toast.success("Weaving your journey", {
-        description: "Metis is charting the course. It will appear in your study.",
-      });
+      toast.success(toastTitle, { description });
       navigate("/studies");
     } catch {
       setBuilding(false);
       // Error already surfaced via toast by the service layer.
     }
+  };
+
+  const buildJourney = (chapterId: number) => {
+    if (!resource || resource.id == null) return;
+    const resourceId = resource.id;
+    return startBuild(
+      () => createJourney({ resource_id: resourceId, chapter_id: chapterId, advisor_notes: "" }),
+      "Weaving your journey",
+      "Metis is charting the course. It will appear in your study.",
+    );
+  };
+
+  const buildConcept = () => {
+    if (!resource || resource.id == null) return;
+    const resourceId = resource.id;
+    return startBuild(
+      () => createExplanation({ kind: "document", resource_id: resourceId }),
+      "Composing your concept",
+      "Metis is posing the lessons. It will appear in your study.",
+    );
   };
 
   const cover = resource ? resourceCover(resource.resource_type) : null;
@@ -162,15 +178,15 @@ export default function ResourceDetailPage() {
                   </p>
                 )}
 
-                {/* Document / whole-resource journey action */}
+                {/* Document: study it as a concept */}
                 {canBuildJourney(resource) && structure.type !== "chapters" && (
                   <button
-                    onClick={() => setPending({ chapterId: null, label: resource.title })}
+                    onClick={() => setPending({ kind: "concept", label: resource.title })}
                     disabled={building}
                     className="group mt-7 inline-flex items-center gap-1.5 rounded-xl border px-6 py-3 text-sm font-medium transition-colors disabled:opacity-50"
                     style={{ color: "hsl(var(--amber))", borderColor: "hsl(var(--amber) / 0.35)" }}
                   >
-                    {building ? "weaving…" : "Weave a journey from this"}
+                    {building ? "composing…" : "Study this as a concept"}
                     {!building && (
                       <span className="inline-block transition-transform duration-200 group-hover:translate-x-0.5">
                         →
@@ -198,7 +214,7 @@ export default function ResourceDetailPage() {
                         style={{ animationDelay: `${Math.min(ci * 40, 400)}ms` }}
                       >
                         <button
-                          onClick={() => setPending({ chapterId: ci, label: ch.title })}
+                          onClick={() => setPending({ kind: "journey", chapterId: ci, label: ch.title })}
                           disabled={building}
                           className="flex w-full items-baseline gap-3 text-left disabled:opacity-50"
                         >
@@ -272,12 +288,22 @@ export default function ResourceDetailPage() {
           <AlertDialogContent className="max-w-sm border-border/60 bg-background">
             <AlertDialogHeader>
               <AlertDialogTitle className="font-display italic text-base font-normal text-foreground">
-                Weave a journey from this?
+                {pending?.kind === "concept" ? "Study this as a concept?" : "Weave a journey from this?"}
               </AlertDialogTitle>
               <AlertDialogDescription className="font-display text-sm italic text-text-secondary leading-relaxed">
-                Metis will chart a course through{" "}
-                <span className="text-foreground/80">{pending?.label}</span> and weave it into a
-                journey. It takes a little while, and will appear in your study when it's ready.
+                {pending?.kind === "concept" ? (
+                  <>
+                    Metis will turn <span className="text-foreground/80">{pending.label}</span> into lessons,
+                    each a question that leads you to one of its ideas. It takes a little while, and will
+                    appear in your study when it's ready.
+                  </>
+                ) : (
+                  <>
+                    Metis will chart a course through{" "}
+                    <span className="text-foreground/80">{pending?.label}</span> and weave it into a
+                    journey. It takes a little while, and will appear in your study when it's ready.
+                  </>
+                )}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter className="mt-2">
@@ -288,7 +314,7 @@ export default function ResourceDetailPage() {
                 onClick={confirmBuild}
                 className="font-display italic text-sm bg-foreground/90 text-background hover:bg-foreground"
               >
-                Weave it
+                {pending?.kind === "concept" ? "Compose it" : "Weave it"}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

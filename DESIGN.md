@@ -301,6 +301,28 @@ path** — and nothing else. When you add kind #3, you do *not* add a route.
   (`moveJourney`, `moveExplanation`) files an item; folder deletion reparents every kind's
   members up one level.
 
+### Concepts — an explanation with lessons
+
+A **concept** is an explanation built from a topic or a document instead of a problem: it is
+the same row (`ExplanationRow`), with `explanation.source` of `topic` or `document` and more
+than one entry in `explanation.lessons`. It reads as its own kind ("Concept" in the byline,
+"A concept" on the title page) but adds no route — it opens on the explanation folio.
+
+- **One lesson renders exactly as an explainer.** Everything below appears only when there
+  is more than one.
+- **The Lessons** is a contents list above the Route | Map: a tertiary serif numeral, the
+  lesson title in italic serif, and a right-aligned state (`walked` with an amber check,
+  `you are here` in amber, or the step count). The chosen lesson's numeral is amber and its
+  **question** opens beneath its title — the question is the lesson's hook, so it is shown,
+  not hidden behind a click. Choosing a lesson swaps the Route | Map below it.
+- **Progress counts lessons.** The title page and the fixed bar read `lesson 2 of 9`; the
+  Studies rail has one track per lesson with a partial fill, like a journey's arcs.
+- **The teaching drawer** names the lesson in its eyebrow (`Lesson 2 of 9 · …`); the
+  hall's group label reads `Lesson 2 · Observation · O1`.
+- **The material** (the written article, or the uploaded document) opens in a right-hand
+  drawer from "Read the material →" on the title page: the same sheet as "Where we are",
+  wider (`max-w-[44rem]`), with the material in `PROSE_CLASSES`.
+
 ## 9. Graphs
 
 Two graphs share one vocabulary: the task graph (`TaskGraph`, left to right) and the discovery

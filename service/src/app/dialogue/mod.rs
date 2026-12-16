@@ -57,6 +57,7 @@ pub enum ArtifactReference {
     },
     Explanation {
         explanation_id: i64,
+        lesson_idx: usize,
         step_idx: usize,
     },
     None,
@@ -70,10 +71,7 @@ impl ArtifactReference {
                 arc_idx: _,
                 topic_idx: _,
             } => ReferenceKind::Journey,
-            ArtifactReference::Explanation {
-                explanation_id: _,
-                step_idx: _,
-            } => ReferenceKind::Explanation,
+            ArtifactReference::Explanation { .. } => ReferenceKind::Explanation,
             ArtifactReference::None => ReferenceKind::None,
         }
     }
@@ -84,10 +82,7 @@ impl ArtifactReference {
                 arc_idx: _,
                 topic_idx: _,
             } => *journey_id,
-            ArtifactReference::Explanation {
-                explanation_id,
-                step_idx: _,
-            } => *explanation_id,
+            ArtifactReference::Explanation { explanation_id, .. } => *explanation_id,
             _ => 0,
         }
     }
@@ -125,10 +120,7 @@ impl ArtifactReference {
                     ))
                 }
             }
-            ArtifactReference::Explanation {
-                explanation_id: _,
-                step_idx: _,
-            } => Ok(DialogueKind::Explainer),
+            ArtifactReference::Explanation { .. } => Ok(DialogueKind::Explainer),
             ArtifactReference::None => Err(MetisError::InternalDataError(
                 "No reference exist for the dialogue that is trying to fetch the kind".to_string(),
             )),

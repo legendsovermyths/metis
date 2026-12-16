@@ -1,4 +1,4 @@
-import type { DiscoveryNode, Explanation } from "@/lib/service";
+import type { DiscoveryNode, Lesson } from "@/lib/service";
 import { nodeHeadline } from "@/lib/service";
 import { MathInline, MathMarkdown, PROSE_CLASSES } from "@/lib/markdown";
 import { cn } from "@/lib/utils";
@@ -52,21 +52,21 @@ function NodeChip({
  */
 export function DiscoveryNodeCard({
   node,
-  explanation,
+  lesson,
   index,
   states,
   onSelect,
   className,
 }: {
   node: DiscoveryNode;
-  explanation: Explanation;
+  lesson: Lesson;
   index: DiscoveryIndex;
   states: Map<string, StepState>;
   onSelect: (id: string) => void;
   className?: string;
 }) {
   const state = states.get(node.id) ?? "ahead";
-  const step = explanation.order.indexOf(node.id);
+  const step = lesson.order.indexOf(node.id);
   const fields = state === "done" ? bodyFields(node) : [];
   const sources = sourcesOf(node);
   const leadsTo = index.children.get(node.id) ?? [];

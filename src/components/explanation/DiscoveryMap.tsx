@@ -3,7 +3,7 @@ import { flowPath, layoutDag } from "@/lib/dag";
 import { MathInline } from "@/lib/markdown";
 import { cn } from "@/lib/utils";
 import { FitCanvas } from "@/components/FitCanvas";
-import { nodeHeadline, type Explanation } from "@/lib/service";
+import { nodeHeadline, type Lesson } from "@/lib/service";
 import { KindMark } from "./KindMark";
 import { PROBLEM_ID, sourcesOf, type StepState } from "./discovery";
 
@@ -19,14 +19,14 @@ const SIZES = {
  * With `lit`, the steps the current one rests on stay bright and the rest recede.
  */
 export function DiscoveryMap({
-  explanation,
+  lesson,
   states,
   selected,
   onSelect,
   lit,
   compact = false,
 }: {
-  explanation: Explanation;
+  lesson: Lesson;
   states: Map<string, StepState>;
   selected: string | null;
   onSelect: (id: string) => void;
@@ -36,8 +36,8 @@ export function DiscoveryMap({
   const size = compact ? SIZES.compact : SIZES.full;
 
   const layout = useMemo(() => {
-    const ordered = [...explanation.nodes].sort(
-      (a, b) => explanation.order.indexOf(a.id) - explanation.order.indexOf(b.id),
+    const ordered = [...lesson.nodes].sort(
+      (a, b) => lesson.order.indexOf(a.id) - lesson.order.indexOf(b.id),
     );
     return layoutDag(
       [
@@ -47,7 +47,7 @@ export function DiscoveryMap({
       ordered.flatMap((n) => sourcesOf(n).map((s) => ({ from: s, to: n.id }))),
       { rankdir: "TB", nodesep: size.nodesep, ranksep: size.ranksep, margin: 10 },
     );
-  }, [explanation, size]);
+  }, [lesson, size]);
 
   const current = useMemo(
     () => [...states.entries()].find(([, s]) => s === "current")?.[0] ?? null,
@@ -102,13 +102,13 @@ export function DiscoveryMap({
         );
       })()}
 
-      {explanation.nodes.map((node) => {
+      {lesson.nodes.map((node) => {
         const p = layout.nodes.get(node.id);
         if (!p) return null;
         const state = states.get(node.id) ?? "ahead";
         const isSelected = selected === node.id;
         const dim = !bright(node.id);
-        const step = explanation.order.indexOf(node.id);
+        const step = lesson.order.indexOf(node.id);
         return (
           <div
             key={node.id}

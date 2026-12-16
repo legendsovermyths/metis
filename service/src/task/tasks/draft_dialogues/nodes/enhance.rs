@@ -7,10 +7,9 @@ use crate::{
     task::{
         ctx::NodeCtx,
         node::TaskNode,
-        store::require,
+        store::{has_index, indexed, require},
         tasks::draft_dialogues::{
             enhancer::{Enhancer, EnhancerRequest},
-            has_index, indexed,
             nodes::finalize::Finalize,
             DialogueField, DialogueStore,
         },

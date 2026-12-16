@@ -1,4 +1,4 @@
-import type { DiscoveryKind, DiscoveryNode, Explanation } from "@/lib/service";
+import type { DiscoveryKind, DiscoveryNode, ExplanationProgress, Lesson } from "@/lib/service";
 
 export const PROBLEM_ID = "problem";
 
@@ -47,7 +47,7 @@ export interface DiscoveryIndex {
   children: Map<string, string[]>;
 }
 
-export function indexDiscovery(e: Explanation): DiscoveryIndex {
+export function indexDiscovery(e: Lesson): DiscoveryIndex {
   const byId = new Map(e.nodes.map((n) => [n.id, n]));
   const position = new Map(e.order.map((id, i) => [id, i]));
   const children = new Map<string, string[]>();
@@ -80,7 +80,7 @@ export function ancestorsOf(index: DiscoveryIndex, id: string): Set<string> {
  * `walked` is how many steps of the teaching order are complete.
  */
 export function stepStates(
-  e: Explanation,
+  e: Lesson,
   walked: number,
   complete: boolean,
   current: string | null,
@@ -89,6 +89,12 @@ export function stepStates(
   e.order.forEach((id, i) => states.set(id, complete || i < walked ? "done" : "ahead"));
   if (current && !complete) states.set(current, "current");
   return states;
+}
+
+/** How many steps of a lesson the reader has walked. */
+export function walkedIn(progress: ExplanationProgress, lessonIdx: number, lesson: Lesson): number {
+  if (progress.is_complete || progress.lesson_idx > lessonIdx) return lesson.order.length;
+  return progress.lesson_idx === lessonIdx ? progress.step_idx : 0;
 }
 
 export const STEP_STATE_LABEL: Record<StepState, string> = {

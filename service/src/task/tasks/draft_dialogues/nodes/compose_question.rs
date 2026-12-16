@@ -7,11 +7,10 @@ use crate::{
     task::{
         ctx::NodeCtx,
         node::TaskNode,
-        store::require,
+        store::{has_index, indexed, require},
         tasks::draft_dialogues::{
-            has_index,
             illustrator::{IllustrationRequest, Illustrator},
-            indexed, DialogueField, DialogueStore,
+            DialogueField, DialogueStore,
         },
     },
 };

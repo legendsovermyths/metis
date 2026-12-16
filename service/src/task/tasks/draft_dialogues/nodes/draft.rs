@@ -8,9 +8,8 @@ use crate::{
     task::{
         ctx::NodeCtx,
         node::TaskNode,
-        store::require,
+        store::{has_index, require},
         tasks::draft_dialogues::{
-            has_index,
             narrator::{NarrateRequest, Narrator},
             nodes::{compose_question::ComposeQuestion, curate::Curate},
             parent::ParentArtifact,

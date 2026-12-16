@@ -82,7 +82,8 @@ pub fn derive_progress(
         return Ok(ExplanationProgress::new(explanation_id));
     };
     let ArtifactReference::Explanation {
-        step_idx: last_step,
+        lesson_idx,
+        step_idx,
         ..
     } = &dialogue.reference
     else {
@@ -91,11 +92,16 @@ pub fn derive_progress(
         ));
     };
 
-    let (mut step_idx, mut is_complete) = (*last_step, false);
+    let (mut lesson_idx, mut step_idx, mut is_complete) = (*lesson_idx, *step_idx, false);
     if dialogue.marked_complete {
-        let next_step = step_idx + 1;
-        if next_step < explanation.get_step_count() {
-            step_idx = next_step;
+        let steps = explanation
+            .get_lesson(lesson_idx)
+            .map_or(0, |lesson| lesson.get_step_count());
+        if step_idx + 1 < steps {
+            step_idx += 1;
+        } else if lesson_idx + 1 < explanation.lessons.len() {
+            lesson_idx += 1;
+            step_idx = 0;
         } else {
             is_complete = true;
         }
@@ -103,6 +109,7 @@ pub fn derive_progress(
 
     Ok(ExplanationProgress {
         explanation_id,
+        lesson_idx,
         step_idx,
         is_complete,
     })

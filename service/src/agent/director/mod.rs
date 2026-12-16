@@ -3,9 +3,9 @@ use async_trait::async_trait;
 use crate::{
     agent::{
         director::tools::{
-            CreateExplainerTool, CreateJourneyTool, GetAllResourcesTool, GetAvailableBooksTool,
-            GetNotesTool, GetResourceContentTool, GetResourceStructureTool, GetStudentProfileTool,
-            IngestResourceTool, SetDoneTool, SetNotesTool,
+            CreateConceptTool, CreateExplainerTool, CreateJourneyTool, GetAllResourcesTool,
+            GetAvailableBooksTool, GetNotesTool, GetResourceContentTool, GetResourceStructureTool,
+            GetStudentProfileTool, IngestResourceTool, SetDoneTool, SetNotesTool,
         },
         Agent, AgentResponse,
     },
@@ -49,6 +49,7 @@ impl<'a> Director<'a> {
             Box::new(SetDoneTool),
             Box::new(CreateJourneyTool),
             Box::new(CreateExplainerTool),
+            Box::new(CreateConceptTool),
         ]
     }
 }
