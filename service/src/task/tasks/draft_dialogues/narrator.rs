@@ -12,7 +12,7 @@ use crate::{
     utils::{
         dialogue::{journey_outline, pedagogy_topic_json},
         format::sanitize_json,
-        narrator::{load_explanation_material, load_topic_content},
+        narrator::{load_lesson_brief, load_topic_content},
     },
 };
 
@@ -44,8 +44,12 @@ impl Narrator {
 
     pub async fn narrate(&mut self, request: NarrateRequest<'_>) -> Result<DialogueDraft> {
         match request.dialogue_reference {
-            ArtifactReference::Explanation { step_idx, .. } => {
-                self.narrate_explanation(step_idx, request.parent, request.dialogues)
+            ArtifactReference::Explanation {
+                lesson_idx,
+                step_idx,
+                ..
+            } => {
+                self.narrate_explanation(lesson_idx, step_idx, request.parent, request.dialogues)
                     .await
             }
             _ => Ok(self.narrate_journey(request).await?.into()),
@@ -54,6 +58,7 @@ impl Narrator {
 
     async fn narrate_explanation(
         &mut self,
+        lesson_idx: usize,
         step_idx: usize,
         parent: &ParentArtifact,
         dialogues: &[Dialogue],
@@ -63,11 +68,15 @@ impl Narrator {
                 "explanation reference requires an explanation artifact".to_string(),
             ));
         };
-        let explanation = &artifact.explanation;
-        let node = artifact.get_node(step_idx).ok_or(MetisError::ParamsError(
+        let lesson = artifact
+            .get_lesson(lesson_idx)
+            .ok_or(MetisError::ParamsError(
+                "invalid lesson index for explanation reference".to_string(),
+            ))?;
+        let node = lesson.get_node(step_idx).ok_or(MetisError::ParamsError(
             "invalid step index for explanation reference".to_string(),
         ))?;
-        let order = &explanation.order;
+        let order = &lesson.order;
         let prev = match step_idx {
             0 => "nothing yet (this is the start)",
             i => order[i - 1].as_str(),
@@ -75,11 +84,11 @@ impl Narrator {
         let next = order
             .get(step_idx + 1)
             .map_or("nothing (this is the end)", String::as_str);
-        let reference_material = load_explanation_material(&artifact.explanation_directory);
+        let reference_material = load_lesson_brief(&artifact.explanation_directory, lesson_idx);
 
         let mut user = format!(
             "{reference_material}\n\n## Your graph\n\n{}\n\n## Teaching order\n\n{}\n\n## Explain this node now\n\n{}\n\nJust before it: {prev}. Just after it: {next}.\n",
-            pretty(&explanation.nodes)?,
+            pretty(&lesson.nodes)?,
             order.join(" -> "),
             pretty(node)?,
         );

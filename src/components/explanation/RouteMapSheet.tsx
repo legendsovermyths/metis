@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { DiscoveryMap } from "./DiscoveryMap";
 import { DiscoveryNodeCard } from "./DiscoveryNodeCard";
 import { KindLegend } from "./KindMark";
-import { KIND_LABEL, ancestorsOf, indexDiscovery, stepStates } from "./discovery";
+import { KIND_LABEL, ancestorsOf, indexDiscovery, stepStates, walkedIn } from "./discovery";
 
 /**
  * "Where are we?" — a drawer over the teaching hall that places the passage
@@ -16,28 +16,33 @@ import { KIND_LABEL, ancestorsOf, indexDiscovery, stepStates } from "./discovery
  */
 export function RouteMapSheet({
   artifact,
+  readerLesson,
   readerStep,
 }: {
   artifact: ExplanationArtifacts;
-  /** Teaching-order index of the passage on screen. */
+  /** Lesson of the passage on screen. */
+  readerLesson: number;
+  /** Teaching-order index of the passage on screen, within its lesson. */
   readerStep: number;
 }) {
   const [open, setOpen] = useState(false);
-  const explanation = artifact.explanation;
-  const walked = artifact.progress.is_complete ? explanation.order.length : artifact.progress.step_idx;
-  const hereId = explanation.order[Math.min(readerStep, explanation.order.length - 1)] ?? null;
+  const lessons = artifact.explanation.lessons;
+  const lessonIdx = Math.min(readerLesson, lessons.length - 1);
+  const lesson = lessons[lessonIdx];
+  const walked = walkedIn(artifact.progress, lessonIdx, lesson);
+  const hereId = lesson.order[Math.min(readerStep, lesson.order.length - 1)] ?? null;
   const [picked, setPicked] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) setPicked(null);
   }, [open, hereId]);
 
-  const index = useMemo(() => indexDiscovery(explanation), [explanation]);
+  const index = useMemo(() => indexDiscovery(lesson), [lesson]);
   const states = useMemo(() => {
-    const s = stepStates(explanation, walked, false, null);
+    const s = stepStates(lesson, walked, false, null);
     if (hereId) s.set(hereId, "current");
     return s;
-  }, [explanation, walked, hereId]);
+  }, [lesson, walked, hereId]);
   const lit = useMemo(() => (hereId ? ancestorsOf(index, hereId) : undefined), [index, hereId]);
 
   const here = hereId ? index.byId.get(hereId) : undefined;
@@ -67,7 +72,11 @@ export function RouteMapSheet({
           )}
         >
           <header className="relative px-7 pt-7 pb-5">
-            <p className="label-whisper mb-2 text-text-tertiary">The route so far</p>
+            <p className="label-whisper mb-2 text-text-tertiary">
+              {lessons.length > 1
+                ? `Lesson ${lessonIdx + 1} of ${lessons.length} · ${lesson.title}`
+                : "The route so far"}
+            </p>
             <SheetPrimitive.Title className="font-display text-2xl italic text-foreground">
               Where we are
             </SheetPrimitive.Title>
@@ -107,7 +116,7 @@ export function RouteMapSheet({
             )}
             <div className="rounded-xl border border-border/30 bg-card/40 p-3">
               <DiscoveryMap
-                explanation={explanation}
+                lesson={lesson}
                 states={states}
                 selected={selectedId}
                 onSelect={setPicked}
@@ -122,7 +131,7 @@ export function RouteMapSheet({
               <div className="mt-8 px-2">
                 <DiscoveryNodeCard
                   node={selected}
-                  explanation={explanation}
+                  lesson={lesson}
                   index={index}
                   states={states}
                   onSelect={setPicked}

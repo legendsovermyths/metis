@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::app::explanation::{progress::ExplanationProgress, DiscoveryNode, Explanation};
+use crate::app::explanation::{progress::ExplanationProgress, DiscoveryNode, Explanation, Lesson};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ExplanationArtifacts {
@@ -16,7 +16,11 @@ pub struct ExplanationArtifacts {
 }
 
 impl ExplanationArtifacts {
-    pub fn get_node(&self, step_idx: usize) -> Option<&DiscoveryNode> {
-        self.explanation.get_node(step_idx)
+    pub fn get_lesson(&self, lesson_idx: usize) -> Option<&Lesson> {
+        self.explanation.get_lesson(lesson_idx)
+    }
+
+    pub fn get_node(&self, lesson_idx: usize, step_idx: usize) -> Option<&DiscoveryNode> {
+        self.explanation.get_node(lesson_idx, step_idx)
     }
 }

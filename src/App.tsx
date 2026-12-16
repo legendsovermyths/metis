@@ -53,7 +53,9 @@ function AppLayout() {
       return;
     }
     const em = location.pathname.match(/^\/explanations\/(\d+)/);
-    setAnchor(em ? { Explanation: { explanation_id: Number(em[1]), step_idx: null } } : null);
+    setAnchor(
+      em ? { Explanation: { explanation_id: Number(em[1]), lesson_idx: null, step_idx: null } } : null,
+    );
   }, [location.pathname, setAnchor]);
 
   useEffect(() => {

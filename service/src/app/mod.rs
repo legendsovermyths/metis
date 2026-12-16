@@ -1,3 +1,4 @@
+use crate::app::explanation::ExplanationSource;
 use std::sync::{Arc, OnceLock};
 
 use serde::{Deserialize, Serialize};
@@ -99,9 +100,8 @@ pub struct AppContextValue {
 #[derive(Serialize, Deserialize, Clone)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum PendingAction {
-    Explainer {
-        problem_resource_id: i64,
-        solution_resource_id: i64,
+    Explanation {
+        source: ExplanationSource,
         notes: String,
     },
     Journey {

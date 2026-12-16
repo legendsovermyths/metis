@@ -28,11 +28,15 @@ export interface EventHistory {
 
 export type ReferenceKind = "Journey" | "Explanation" | "None";
 
+export type ExplanationSource =
+  | { kind: "problem"; problem_resource_id: number; solution_resource_id: number }
+  | { kind: "topic"; topic: string }
+  | { kind: "document"; resource_id: number };
+
 export type PendingAction =
   | {
-      kind: "explainer";
-      problem_resource_id: number;
-      solution_resource_id: number;
+      kind: "explanation";
+      source: ExplanationSource;
       notes: string;
     }
   | {
@@ -113,7 +117,7 @@ export interface Segment {
 
 export type DialogueReference =
   | { Journey: { journey_id: number; arc_idx: number; topic_idx: number } }
-  | { Explanation: { explanation_id: number; step_idx: number } }
+  | { Explanation: { explanation_id: number; lesson_idx: number; step_idx: number } }
   | "None";
 
 export interface Dialogue {
@@ -139,7 +143,7 @@ export function journeyRef(
 
 export function explanationRef(
   ref: DialogueReference,
-): { explanation_id: number; step_idx: number } | null {
+): { explanation_id: number; lesson_idx: number; step_idx: number } | null {
   return typeof ref === "object" && "Explanation" in ref ? ref.Explanation : null;
 }
 
@@ -178,15 +182,25 @@ export interface DiscoveryNode {
   "we can"?: string;
 }
 
-export interface Explanation {
+export type ExplanationKind = "problem" | "topic" | "document";
+
+export interface Lesson {
+  title: string;
+  question: string;
+  lands_on: string[];
   nodes: DiscoveryNode[];
   order: string[];
 }
 
+export interface Explanation {
+  source: ExplanationKind;
+  lessons: Lesson[];
+}
+
 /** Graph nodes in teaching order; one step per node. */
-export function explanationSteps(e: Explanation): DiscoveryNode[] {
-  const byId = new Map(e.nodes.map((n) => [n.id, n]));
-  return e.order.map((id) => byId.get(id)).filter((n): n is DiscoveryNode => !!n);
+export function lessonSteps(lesson: Lesson): DiscoveryNode[] {
+  const byId = new Map(lesson.nodes.map((n) => [n.id, n]));
+  return lesson.order.map((id) => byId.get(id)).filter((n): n is DiscoveryNode => !!n);
 }
 
 export function nodeHeadline(n: DiscoveryNode): string {
@@ -225,11 +239,11 @@ export function journeyCounts(j: JourneyRow): { completed: number; total: number
 }
 
 export function explanationCounts(e: ExplanationRow): { completed: number; total: number } {
-  const total = e.explanation.order.length;
-  return {
-    completed: e.progress.is_complete ? total : e.progress.step_idx,
-    total,
-  };
+  const lessons = e.explanation.lessons;
+  const total = lessons.reduce((n, l) => n + l.order.length, 0);
+  if (e.progress.is_complete) return { completed: total, total };
+  const before = lessons.slice(0, e.progress.lesson_idx).reduce((n, l) => n + l.order.length, 0);
+  return { completed: before + e.progress.step_idx, total };
 }
 
 export type FolderScope = "study" | "note";
@@ -244,6 +258,7 @@ export interface Folder {
 
 export interface ExplanationProgress {
   explanation_id: number;
+  lesson_idx: number;
   step_idx: number;
   is_complete: boolean;
 }
@@ -491,17 +506,14 @@ export async function moveExplanation(id: number, folderId: number | null): Prom
   await callService("MoveExplanation", { id, folder_id: folderId });
 }
 
-/** Build an explanation from a problem + solution resource. Returns a task id. */
-export async function createExplanation(
-  problemResourceId: number,
-  solutionResourceId: number,
-  notes = "",
-): Promise<string> {
-  return callTask("create_explanation", {
-    problem_resource_id: problemResourceId,
-    solution_resource_id: solutionResourceId,
-    notes,
-  });
+/** Build an explanation (a problem, a topic or a document). Returns a task id. */
+export async function createExplanation(source: ExplanationSource, notes = ""): Promise<string> {
+  return callTask("create_explanation", { source, notes });
+}
+
+export async function getExplanationMaterial(id: number): Promise<string> {
+  const res = (await callService("GetExplanationMaterial", { id })) as { material: string };
+  return res.material;
 }
 
 export async function getFolders(scope: FolderScope = "study"): Promise<Folder[]> {
@@ -616,7 +628,7 @@ export async function getDialogueLocation(
 export type NoteAnchor =
   | { Journey: { journey_id: number } }
   | { Dialogue: { dialogue_id: number; segment_idx: number | null } }
-  | { Explanation: { explanation_id: number; step_idx: number | null } };
+  | { Explanation: { explanation_id: number; lesson_idx: number | null; step_idx: number | null } };
 
 /** Row from `notes` table. `content` is a serialized TipTap document. */
 export interface Note {

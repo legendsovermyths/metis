@@ -7,6 +7,48 @@ pub mod progress;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Explanation {
+    pub source: Source,
+    pub lessons: Vec<Lesson>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Source {
+    Problem,
+    Topic,
+    Document,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum ExplanationSource {
+    Problem {
+        problem_resource_id: i64,
+        solution_resource_id: i64,
+    },
+    Topic {
+        topic: String,
+    },
+    Document {
+        resource_id: i64,
+    },
+}
+
+impl ExplanationSource {
+    pub fn kind(&self) -> Source {
+        match self {
+            ExplanationSource::Problem { .. } => Source::Problem,
+            ExplanationSource::Topic { .. } => Source::Topic,
+            ExplanationSource::Document { .. } => Source::Document,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Lesson {
+    pub title: String,
+    pub question: String,
+    pub lands_on: Vec<String>,
     pub nodes: Vec<DiscoveryNode>,
     pub order: Vec<String>,
 }
@@ -85,10 +127,21 @@ impl DiscoveryNode {
     }
 }
 
-impl Explanation {
-    pub fn new(nodes: Vec<DiscoveryNode>) -> Self {
+impl Lesson {
+    pub fn new(
+        title: String,
+        question: String,
+        lands_on: Vec<String>,
+        nodes: Vec<DiscoveryNode>,
+    ) -> Self {
         let order = teaching_order(&nodes);
-        Self { nodes, order }
+        Self {
+            title,
+            question,
+            lands_on,
+            nodes,
+            order,
+        }
     }
 
     pub fn get_step_count(&self) -> usize {
@@ -98,6 +151,16 @@ impl Explanation {
     pub fn get_node(&self, step_idx: usize) -> Option<&DiscoveryNode> {
         let id = self.order.get(step_idx)?;
         self.nodes.iter().find(|n| &n.id == id)
+    }
+}
+
+impl Explanation {
+    pub fn get_lesson(&self, lesson_idx: usize) -> Option<&Lesson> {
+        self.lessons.get(lesson_idx)
+    }
+
+    pub fn get_node(&self, lesson_idx: usize, step_idx: usize) -> Option<&DiscoveryNode> {
+        self.get_lesson(lesson_idx)?.get_node(step_idx)
     }
 }
 

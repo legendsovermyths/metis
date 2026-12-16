@@ -22,6 +22,9 @@ pub struct PromptProvider {
     content_to_topics_prompt: String,
     journey_narrator_system_prompt: String,
     explanation_discovery_prompt: String,
+    explanation_outline_prompt: String,
+    explanation_writer_prompt: String,
+    explanation_planner_prompt: String,
     narrate_discovery_prompt: String,
     explanation_style: String,
     questioner_system_prompt: String,
@@ -52,6 +55,11 @@ impl PromptProvider {
             journey_narrator_system_prompt: include_str!("markdowns/journey_narrator.md")
                 .to_string(),
             explanation_discovery_prompt: include_str!("markdowns/explanation_discovery.md")
+                .to_string(),
+            explanation_outline_prompt: include_str!("markdowns/explanation_outline.md")
+                .to_string(),
+            explanation_writer_prompt: include_str!("markdowns/explanation_writer.md").to_string(),
+            explanation_planner_prompt: include_str!("markdowns/explanation_planner.md")
                 .to_string(),
             narrate_discovery_prompt: include_str!("markdowns/narrate_discovery.md").to_string(),
             explanation_style: include_str!("markdowns/explanation_style.md").to_string(),
@@ -150,6 +158,18 @@ impl PromptProvider {
     pub fn get_explanation_discovery_prompt(&self) -> String {
         self.explanation_discovery_prompt
             .replace("{style}", &self.explanation_style)
+    }
+
+    pub fn get_explanation_outline_prompt(&self) -> String {
+        self.explanation_outline_prompt.clone()
+    }
+
+    pub fn get_explanation_writer_prompt(&self) -> String {
+        self.explanation_writer_prompt.clone()
+    }
+
+    pub fn get_explanation_planner_prompt(&self) -> String {
+        self.explanation_planner_prompt.clone()
     }
 
     pub fn get_narrate_discovery_prompt(&self) -> String {

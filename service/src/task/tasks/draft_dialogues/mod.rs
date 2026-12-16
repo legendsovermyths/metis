@@ -28,7 +28,7 @@ use crate::{
         gaurd::TaskGaurd,
         node::TaskNode,
         progress::TaskStatus,
-        store::{require, Store},
+        store::{indexed, require, Store},
         task::Task,
         tasks::draft_dialogues::{
             curator::CuratedResult, enhancer::EnhancementResult, illustrator::IllustrationResult,
@@ -81,20 +81,6 @@ task_store! {
         pub enhancements: BTreeMap<usize, EnhancementResult>,
         pub composed: BTreeMap<usize, Dialogue>,
     }
-}
-
-pub fn indexed<T: Clone>(field: &Option<BTreeMap<usize, T>>, idx: usize, name: &str) -> Result<T> {
-    field
-        .as_ref()
-        .and_then(|map| map.get(&idx))
-        .cloned()
-        .ok_or_else(|| {
-            MetisError::InternalDataError(format!("store field `{name}` has no entry {idx}"))
-        })
-}
-
-pub fn has_index<T>(field: &Option<BTreeMap<usize, T>>, idx: usize) -> bool {
-    field.as_ref().is_some_and(|map| map.contains_key(&idx))
 }
 
 pub struct DraftDialogues {

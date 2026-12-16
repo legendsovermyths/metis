@@ -103,6 +103,7 @@ impl<'a> Tutor<'a> {
             crate::app::dialogue::ReferenceKind::Explanation => {
                 let ArtifactReference::Explanation {
                     explanation_id,
+                    lesson_idx,
                     step_idx,
                 } = dialogue.reference
                 else {
@@ -113,11 +114,11 @@ impl<'a> Tutor<'a> {
                 };
                 let artifact = Repository::<ExplanationArtifacts>::find_by_id(&explanation_id)?;
                 let artifact = artifact.read();
-                let node = artifact
-                    .get_node(step_idx)
-                    .ok_or(MetisError::InternalDataError(
+                let node = artifact.get_node(lesson_idx, step_idx).ok_or(
+                    MetisError::InternalDataError(
                         "Referenced step index does not exist".to_string(),
-                    ))?;
+                    ),
+                )?;
 
                 let last_dialgoues = get_before_dialogue(dialogue_id, 10, true)?;
                 let formatted = format_dialogues(&last_dialgoues);

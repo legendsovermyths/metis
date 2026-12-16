@@ -3,6 +3,7 @@ use serde_json::{json, Value};
 
 use crate::{
     app::{
+        explanation::ExplanationSource,
         resource::resource::{Resource, ResourceType},
         AppContext, PendingAction,
     },
@@ -23,6 +24,7 @@ pub struct GetNotesTool;
 pub struct SetDoneTool;
 pub struct CreateJourneyTool;
 pub struct CreateExplainerTool;
+pub struct CreateConceptTool;
 
 #[async_trait]
 impl Tool for GetStudentProfileTool {
@@ -340,7 +342,7 @@ impl Tool for CreateJourneyTool {
     }
 
     fn description(&self) -> &str {
-        "Build a learning journey (a guided course) from one resource. For a textbook, pass the chapter_id of the chapter the student wants. For a paper, article, or other document, leave chapter_id out."
+        "Build a learning journey (a guided course) through one chapter of a textbook. Pass the textbook resource_id and the chapter_id the student wants."
     }
 
     fn parameters(&self) -> Parameters {
@@ -353,7 +355,9 @@ impl Tool for CreateJourneyTool {
             Parameter {
                 name: "chapter_id".to_string(),
                 parameter_type: "integer".to_string(),
-                description: "For a textbook: the id of the chapter (from get_resource_structure) the journey should cover. Leave out for non-textbook resources.".to_string(),
+                description:
+                    "The id of the chapter (from get_resource_structure) the journey should cover."
+                        .to_string(),
             },
         ]
     }
@@ -386,7 +390,11 @@ impl Tool for CreateJourneyTool {
                     }))
                 }
             },
-            ResourceType::Document(_) => None,
+            ResourceType::Document(_) => {
+                return Ok(json!({
+                    "error": "A journey is built from a textbook chapter. For a paper or article, use create_concept with this resource_id."
+                }))
+            }
             ResourceType::Question | ResourceType::Solution => {
                 return Ok(json!({
                     "error": "A journey can't be built from a problem or a solution resource."
@@ -450,9 +458,11 @@ impl Tool for CreateExplainerTool {
         let mut chat = context.chat.lock().await;
         let notes = chat.notes.clone().unwrap_or_default();
         chat.is_done = true;
-        chat.pending_action = Some(PendingAction::Explainer {
-            problem_resource_id: problem_id,
-            solution_resource_id: solution_id,
+        chat.pending_action = Some(PendingAction::Explanation {
+            source: ExplanationSource::Problem {
+                problem_resource_id: problem_id,
+                solution_resource_id: solution_id,
+            },
             notes,
         });
 
@@ -464,6 +474,79 @@ impl Tool for CreateExplainerTool {
         Ok(
             json!({ "success": true, "problem_resource_id": problem_id, "solution_resource_id": solution_id }),
         )
+    }
+}
+
+#[async_trait]
+impl Tool for CreateConceptTool {
+    fn name(&self) -> &str {
+        "create_concept"
+    }
+
+    fn description(&self) -> &str {
+        "Build a concept: a deep, discovery-based study of one topic. Pass the topic; to study a paper or article the student uploaded, also pass its resource_id."
+    }
+
+    fn parameters(&self) -> Parameters {
+        vec![
+            Parameter {
+                name: "topic".to_string(),
+                parameter_type: "string".to_string(),
+                description: "The topic to study, e.g. \"The Fast Fourier Transform\".".to_string(),
+            },
+            Parameter {
+                name: "resource_id".to_string(),
+                parameter_type: "integer".to_string(),
+                description: "Optional: the id of an uploaded paper or article to study. Leave out to study the topic itself.".to_string(),
+            },
+        ]
+    }
+
+    async fn execute(&self, params: Value, context: &AppContext) -> Result<Value> {
+        let topic = params
+            .get("topic")
+            .and_then(|v| v.as_str())
+            .map(str::trim)
+            .filter(|s| !s.is_empty());
+        let source = match params.get("resource_id").and_then(|v| v.as_i64()) {
+            Some(resource_id) => {
+                let resource = match Repository::<Resource>::try_find_by_id(&resource_id)? {
+                    Some(resource) => resource.read().clone(),
+                    None => {
+                        return Ok(
+                            json!({ "error": format!("No resource found with id {}", resource_id) }),
+                        )
+                    }
+                };
+                match resource.resource_type {
+                    ResourceType::Document(_) => ExplanationSource::Document { resource_id },
+                    ResourceType::TextBook(_) => {
+                        return Ok(json!({
+                            "error": "This is a textbook — use create_journey with a chapter_id."
+                        }))
+                    }
+                    ResourceType::Question | ResourceType::Solution => {
+                        return Ok(json!({
+                            "error": "A problem and its solution make an explanation — use create_explainer."
+                        }))
+                    }
+                }
+            }
+            None => match topic {
+                Some(topic) => ExplanationSource::Topic {
+                    topic: topic.to_string(),
+                },
+                None => return Ok(json!({ "error": "missing required parameter: topic" })),
+            },
+        };
+
+        let mut chat = context.chat.lock().await;
+        let notes = chat.notes.clone().unwrap_or_default();
+        chat.is_done = true;
+        chat.pending_action = Some(PendingAction::Explanation { source, notes });
+
+        crate::info!("create_concept queued");
+        Ok(json!({ "success": true }))
     }
 }
 

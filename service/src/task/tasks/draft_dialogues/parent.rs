@@ -78,6 +78,7 @@ impl ParentArtifact {
                 } else {
                     Ok(Some(ArtifactReference::Explanation {
                         explanation_id,
+                        lesson_idx: progress.lesson_idx,
                         step_idx: progress.step_idx,
                     }))
                 }
