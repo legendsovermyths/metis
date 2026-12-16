@@ -32,7 +32,10 @@ impl Loggable for Request {
             Request::Service {
                 request_type,
                 params,
-            } => format!("service {request_type:?} {}", logs::preview(&params.to_string())),
+            } => format!(
+                "service {request_type:?} {}",
+                logs::preview(&params.to_string())
+            ),
             Request::Task { task_type, params } => {
                 format!("task {task_type:?} {}", logs::preview(&params.to_string()))
             }
@@ -57,6 +60,9 @@ pub enum ServiceRequestType {
     GetJourney,
     GetNextDialogue,
     ListTasks,
+    GetTask,
+    DeleteTask,
+    RetryTask,
     TeachingInit,
     SetTeaching,
     SetChat,

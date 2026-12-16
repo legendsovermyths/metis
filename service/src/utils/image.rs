@@ -10,7 +10,7 @@ use crate::{
 };
 
 pub async fn convert_image_to_markdown(image_path: &str, mime: &str) -> Result<String> {
-    let mut convertor_client = LLMClientFactory::get_gemini_client(GeminiModel::Flash);
+    let mut convertor_client = LLMClientFactory::get_gemini_client(GeminiModel::Neon);
     convertor_client.set_file_mime_type(mime);
     let system_prompt = get_prompt_provider().get_image_to_markdown();
 

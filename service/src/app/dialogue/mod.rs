@@ -134,7 +134,6 @@ impl ArtifactReference {
             )),
         }
     }
-
 }
 
 #[derive(Deserialize, Serialize, Clone, Copy)]

@@ -1,7 +1,6 @@
 use crate::error::Result;
 use std::sync::OnceLock;
 
-
 static INSTANCE: OnceLock<PromptProvider> = OnceLock::new();
 
 pub fn get_prompt_provider() -> &'static PromptProvider {
@@ -22,7 +21,9 @@ pub struct PromptProvider {
     topic_mapper_prompt: String,
     content_to_topics_prompt: String,
     journey_narrator_system_prompt: String,
-    explainer_narrator_system_prompt: String,
+    explanation_discovery_prompt: String,
+    narrate_discovery_prompt: String,
+    explanation_style: String,
     questioner_system_prompt: String,
     blackboard_system_prompt: String,
     curator_system_prompt: String,
@@ -30,7 +31,6 @@ pub struct PromptProvider {
     tutor_system_prompt: String,
     explainer_tutor_system_prompt: String,
     evaluator_system_prompt: String,
-    explanation_architect_prompt: String,
     content_to_transcript_prompt: String,
 }
 
@@ -51,8 +51,10 @@ impl PromptProvider {
             content_to_topics_prompt: include_str!("markdowns/content_to_topics.md").to_string(),
             journey_narrator_system_prompt: include_str!("markdowns/journey_narrator.md")
                 .to_string(),
-            explainer_narrator_system_prompt: include_str!("markdowns/explainer_narrator.md")
+            explanation_discovery_prompt: include_str!("markdowns/explanation_discovery.md")
                 .to_string(),
+            narrate_discovery_prompt: include_str!("markdowns/narrate_discovery.md").to_string(),
+            explanation_style: include_str!("markdowns/explanation_style.md").to_string(),
             questioner_system_prompt: include_str!("markdowns/questioner.md").to_string(),
             blackboard_system_prompt: include_str!("markdowns/blackboard.md").to_string(),
             curator_system_prompt: include_str!("markdowns/curator.md").to_string(),
@@ -60,8 +62,6 @@ impl PromptProvider {
             tutor_system_prompt: include_str!("markdowns/tutor.md").to_string(),
             explainer_tutor_system_prompt: include_str!("markdowns/explainer_tutor.md").to_string(),
             evaluator_system_prompt: include_str!("markdowns/evaluator.md").to_string(),
-            explanation_architect_prompt: include_str!("markdowns/explanation_architect.md")
-                .to_string(),
             content_to_transcript_prompt: include_str!("markdowns/content_to_transcript.md")
                 .to_string(),
         })
@@ -86,7 +86,8 @@ impl PromptProvider {
         self.architect_course_prompt.replace("{topics}", topics)
     }
     pub fn get_page_range_prompt(&self, chapter_title: &str) -> String {
-        self.page_range_prompt.replace("{chapter_title}", chapter_title)
+        self.page_range_prompt
+            .replace("{chapter_title}", chapter_title)
     }
     pub fn get_page_to_md_raw(&self) -> &str {
         &self.page_to_md_prompt
@@ -98,7 +99,10 @@ impl PromptProvider {
         &self.text_to_markdown_prompt
     }
     pub fn get_topic_mapper_prompt(&self, topics: &str) -> String {
-        format!("{}\n\n## Topics to map\n\n{}", self.topic_mapper_prompt, topics)
+        format!(
+            "{}\n\n## Topics to map\n\n{}",
+            self.topic_mapper_prompt, topics
+        )
     }
     pub fn get_content_to_topics_prompt(&self) -> String {
         self.content_to_topics_prompt.clone()
@@ -114,7 +118,7 @@ impl PromptProvider {
     pub fn get_journey_narrator_prompt(
         &self,
         profile: &str,
-        arc: &str,
+        journey: &str,
         current_topic: &str,
         dialogue_so_far: &str,
         reference_material: &str,
@@ -122,7 +126,7 @@ impl PromptProvider {
     ) -> String {
         self.journey_narrator_system_prompt
             .replace("{profile}", profile)
-            .replace("{arc}", arc)
+            .replace("{journey}", journey)
             .replace("{current_topic}", current_topic)
             .replace("{dialogue_so_far}", dialogue_so_far)
             .replace(
@@ -143,36 +147,21 @@ impl PromptProvider {
             )
     }
 
-    pub fn get_explainer_narrator_prompt(
-        &self,
-        profile: &str,
-        plan: &str,
-        current_step: &str,
-        dialogue_so_far: &str,
-        reference_material: &str,
-        blackboard_state: &str,
-    ) -> String {
-        self.explainer_narrator_system_prompt
-            .replace("{profile}", profile)
-            .replace("{plan}", plan)
-            .replace("{current_step}", current_step)
-            .replace("{dialogue_so_far}", dialogue_so_far)
-            .replace(
-                "{reference_material}",
-                if reference_material.is_empty() {
-                    "No reference material available for this explanation."
-                } else {
-                    reference_material
-                },
-            )
-            .replace(
-                "{blackboard_state}",
-                if blackboard_state.is_empty() {
-                    "The blackboard is empty."
-                } else {
-                    blackboard_state
-                },
-            )
+    pub fn get_explanation_discovery_prompt(&self) -> String {
+        self.explanation_discovery_prompt
+            .replace("{style}", &self.explanation_style)
+    }
+
+    pub fn get_narrate_discovery_prompt(&self) -> String {
+        let discovery = &self.explanation_discovery_prompt;
+        let teacher = discovery
+            .find("## Rules")
+            .map_or(discovery.as_str(), |cut| &discovery[..cut]);
+        format!(
+            "{teacher}\n{}",
+            self.narrate_discovery_prompt
+                .replace("{style}", &self.explanation_style)
+        )
     }
 
     pub fn get_blackboard_prompt(&self, instruction: &str, dialogue: &str, parts: &str) -> String {
@@ -236,16 +225,6 @@ impl PromptProvider {
             .replace("{chapter_title}", chapter_title)
             .replace("{arc_title}", arc_title)
             .replace("{problem}", problem)
-    }
-
-    pub fn get_explanation_architect_prompt(
-        &self,
-        profile: &str,
-        reference_material: &str,
-    ) -> String {
-        self.explanation_architect_prompt
-            .replace("{profile}", profile)
-            .replace("{reference_material}", reference_material)
     }
 
     pub fn get_enhancer_prompt(

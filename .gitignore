@@ -38,3 +38,8 @@ Artifacts/
 
 #claude file
 CLAUDE.md
+
+# Lab environments and raw LLM call logs
+temp/**/.venv/
+temp/**/__pycache__/
+temp/**/calls/

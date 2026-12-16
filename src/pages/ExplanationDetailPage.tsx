@@ -1,11 +1,32 @@
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { Watermark } from "@/components/Watermark";
-import { ArrowLeft, ArrowRight, Check } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronDown } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { explanationCounts, getExplanation, teachingInit, type ExplanationRow } from "@/lib/service";
+import {
+  explanationCounts,
+  explanationSteps,
+  getExplanation,
+  nodeHeadline,
+  teachingInit,
+  type ExplanationRow,
+} from "@/lib/service";
 import { journeyGlyph } from "@/lib/editorial";
+import { MathInline, MathMarkdown, PROSE_CLASSES } from "@/lib/markdown";
+import { DiscoveryMap } from "@/components/explanation/DiscoveryMap";
+import { DiscoveryNodeCard } from "@/components/explanation/DiscoveryNodeCard";
+import { KindLegend, KindMark } from "@/components/explanation/KindMark";
+import {
+  KIND_LABEL,
+  PROBLEM_ID,
+  bodyFields,
+  indexDiscovery,
+  sourcesOf,
+  stepStates,
+} from "@/components/explanation/discovery";
+
+type View = "route" | "map";
 
 export default function ExplanationDetailPage() {
   const { id } = useParams();
@@ -15,6 +36,9 @@ export default function ExplanationDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
+  const [view, setView] = useState<View>("route");
+  const [openStep, setOpenStep] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
 
   useEffect(() => {
     if (!Number.isFinite(numericId)) {
@@ -30,7 +54,7 @@ export default function ExplanationDetailPage() {
       .finally(() => setLoading(false));
   }, [numericId]);
 
-  const steps = row?.explanation.steps ?? [];
+  const steps = row ? explanationSteps(row.explanation) : [];
   const { completed: completedSteps, total: totalSteps } = row
     ? explanationCounts(row)
     : { completed: 0, total: 0 };
@@ -38,6 +62,15 @@ export default function ExplanationDetailPage() {
   const progressRatio = totalSteps > 0 ? completedSteps / totalSteps : 0;
 
   const glyph = useMemo(() => (row ? journeyGlyph(row.id) : ""), [row]);
+
+  const currentId = !allDone && row ? (row.explanation.order[completedSteps] ?? null) : null;
+  const index = useMemo(() => (row ? indexDiscovery(row.explanation) : null), [row]);
+  const states = useMemo(
+    () => (row ? stepStates(row.explanation, completedSteps, allDone, currentId) : new Map()),
+    [row, completedSteps, allDone, currentId],
+  );
+  const selectedId = picked ?? currentId ?? row?.explanation.order[0] ?? null;
+  const selectedNode = selectedId && index ? index.byId.get(selectedId) : undefined;
 
   const handleContinue = async () => {
     if (starting) return;
@@ -170,6 +203,17 @@ export default function ExplanationDetailPage() {
             {continueButton}
           </div>
         )}
+
+        {view === "map" && selectedNode && index && (
+          <DiscoveryNodeCard
+            node={selectedNode}
+            explanation={row.explanation}
+            index={index}
+            states={states}
+            onSelect={setPicked}
+            className="mt-14 hidden max-h-[calc(100vh-24rem)] overflow-y-auto pr-2 spread:block"
+          />
+        )}
         </div>
 
         {/* ── Recto: the route ── */}
@@ -181,84 +225,153 @@ export default function ExplanationDetailPage() {
           </p>
         ) : (
           <>
-            {/* Section header for the route */}
-            <div className="mb-2 flex items-baseline gap-4">
-              <span className="label-whisper text-text-tertiary">The Route</span>
+            {/* Section header: Route | Map */}
+            <div className="mb-2 flex items-baseline gap-5">
+              {(["route", "map"] as View[]).map((v) => (
+                <button
+                  key={v}
+                  onClick={() => setView(v)}
+                  className={cn(
+                    "-mb-px border-b pb-1 transition-colors duration-200",
+                    view === v
+                      ? "border-amber text-foreground"
+                      : "border-transparent text-text-tertiary hover:text-foreground",
+                  )}
+                >
+                  <span className="label-whisper">{v === "route" ? "The Route" : "The Map"}</span>
+                </button>
+              ))}
               <div className="h-px flex-1 bg-border/30" />
               <span className="label-whisper text-text-tertiary tabular-nums">
                 {completedSteps}/{totalSteps} steps
               </span>
             </div>
 
-            {/* Step list with vertical timeline line */}
-            <div className="relative mt-4">
-              <div className="absolute left-[4px] top-3 bottom-3 w-px bg-border/25" />
+            {view === "route" && (
+              <div key="route" className="relative mt-4 animate-fade-in">
+                <div className="absolute left-[4px] top-3 bottom-3 w-px bg-border/25" />
 
-              {steps.map((step, i) => {
-                const done = i < completedSteps;
-                const current = i === completedSteps && !allDone;
-                return (
-                  <div
-                    key={i}
-                    className="relative flex gap-6 pb-9 last:pb-0 animate-blur-in opacity-0"
-                    style={{ animationDelay: `${Math.min(i * 60, 400)}ms` }}
-                  >
-                    {/* Node marker on the timeline */}
-                    <span className="relative z-10 mt-[7px] shrink-0" aria-hidden>
-                      {done ? (
-                        <span
-                          className="block h-[9px] w-[9px] rounded-full"
-                          style={{ backgroundColor: "hsl(var(--amber))", opacity: 0.7 }}
-                        />
-                      ) : current ? (
-                        <span
-                          className="block h-[9px] w-[9px] rounded-full border-2 bg-background"
-                          style={{ borderColor: "hsl(var(--amber))" }}
-                        />
-                      ) : (
-                        <span className="block h-[9px] w-[9px] rounded-full border border-border/50 bg-background" />
-                      )}
-                    </span>
+                {steps.map((step, i) => {
+                  const done = i < completedSteps || allDone;
+                  const current = step.id === currentId;
+                  const state = current ? "current" : done ? "done" : "ahead";
+                  const open = done && openStep === step.id;
+                  const sources = sourcesOf(step);
+                  return (
+                    <div
+                      key={step.id}
+                      className="relative flex gap-6 pb-9 last:pb-0 animate-blur-in opacity-0"
+                      style={{ animationDelay: `${Math.min(i * 60, 400)}ms` }}
+                    >
+                      <span className="relative z-10 mt-[7px] shrink-0 rounded-full bg-background" aria-hidden>
+                        <KindMark kind={step.kind} state={state} />
+                      </span>
 
-                    {/* Label · name · brief */}
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-baseline justify-between gap-3">
-                        <span
-                          className="label-whisper"
-                          style={{
-                            color: current ? "hsl(var(--amber))" : undefined,
-                            opacity: done ? 0.6 : 1,
-                          }}
+                      <div className="min-w-0 flex-1">
+                        <button
+                          type="button"
+                          disabled={!done}
+                          onClick={() => setOpenStep(open ? null : step.id)}
+                          className={cn("group block w-full text-left", done && "cursor-pointer")}
+                          aria-expanded={done ? open : undefined}
                         >
-                          <span className={cn(!current && "text-text-tertiary")}>{step.label}</span>
-                        </span>
-                        {done && (
-                          <span className="flex shrink-0 items-center gap-1 font-display text-[11px] italic text-text-tertiary">
-                            <Check className="h-3 w-3" style={{ color: "hsl(var(--amber))", opacity: 0.7 }} />
-                            done
-                          </span>
+                          <div className="flex items-baseline justify-between gap-3">
+                            <span
+                              className={cn("label-whisper", current ? "text-amber" : "text-text-tertiary")}
+                              style={{ opacity: done && !current ? 0.7 : 1 }}
+                            >
+                              {KIND_LABEL[step.kind]} · {step.id}
+                            </span>
+                            {done && (
+                              <span className="flex shrink-0 items-center gap-1.5 font-display text-[11px] italic text-text-tertiary transition-colors group-hover:text-foreground">
+                                <Check className="h-3 w-3" style={{ color: "hsl(var(--amber))", opacity: 0.7 }} />
+                                {open ? "close" : "read again"}
+                                <ChevronDown
+                                  className={cn("h-3 w-3 transition-transform duration-300", open && "rotate-180")}
+                                />
+                              </span>
+                            )}
+                            {current && (
+                              <span className="shrink-0 font-display text-[11px] italic text-amber">you are here</span>
+                            )}
+                          </div>
+
+                          <h3
+                            className={cn(
+                              "mt-1.5 font-display text-lg italic leading-snug transition-colors",
+                              done && !current ? "text-text-secondary group-hover:text-foreground" : "text-foreground",
+                              state === "ahead" && "text-foreground/75",
+                            )}
+                          >
+                            <MathInline>{nodeHeadline(step)}</MathInline>
+                          </h3>
+
+                          <p className="mt-1.5 font-display text-xs italic text-text-tertiary/80">
+                            from{" "}
+                            {sources
+                              .map((src) => (src === PROBLEM_ID ? "the problem" : src))
+                              .join(" · ")}
+                          </p>
+                        </button>
+
+                        {open && (
+                          <div className="mt-5 space-y-4 border-l border-border/40 pl-5 animate-blur-in">
+                            {bodyFields(step).map((f) => (
+                              <section key={f.label}>
+                                <p className="label-whisper mb-1.5 text-text-tertiary">{f.label}</p>
+                                <div
+                                  className={cn(
+                                    PROSE_CLASSES,
+                                    "prose-sm prose-p:text-[0.95rem] prose-p:leading-relaxed prose-p:text-foreground/80 prose-li:text-[0.95rem]",
+                                  )}
+                                >
+                                  <MathMarkdown>{f.text}</MathMarkdown>
+                                </div>
+                              </section>
+                            ))}
+                            {bodyFields(step).length === 0 && (
+                              <p className="font-display text-sm italic text-text-tertiary">
+                                The headline says it all.
+                              </p>
+                            )}
+                          </div>
                         )}
                       </div>
-
-                      <h3
-                        className={cn(
-                          "mt-1.5 font-display text-lg italic leading-snug transition-colors",
-                          done ? "text-text-secondary" : "text-foreground",
-                        )}
-                      >
-                        {step.name}
-                      </h3>
-
-                      {step.brief && (
-                        <p className="mt-2 text-sm leading-relaxed text-text-secondary">
-                          {step.brief}
-                        </p>
-                      )}
                     </div>
-                  </div>
-                );
-              })}
-            </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {view === "map" && index && (
+              <div key="map" className="mt-6 animate-fade-in">
+                <p className="mb-5 max-w-lg font-display text-sm italic leading-relaxed text-text-tertiary">
+                  The discovery as it was found — each step drawn from the ones above it. Choose any step to
+                  read it closely.
+                </p>
+                <div className="rounded-xl border border-border/30 bg-card/30 p-4 shadow-soft md:p-6">
+                  <DiscoveryMap
+                    explanation={row.explanation}
+                    states={states}
+                    selected={selectedId}
+                    onSelect={setPicked}
+                  />
+                </div>
+                <div className="mt-4 px-1">
+                  <KindLegend />
+                </div>
+                {selectedNode && (
+                  <DiscoveryNodeCard
+                    node={selectedNode}
+                    explanation={row.explanation}
+                    index={index}
+                    states={states}
+                    onSelect={setPicked}
+                    className="mt-10 spread:hidden"
+                  />
+                )}
+              </div>
+            )}
           </>
         )}
         </div>

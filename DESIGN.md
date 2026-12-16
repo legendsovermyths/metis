@@ -94,7 +94,7 @@ Rules of thumb:
 
 - Radius scales off `--radius` (0.75rem). `rounded-xl` for inputs and interactive elements,
   `rounded-lg` for cards/dialogs, `rounded-2xl` for large drop zones, `rounded-full` for dots,
-  pills, and the floating task button.
+  and pills.
 - Shadows: `shadow-soft` → `shadow-medium` → `shadow-large` only. They are warm and faint by
   design; don't substitute Tailwind's default `shadow-*` on editorial surfaces.
 - Spacing uses the standard 4/6/8/10/12 rhythm. Section gap inside a page is `py-10 md:py-12`;
@@ -174,9 +174,11 @@ Decorative extras seen on cover/conversation surfaces: a giant low-opacity Lora 
 ## 4. Navigation & app shell
 
 - Routing and the global provider stack live in [`App.tsx`](src/App.tsx). The chrome is
-  [`AppNav`](src/components/AppNav.tsx), with the floating
-  [`BackgroundTasksPanel`](src/components/BackgroundTasksPanel.tsx) and the global
+  [`AppNav`](src/components/AppNav.tsx), with the global
   [`AgentInputDialog`](src/components/AgentInputDialog.tsx) mounted alongside.
+- Background work lives in **the Scriptorium** (`/tasks`, `/tasks/:id`, ⌘⇧T). The nav's quill,
+  [`ScriptoriumIndicator`](src/components/tasks/ScriptoriumIndicator.tsx), pulses amber while
+  anything runs and shows a hover card of the work in progress.
 - `AppNav` is **responsive by inversion**: a fixed bottom bar on mobile (icons + amber active
   dot) and a static top bar on desktop (`md:`) with text labels and an **amber bottom-border**
   on the active link. Both use `bg-*/opacity` + `backdrop-blur-xl` rather than a solid fill.
@@ -216,9 +218,9 @@ Metis-styled dialog — match it:
 - Destructive confirmations use shadcn `AlertDialog`, but restyle the text to the serif voice
   (`font-display italic text-sm`), as the journey delete flow does.
 
-Use `Dialog` for "Metis is asking" / focused input, `AlertDialog` for confirmations, and the
-floating `Popover` pattern (see tasks panel) for ambient/background status — `align="end"
-side="top" p-0`, then divided rows.
+Use `Dialog` for "Metis is asking" / focused input, `AlertDialog` for confirmations, and a
+`HoverCard` (see the Scriptorium indicator) for ambient/background status — `align="end" p-0`,
+a whisper-eyebrow header, then divided rows and a `bg-surface/40` footer link.
 
 ---
 
@@ -234,6 +236,7 @@ one-offs.
 | `animate-fade-in` | Plain opacity reveal where blur is too much. |
 | `animate-scale-enter` | Small interactive elements appearing. |
 | `animate-pulse-soft` | Inline text cursor, gentle idle pulse. |
+| `.edge-flow` | An SVG edge that is live — the edge into a graph node at work. Amber, dashed, drifting. |
 | `.thinking-dot` ×3 | The waiting/loading indicator (three `h-1.5 w-1.5 rounded-full bg-current` dots). Prefer this over spinners on editorial surfaces. |
 | `math-pop` / `.metis-dropcap` / `.chat-image` | Conversation-surface specifics (KaTeX reveal, drop cap on Metis's first line, grayscale blended images). |
 
@@ -298,7 +301,26 @@ path** — and nothing else. When you add kind #3, you do *not* add a route.
   (`moveJourney`, `moveExplanation`) files an item; folder deletion reparents every kind's
   members up one level.
 
-## 9. Checklist for a new screen or modal
+## 9. Graphs
+
+Two graphs share one vocabulary: the task graph (`TaskGraph`, left to right) and the discovery
+map (`DiscoveryMap`, top to bottom). Both lay out with `layoutDag` + `flowPath` from
+[`src/lib/dag.ts`](src/lib/dag.ts) and sit in a `FitCanvas`, which scales to the column and
+scrolls beyond a minimum scale.
+
+- **Nodes are paper slips**: `rounded-lg border`, `bg-card shadow-soft` when settled, a dashed
+  `border-border/70` on a translucent ground when not yet reached.
+- **State is ink, never hue.** Done is inked, pending is pencilled (dashed). The one node that
+  is *live* — at work, or "you are here" — takes amber (`border-amber/45 bg-amber-soft/50`).
+  Failure is the only other colour (`destructive`, faint).
+- **Kind is shape.** Discovery kinds are `KindMark`s: rough work a dashed ring, observation an
+  open ring, conclusion a disc, idea a diamond.
+- **Edges** are soft S-curves ending in a small dot, coloured by the state of the node they
+  enter; the live edge uses `.edge-flow`.
+- A legend of whisper labels sits under every graph; selecting a node opens its account beside
+  (or below) the graph.
+
+## 10. Checklist for a new screen or modal
 
 Before you open a PR, confirm:
 

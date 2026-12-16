@@ -9,7 +9,7 @@ use crate::{
         Agent, AgentResponse,
     },
     app::{
-        dialogue::{Dialogue, ArtifactReference},
+        dialogue::{ArtifactReference, Dialogue},
         events::EventHistory,
         journey::artifact,
         AppContext,
@@ -31,7 +31,7 @@ pub struct Evaluator<'a> {
 
 impl<'a> Evaluator<'a> {
     pub fn new(context: &'a AppContext) -> Self {
-        let mut client = LLMClientFactory::get_chat_client(ClientType::OpenAiSol, context);
+        let mut client = LLMClientFactory::get_chat_client(ClientType::GeminiHydrogen, context);
         for tool in Self::tools() {
             client.add_tool(tool);
         }
@@ -107,7 +107,11 @@ impl<'a> Agent for Evaluator<'a> {
         let new_events: Vec<_> = full.events.iter().skip(pre_count).cloned().collect();
         let dialogue = Repository::<Dialogue>::find_by_id(&dialogue_id)?;
         let dialogue = dialogue.read();
-        DialogueEventsRepo::insert_events(dialogue.reference.parent_id(), dialogue_id, &new_events)?;
+        DialogueEventsRepo::insert_events(
+            dialogue.reference.parent_id(),
+            dialogue_id,
+            &new_events,
+        )?;
         AgentResponse::with(response)
     }
 

@@ -23,7 +23,7 @@ pub struct ArcTopic {
     #[serde(default)]
     pub mode: Option<TeachingMode>,
     #[serde(default)]
-    pub generation_kind: DialogueKind
+    pub generation_kind: DialogueKind,
 }
 
 #[derive(Debug, Deserialize, Serialize, Clone)]

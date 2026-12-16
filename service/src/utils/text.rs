@@ -14,7 +14,7 @@ pub fn short_hash(text: &str) -> String {
 }
 
 pub async fn convert_text_to_markdown(text: &str) -> Result<String> {
-    let mut convertor_client = LLMClientFactory::get_client(ClientType::GeminiFlash);
+    let mut convertor_client = LLMClientFactory::get_client(ClientType::GeminiNeon);
 
     let system_prompt = get_prompt_provider().get_text_to_markdown();
     convertor_client.set_system_prompt(system_prompt.to_string());

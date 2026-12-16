@@ -1,3 +1,5 @@
+use std::{cmp::Ordering, collections::HashMap};
+
 use serde_json::{json, Value};
 
 use crate::{
@@ -6,9 +8,9 @@ use crate::{
             blackboard::{Blackboard, ElementDescriptor},
             kind::DialogueKind,
             segment::Segment,
-            Dialogue,
+            ArtifactReference, Dialogue,
         },
-        journey::{ArcTopic, JourneyArc},
+        journey::{ArcTopic, Journey, JourneyArc},
     },
     db::{
         persistence::Persistent,
@@ -29,6 +31,54 @@ pub fn pedagogy_arc_json(arc: Option<&JourneyArc>) -> Result<String> {
         }
     }
     to_pretty(&value)
+}
+
+pub fn journey_outline(
+    journey: &Journey,
+    dialogues: &[Dialogue],
+    current: (usize, usize),
+) -> Result<String> {
+    let mut taught: HashMap<(usize, usize), Vec<&str>> = HashMap::new();
+    for d in dialogues
+        .iter()
+        .filter(|d| d.kind == DialogueKind::Explainer)
+    {
+        if let ArtifactReference::Journey {
+            arc_idx, topic_idx, ..
+        } = d.reference
+        {
+            taught
+                .entry((arc_idx, topic_idx))
+                .or_default()
+                .push(&d.heading);
+        }
+    }
+
+    let mut out = String::new();
+    for (a, arc) in journey.arcs.iter().enumerate() {
+        out.push_str(&format!("{}\n", arc.arc_title));
+        for (t, topic) in arc.topics.iter().enumerate() {
+            if topic.generation_kind == DialogueKind::Question {
+                continue;
+            }
+            let mode = match &topic.mode {
+                Some(mode) => format!(" ({})", to_value(mode)?.as_str().unwrap_or_default()),
+                None => String::new(),
+            };
+            let (mark, note) = match (a, t).cmp(&current) {
+                Ordering::Less => ("✓", ""),
+                Ordering::Equal => ("▶", " — teaching now"),
+                Ordering::Greater => ("·", ""),
+            };
+            out.push_str(&format!("  {mark} {}{mode}{note}\n", topic.name));
+            if (a, t) <= current {
+                for heading in taught.get(&(a, t)).into_iter().flatten() {
+                    out.push_str(&format!("      - {heading}\n"));
+                }
+            }
+        }
+    }
+    Ok(out)
 }
 
 pub fn pedagogy_topic_json(topic: &ArcTopic) -> Result<String> {

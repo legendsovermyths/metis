@@ -14,16 +14,17 @@ import {
   type BackgroundTask,
   type TaskDoneEvent,
   type TaskName,
-  type TaskProgressEvent,
 } from "@/lib/service";
 
 type DoneListener = (event: TaskDoneEvent) => void;
 type ErrorListener = (taskId: string) => void;
+type UpdateListener = (taskId: string) => void;
 
 interface TasksContextValue {
+  /** Recent tasks of every status, newest first (housekeeping included). */
   tasks: BackgroundTask[];
   loading: boolean;
-  /** Tasks still pending or running. */
+  /** Pending or running work the user cares about (housekeeping excluded). */
   active: BackgroundTask[];
   /** Active tasks of a specific type. */
   byType: (name: TaskName) => BackgroundTask[];
@@ -35,74 +36,59 @@ interface TasksContextValue {
   onTaskDone: (listener: DoneListener) => () => void;
   /** Subscribe to `task:error` — fires with the failed task id. */
   onTaskError: (listener: ErrorListener) => () => void;
+  /** Subscribe to `task:update` — fires with the id of any task whose state was written. */
+  onTaskUpdate: (listener: UpdateListener) => () => void;
 }
 
 const TasksCtx = createContext<TasksContextValue | null>(null);
 
 const ACTIVE_STATUSES = new Set(["Pending", "Running"]);
+/** Graph writes arrive in bursts (mark, attempt, admit…); coalesce them into one fetch. */
+const REFRESH_DEBOUNCE_MS = 200;
+
+function useListeners<L extends (arg: never) => void>() {
+  const ref = useRef<Set<L>>(new Set());
+  const subscribe = useCallback((listener: L) => {
+    ref.current.add(listener);
+    return () => {
+      ref.current.delete(listener);
+    };
+  }, []);
+  const emit = useCallback((arg: Parameters<L>[0]) => {
+    ref.current.forEach((l) => {
+      try {
+        l(arg);
+      } catch (e) {
+        console.error("[Metis] task listener threw:", e);
+      }
+    });
+  }, []);
+  return { subscribe, emit };
+}
 
 export function TasksProvider({ children }: { children: ReactNode }) {
   const [tasks, setTasks] = useState<BackgroundTask[]>([]);
   const [loading, setLoading] = useState(true);
-  const doneListenersRef = useRef<Set<DoneListener>>(new Set());
-  const errorListenersRef = useRef<Set<ErrorListener>>(new Set());
+  const { subscribe: onTaskDone, emit: emitDone } = useListeners<DoneListener>();
+  const { subscribe: onTaskError, emit: emitError } = useListeners<ErrorListener>();
+  const { subscribe: onTaskUpdate, emit: emitUpdate } = useListeners<UpdateListener>();
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const refresh = useCallback(async () => {
     try {
-      const next = await listTasks();
-      setTasks(next);
+      setTasks(await listTasks());
     } catch (e) {
       console.error("[Metis] failed to list tasks:", e);
     }
   }, []);
 
-  const handleProgress = useCallback((event: TaskProgressEvent) => {
-    setTasks((prev) => {
-      const idx = prev.findIndex((t) => t.id === event.task_id);
-      if (idx === -1) {
-        // Task we don't know about yet — let a background refresh pick it up.
-        return prev;
-      }
-      const next = prev.slice();
-      next[idx] = {
-        ...next[idx],
-        status: event.status,
-        checkpoint: event.checkpoint,
-        error: event.status === "Failed" ? event.message : next[idx].error,
-      };
-      // Drop terminal tasks so the panel only shows active work.
-      if (!ACTIVE_STATUSES.has(event.status)) {
-        next.splice(idx, 1);
-      }
-      return next;
-    });
-  }, []);
-
-  const handleDone = useCallback((event: TaskDoneEvent) => {
-    setTasks((prev) => prev.filter((t) => t.id !== event.task_id));
-    doneListenersRef.current.forEach((l) => {
-      try {
-        l(event);
-      } catch (e) {
-        console.error("[Metis] task done listener threw:", e);
-      }
-    });
-  }, []);
-
-  const handleError = useCallback(
-    (taskId: string) => {
-      setTasks((prev) => prev.filter((t) => t.id !== taskId));
-      errorListenersRef.current.forEach((l) => {
-        try {
-          l(taskId);
-        } catch (e) {
-          console.error("[Metis] task error listener threw:", e);
-        }
-      });
+  const scheduleRefresh = useCallback(() => {
+    if (timerRef.current) return;
+    timerRef.current = setTimeout(() => {
+      timerRef.current = null;
       void refresh();
-    },
-    [refresh],
-  );
+    }, REFRESH_DEBOUNCE_MS);
+  }, [refresh]);
 
   useEffect(() => {
     let unlisten: (() => void) | null = null;
@@ -110,9 +96,18 @@ export function TasksProvider({ children }: { children: ReactNode }) {
 
     (async () => {
       unlisten = await subscribeTaskEvents({
-        onProgress: handleProgress,
-        onDone: handleDone,
-        onError: handleError,
+        onUpdate: (event) => {
+          scheduleRefresh();
+          emitUpdate(event.task_id);
+        },
+        onDone: (event) => {
+          void refresh();
+          emitDone(event);
+        },
+        onError: (taskId) => {
+          void refresh();
+          emitError(taskId);
+        },
       });
       await refresh();
       if (!cancelled) setLoading(false);
@@ -124,25 +119,12 @@ export function TasksProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
       if (unlisten) unlisten();
+      if (timerRef.current) clearTimeout(timerRef.current);
     };
-  }, [handleProgress, handleDone, handleError, refresh]);
-
-  const onTaskDone = useCallback((listener: DoneListener) => {
-    doneListenersRef.current.add(listener);
-    return () => {
-      doneListenersRef.current.delete(listener);
-    };
-  }, []);
-
-  const onTaskError = useCallback((listener: ErrorListener) => {
-    errorListenersRef.current.add(listener);
-    return () => {
-      errorListenersRef.current.delete(listener);
-    };
-  }, []);
+  }, [refresh, scheduleRefresh, emitDone, emitError, emitUpdate]);
 
   const value = useMemo<TasksContextValue>(() => {
-    const active = tasks.filter((t) => ACTIVE_STATUSES.has(t.status));
+    const active = tasks.filter((t) => ACTIVE_STATUSES.has(t.status) && t.name !== "cleanup");
     return {
       tasks,
       loading,
@@ -152,8 +134,9 @@ export function TasksProvider({ children }: { children: ReactNode }) {
       refresh,
       onTaskDone,
       onTaskError,
+      onTaskUpdate,
     };
-  }, [tasks, loading, refresh, onTaskDone, onTaskError]);
+  }, [tasks, loading, refresh, onTaskDone, onTaskError, onTaskUpdate]);
 
   return <TasksCtx.Provider value={value}>{children}</TasksCtx.Provider>;
 }

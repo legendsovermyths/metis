@@ -2,7 +2,6 @@ use serde::Deserialize;
 
 use crate::{app::AppContext, service::handler::BoxFuture};
 
-
 #[derive(Deserialize)]
 pub struct GetContextParams;
 

@@ -1,8 +1,8 @@
 use async_trait::async_trait;
 use reqwest::Client;
-use serde_json::{Value, json};
+use serde_json::{json, Value};
 
-use super::{ReasoningEffort, output_items, output_text, post_responses};
+use super::{output_items, output_text, post_responses, ReasoningEffort};
 use crate::{
     app::events::{Event, EventType},
     error::{MetisError, Result},

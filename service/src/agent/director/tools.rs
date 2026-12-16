@@ -2,7 +2,6 @@ use async_trait::async_trait;
 use serde_json::{json, Value};
 
 use crate::{
-    agent::AgentResponseInstruction,
     app::{
         resource::resource::{Resource, ResourceType},
         AppContext, PendingAction,
@@ -160,10 +159,10 @@ impl Tool for GetResourceContentTool {
         if let ResourceType::TextBook(_) = resource.resource_type {
             return Ok(json!({
                 "resource_id": id,
-                "error": "This is a textbook — call get_resource_structure to see its chapters, then create_journey with a chapter_title."
+                "error": "This is a textbook — call get_resource_structure to see its chapters, then create_journey with a chapter_id."
             }));
         }
-        match resource.get_content(&AgentResponseInstruction::None, None).await {
+        match resource.get_content(None, None).await {
             Ok(content) => Ok(json!({ "resource_id": id, "content": content })),
             Err(e) => Ok(json!({ "resource_id": id, "error": e.to_string() })),
         }
@@ -200,7 +199,18 @@ impl Tool for GetResourceStructureTool {
         };
         let r = resource.read();
         let structure = match &r.resource_type {
-            ResourceType::TextBook(book) => json!({ "table_of_content": book.table_of_content }),
+            ResourceType::TextBook(book) => json!({
+                "chapters": book
+                    .table_of_content
+                    .iter()
+                    .enumerate()
+                    .map(|(id, chapter)| json!({
+                        "id": id,
+                        "title": chapter.title,
+                        "topics": chapter.topics,
+                    }))
+                    .collect::<Vec<_>>(),
+            }),
             ResourceType::Document(document) => json!({
                 "document_type": document.document_type,
                 "table_of_content": document.table_of_content,
@@ -330,7 +340,7 @@ impl Tool for CreateJourneyTool {
     }
 
     fn description(&self) -> &str {
-        "Build a learning journey (a guided course) from one resource. For a textbook, pass the chapter_title the student wants. For a paper, article, or other document, optionally pass instructions describing what to focus on."
+        "Build a learning journey (a guided course) from one resource. For a textbook, pass the chapter_id of the chapter the student wants. For a paper, article, or other document, leave chapter_id out."
     }
 
     fn parameters(&self) -> Parameters {
@@ -341,14 +351,9 @@ impl Tool for CreateJourneyTool {
                 description: "The id of the resource to build the journey from.".to_string(),
             },
             Parameter {
-                name: "chapter_title".to_string(),
-                parameter_type: "string".to_string(),
-                description: "For a textbook: the exact chapter title (from get_resource_structure) the journey should cover. Leave empty for non-textbook resources.".to_string(),
-            },
-            Parameter {
-                name: "instructions".to_string(),
-                parameter_type: "string".to_string(),
-                description: "Optional guidance on what to focus on when building the journey from a document. Leave empty if not needed.".to_string(),
+                name: "chapter_id".to_string(),
+                parameter_type: "integer".to_string(),
+                description: "For a textbook: the id of the chapter (from get_resource_structure) the journey should cover. Leave out for non-textbook resources.".to_string(),
             },
         ]
     }
@@ -359,23 +364,34 @@ impl Tool for CreateJourneyTool {
             None => return Ok(json!({ "error": "missing required parameter: resource_id" })),
         };
 
-        let chapter_title = params
-            .get("chapter_title")
-            .and_then(|v| v.as_str())
-            .map(str::trim)
-            .filter(|s| !s.is_empty());
-        let instructions = params
-            .get("instructions")
-            .and_then(|v| v.as_str())
-            .map(str::trim)
-            .filter(|s| !s.is_empty());
-
-        let instruction = match (chapter_title, instructions) {
-            (Some(chapter), _) => AgentResponseInstruction::ChapterTitle(chapter.to_string()),
-            (None, Some(instr)) => {
-                AgentResponseInstruction::ArtifactGenerationInstructions(instr.to_string())
+        let resource = match Repository::<Resource>::try_find_by_id(&resource_id)? {
+            Some(resource) => resource.read().clone(),
+            None => {
+                return Ok(json!({ "error": format!("No resource found with id {}", resource_id) }))
             }
-            (None, None) => AgentResponseInstruction::None,
+        };
+        let requested = params
+            .get("chapter_id")
+            .and_then(|v| v.as_u64())
+            .map(|id| id as usize);
+        let chapter_id = match &resource.resource_type {
+            ResourceType::TextBook(book) => match requested {
+                Some(id) if id < book.table_of_content.len() => Some(id),
+                _ => {
+                    return Ok(json!({
+                        "error": format!(
+                            "This is a textbook — pass a chapter_id from 0 to {} (see get_resource_structure).",
+                            book.table_of_content.len().saturating_sub(1)
+                        )
+                    }))
+                }
+            },
+            ResourceType::Document(_) => None,
+            ResourceType::Question | ResourceType::Solution => {
+                return Ok(json!({
+                    "error": "A journey can't be built from a problem or a solution resource."
+                }))
+            }
         };
 
         let mut chat = context.chat.lock().await;
@@ -383,7 +399,7 @@ impl Tool for CreateJourneyTool {
         chat.is_done = true;
         chat.pending_action = Some(PendingAction::Journey {
             resource_id,
-            instruction,
+            chapter_id,
             notes,
         });
 
@@ -445,7 +461,9 @@ impl Tool for CreateExplainerTool {
             problem_id,
             solution_id
         );
-        Ok(json!({ "success": true, "problem_resource_id": problem_id, "solution_resource_id": solution_id }))
+        Ok(
+            json!({ "success": true, "problem_resource_id": problem_id, "solution_resource_id": solution_id }),
+        )
     }
 }
 

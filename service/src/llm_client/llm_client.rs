@@ -1,9 +1,8 @@
-use crate::{error::Result, llm_client::tool::Tool, app::events::EventHistory};
+use crate::{app::events::EventHistory, error::Result, llm_client::tool::Tool};
 use async_trait::async_trait;
 
-
 #[async_trait]
-pub trait LLMClient: Send + Sync{
+pub trait LLMClient: Send + Sync {
     async fn generate(&self, prompt: String) -> Result<LLMResponse>;
     fn set_system_prompt(&mut self, prompt: String);
     fn set_json_mode(&mut self, enabled: bool);
@@ -14,7 +13,7 @@ pub trait LLMChatClient: Send + Sync {
     async fn generate(&mut self, message: String) -> Result<LLMResponse>;
     fn set_system_prompt(&mut self, prompt: String);
     fn add_tool(&mut self, tool: Box<dyn Tool>);
-    fn get_event_history(&self)->EventHistory;
+    fn get_event_history(&self) -> EventHistory;
     fn set_event_history(&mut self, history: EventHistory);
 }
 
@@ -35,4 +34,3 @@ impl LLMResponse {
         self.response.clone()
     }
 }
-

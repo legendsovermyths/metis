@@ -5,11 +5,17 @@ use reqwest::Client;
 use serde_json::{json, Value};
 
 use crate::{
-    app::{events::{Event, EventHistory, EventType}, AppContext}, constants::VERTEX_BASE_URL, error::{MetisError, Result}, llm_client::{
+    app::{
+        events::{Event, EventHistory, EventType},
+        AppContext,
+    },
+    constants::VERTEX_BASE_URL,
+    error::{MetisError, Result},
+    llm_client::{
         clients::gemini::auth::{get_access_token, load_service_account, ServiceAccount},
         llm_client::{LLMChatClient, LLMResponse},
         tool::Tool,
-    }
+    },
 };
 
 pub struct GeminiChat<'a> {
@@ -93,7 +99,11 @@ impl<'a> GeminiChat<'a> {
         if let Some(arr) = parts.as_array() {
             for part in arr {
                 if let Some(fc) = part.get("functionCall") {
-                    let name = fc.get("name").and_then(|n| n.as_str()).unwrap_or("").to_string();
+                    let name = fc
+                        .get("name")
+                        .and_then(|n| n.as_str())
+                        .unwrap_or("")
+                        .to_string();
                     let args = fc.get("args").cloned().unwrap_or(json!({}));
                     calls.push((name, args));
                 }
@@ -105,7 +115,11 @@ impl<'a> GeminiChat<'a> {
     fn extract_text(parts: &Value) -> Option<String> {
         if let Some(arr) = parts.as_array() {
             for part in arr {
-                if part.get("thought").and_then(|t| t.as_bool()).unwrap_or(false) {
+                if part
+                    .get("thought")
+                    .and_then(|t| t.as_bool())
+                    .unwrap_or(false)
+                {
                     continue;
                 }
                 if let Some(text) = part.get("text").and_then(|t| t.as_str()) {
@@ -122,7 +136,9 @@ impl<'a> GeminiChat<'a> {
         let model_content = response
             .get("candidates")
             .and_then(|c| c.get(0))
-            .ok_or(MetisError::JsonError("No candidates in response".to_string()))?
+            .ok_or(MetisError::JsonError(
+                "No candidates in response".to_string(),
+            ))?
             .get("content")
             .ok_or(MetisError::JsonError("No content in response".to_string()))?
             .clone();
@@ -167,13 +183,11 @@ impl<'a> GeminiChat<'a> {
                 .ok_or(MetisError::ToolError(format!("Unknown tool: {name}")))?;
             let result = tool.execute(args.clone(), &self.context).await?;
 
-            let result_event =
-                Event::new(name, EventType::FunctionResponse, &result.to_string());
+            let result_event = Event::new(name, EventType::FunctionResponse, &result.to_string());
             crate::logs::record(&result_event);
             self.event_history.events.push(result_event);
 
-            response_parts
-                .push(json!({"functionResponse": {"name": name, "response": result}}));
+            response_parts.push(json!({"functionResponse": {"name": name, "response": result}}));
         }
 
         Ok(response_parts)

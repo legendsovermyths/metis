@@ -2,10 +2,8 @@ use dborm::DbRow;
 
 use crate::{
     app::{
-        explanation::artifact::ExplanationArtifacts,
-        folder::Folder,
-        journey::artifact::JourneyArtifacts,
-        notes::Note,
+        explanation::artifact::ExplanationArtifacts, folder::Folder,
+        journey::artifact::JourneyArtifacts, notes::Note,
     },
     db::{object::FromDbRow, repo::Repository},
     error::Result,

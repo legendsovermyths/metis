@@ -1,9 +1,9 @@
 use dborm::DbRow;
 
 use crate::{
-    db::{persistence::Persistent, object::FromDbRow, repo::Repository},
-    error::Result,
     app::events::{Event, EventHistory, EventType},
+    db::{object::FromDbRow, persistence::Persistent, repo::Repository},
+    error::Result,
 };
 
 #[derive(Debug, Clone, DbRow)]
@@ -60,7 +60,10 @@ impl DialogueEventsRepo {
     }
 
     pub fn get_for_dialogue(dialogue_id: i64) -> Result<EventHistory> {
-        Self::history(Repository::<EventRecord>::find_all_by("dialogue_id", dialogue_id)?)
+        Self::history(Repository::<EventRecord>::find_all_by(
+            "dialogue_id",
+            dialogue_id,
+        )?)
     }
 
     fn history(mut records: Vec<Persistent<EventRecord>>) -> Result<EventHistory> {

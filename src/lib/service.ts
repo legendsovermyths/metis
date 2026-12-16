@@ -28,12 +28,6 @@ export interface EventHistory {
 
 export type ReferenceKind = "Journey" | "Explanation" | "None";
 
-/** Mirrors the Rust `AgentResponseInstruction` (externally tagged). */
-export type AgentResponseInstruction =
-  | { ChapterTitle: string }
-  | { ArtifactGenerationInstructions: string }
-  | "None";
-
 export type PendingAction =
   | {
       kind: "explainer";
@@ -44,7 +38,7 @@ export type PendingAction =
   | {
       kind: "journey";
       resource_id: number;
-      instruction: AgentResponseInstruction;
+      chapter_id: number | null;
       notes: string;
     };
 
@@ -171,21 +165,41 @@ export interface JourneyRow {
 
 // -- Explanations & folders --
 
-export type ExplanationLabel =
-  | "Grasp"
-  | "Observation"
-  | "Deduction"
-  | "Conclusion"
-  | "Application";
+export type DiscoveryKind = "rough" | "observation" | "conclusion" | "idea";
 
-export interface ExplanationStep {
-  name: string;
-  label: ExplanationLabel;
-  brief: string;
+export interface DiscoveryNode {
+  id: string;
+  kind: DiscoveryKind;
+  from: string | string[];
+  work?: string;
+  see?: string;
+  why?: string;
+  so?: string;
+  "we can"?: string;
 }
 
 export interface Explanation {
-  steps: ExplanationStep[];
+  nodes: DiscoveryNode[];
+  order: string[];
+}
+
+/** Graph nodes in teaching order; one step per node. */
+export function explanationSteps(e: Explanation): DiscoveryNode[] {
+  const byId = new Map(e.nodes.map((n) => [n.id, n]));
+  return e.order.map((id) => byId.get(id)).filter((n): n is DiscoveryNode => !!n);
+}
+
+export function nodeHeadline(n: DiscoveryNode): string {
+  switch (n.kind) {
+    case "rough":
+      return n.why ?? "";
+    case "observation":
+      return n.see ?? "";
+    case "conclusion":
+      return n.so ?? "";
+    case "idea":
+      return n["we can"] ?? "";
+  }
 }
 
 /** Row from `explanations` table (API). */
@@ -211,7 +225,7 @@ export function journeyCounts(j: JourneyRow): { completed: number; total: number
 }
 
 export function explanationCounts(e: ExplanationRow): { completed: number; total: number } {
-  const total = e.explanation.steps.length;
+  const total = e.explanation.order.length;
   return {
     completed: e.progress.is_complete ? total : e.progress.step_idx,
     total,
@@ -252,27 +266,63 @@ export type TeachingArtifact =
 
 export type TaskStatus = "Pending" | "Running" | "Completed" | "Failed";
 
-export type TaskName =
-  | "create_journey"
-  | "draft_dialogue"
-  | "compose_dialogue"
-  | "create_explanation";
+export type TaskName = "create_journey" | "create_explanation" | "draft_dialogue" | "cleanup";
 
+export interface NodeCounts {
+  total: number;
+  waiting: number;
+  queued: number;
+  running: number;
+  done: number;
+  skipped: number;
+  failed: number;
+}
+
+/** A task as listed by `ListTasks`: the record without its store, plus node tallies. */
 export interface BackgroundTask {
   id: string;
   name: TaskName | string;
   status: TaskStatus;
   params: Record<string, unknown>;
-  checkpoint: Record<string, unknown> | null;
-  error: string;
+  error: string | null;
   identity: string | null;
+  created_at: number;
+  updated_at: number;
+  nodes: NodeCounts;
+  /** Keys of the nodes running right now. */
+  running: string[];
 }
 
-export interface TaskProgressEvent {
-  task_id: string;
-  checkpoint: Record<string, unknown> | null;
+export type NodeStatus = "Waiting" | "Queued" | "Running" | "Skipped" | "Done" | { Failed: string };
+
+export interface NodeRecord {
+  node_id: string;
+  status: NodeStatus;
+  parents: string[];
+  attempts: number;
+  started_at: number | null;
+  ended_at: number | null;
+  last_error: string | null;
+}
+
+export interface TaskGraph {
+  nodes: Record<string, NodeRecord>;
+  failed: boolean;
+  active: number;
+}
+
+/** A full task record from `GetTask`. */
+export interface TaskDetail {
+  id: string;
+  name: TaskName | string;
   status: TaskStatus;
-  message: string;
+  params: Record<string, unknown>;
+  store: unknown;
+  graph: TaskGraph | null;
+  error: string | null;
+  identity: string | null;
+  created_at: number;
+  updated_at: number;
 }
 
 // -- Global context setter (registered by AppContextProvider) --
@@ -396,7 +446,7 @@ export async function getJourney(id: number): Promise<JourneyRow> {
 
 export interface CreateJourneyParams {
   resource_id: number;
-  response_instruction: AgentResponseInstruction;
+  chapter_id: number | null;
   advisor_notes: string;
 }
 
@@ -616,6 +666,18 @@ export async function listTasks(): Promise<BackgroundTask[]> {
   return (await callService("ListTasks")) as BackgroundTask[];
 }
 
+export async function getTask(id: string): Promise<TaskDetail> {
+  return (await callService("GetTask", { id })) as TaskDetail;
+}
+
+export async function deleteTask(id: string): Promise<void> {
+  await callService("DeleteTask", { id });
+}
+
+export async function retryTask(id: string): Promise<void> {
+  await callService("RetryTask", { id });
+}
+
 // -- API: agent message --
 
 export interface AgentResponse {
@@ -689,21 +751,24 @@ export async function subscribeAgentInput(
 
 export interface TaskDoneEvent {
   task_id: string;
-  /** Task-type-specific result payload returned by the runner. */
-  result: unknown;
+}
+
+export interface TaskUpdateEvent {
+  task_id: string;
 }
 
 export interface TaskEventHandlers {
-  onProgress?: (event: TaskProgressEvent) => void;
+  /** Fires whenever a task's graph, store or status is written. */
+  onUpdate?: (event: TaskUpdateEvent) => void;
   onDone?: (event: TaskDoneEvent) => void;
   onError?: (taskId: string) => void;
 }
 
 export async function subscribeTaskEvents(handlers: TaskEventHandlers): Promise<UnlistenFn> {
   const unlisteners: UnlistenFn[] = [];
-  if (handlers.onProgress) {
+  if (handlers.onUpdate) {
     unlisteners.push(
-      await listen<TaskProgressEvent>("task:progress", (e) => handlers.onProgress!(e.payload)),
+      await listen<TaskUpdateEvent>("task:update", (e) => handlers.onUpdate!(e.payload)),
     );
   }
   if (handlers.onDone) {

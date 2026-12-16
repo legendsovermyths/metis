@@ -6,6 +6,10 @@ import { cn } from "@/lib/utils";
 import { journeyGlyph, useMasthead, mastheadStyle } from "@/lib/editorial";
 import { useTasks } from "@/context/TasksContext";
 import { useJourneyCreation } from "@/context/JourneyCreationContext";
+import { TaskRail, ThinkingDots } from "@/components/tasks/TaskRail";
+import { useSubjectLookup } from "@/components/tasks/hooks";
+import { runningPhrase, taskSubject } from "@/components/tasks/taskMeta";
+import type { BackgroundTask } from "@/lib/service";
 import {
   deleteExplanation,
   getAllExplanations,
@@ -40,6 +44,7 @@ export default function StudiesPage() {
   const navigate = useNavigate();
   const masthead = useMasthead();
   const { onTaskDone, byType } = useTasks();
+  const lookup = useSubjectLookup();
   const {
     journeyRows,
     journeysLoading,
@@ -155,7 +160,9 @@ export default function StudiesPage() {
     shelf.dragItem?.type === "leaf" && shelf.dragItem.key === item.key;
 
   const atRoot = shelf.currentFolderId === null;
-  const pendingExplanations = atRoot ? byType("create_explanation").length : 0;
+  const explanationTasks = atRoot ? byType("create_explanation") : [];
+  const journeyTasks = byType("create_journey");
+  const pendingExplanations = explanationTasks.length;
   const pendingJourneyCount = atRoot ? pendingJourneys.length : 0;
   const pendingCount = pendingExplanations + pendingJourneyCount;
 
@@ -330,75 +337,28 @@ export default function StudiesPage() {
 
               {/* Pending journeys (always land at root) */}
               {pendingJourneyCount > 0 &&
-                pendingJourneys.map((j) => (
-                  <div
-                    key={j.tempId}
-                    className="flex items-start gap-5 border-b border-border/20 py-7 animate-blur-in"
-                  >
-                    <div className="mt-0.5 h-8 w-8 shrink-0 animate-pulse rounded bg-surface" />
-                    <div className="min-w-0 flex-1">
-                      <div className="mb-2 flex items-baseline justify-between gap-4">
-                        <div className="h-3.5 w-48 animate-pulse rounded bg-surface" />
-                        <div className="h-3 w-8 shrink-0 animate-pulse rounded-full bg-surface" />
-                      </div>
-                      {j.chapterTitle ? (
-                        <p className="mb-3 font-display text-xs italic text-text-tertiary leading-snug">
-                          <span className="label-whisper mr-2 text-text-tertiary/90">Journey</span>
-                          charting from {j.chapterTitle}
-                        </p>
-                      ) : (
-                        <div className="mb-3 h-2.5 w-28 animate-pulse rounded-full bg-surface" />
-                      )}
-                      <div className="flex gap-[3px]">
-                        {[1, 2, 3].map((k) => (
-                          <div
-                            key={k}
-                            className="h-[3px] flex-1 animate-pulse rounded-full bg-surface"
-                            style={{ animationDelay: `${k * 100}ms` }}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                    <span className="mt-1.5 flex shrink-0 items-center gap-0.5">
-                      <span className="thinking-dot h-1 w-1 rounded-full bg-text-tertiary" />
-                      <span className="thinking-dot h-1 w-1 rounded-full bg-text-tertiary" />
-                      <span className="thinking-dot h-1 w-1 rounded-full bg-text-tertiary" />
-                    </span>
-                  </div>
-                ))}
+                pendingJourneys.map((j) => {
+                  const task = journeyTasks.find((t) => t.id === j.tempId);
+                  return (
+                    <PendingStudy
+                      key={j.tempId}
+                      kindLabel="Journey"
+                      title={task ? taskSubject(task, lookup).title : null}
+                      fallback="charting the journey…"
+                      task={task}
+                    />
+                  );
+                })}
 
               {/* Pending explanations (always land at root) */}
-              {Array.from({ length: pendingExplanations }).map((_, k) => (
-                <div
-                  key={`pending-exp-${k}`}
-                  className="flex items-start gap-5 border-b border-border/20 py-7 animate-blur-in"
-                >
-                  <div className="mt-0.5 h-8 w-8 shrink-0 animate-pulse rounded bg-surface" />
-                  <div className="min-w-0 flex-1">
-                    <div className="mb-2 flex items-baseline justify-between gap-4">
-                      <div className="h-3.5 w-52 animate-pulse rounded bg-surface" />
-                      <div className="h-3 w-8 shrink-0 animate-pulse rounded-full bg-surface" />
-                    </div>
-                    <p className="mb-3 font-display text-xs italic text-text-tertiary">
-                      <span className="label-whisper mr-2 text-text-tertiary/90">Explainer</span>
-                      charting the route…
-                    </p>
-                    <div className="flex gap-[3px]">
-                      {[1, 2, 3, 4, 5].map((k2) => (
-                        <div
-                          key={k2}
-                          className="h-[3px] flex-1 animate-pulse rounded-full bg-surface"
-                          style={{ animationDelay: `${k2 * 90}ms` }}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                  <span className="mt-1.5 flex shrink-0 items-center gap-0.5">
-                    <span className="thinking-dot h-1 w-1 rounded-full bg-text-tertiary" />
-                    <span className="thinking-dot h-1 w-1 rounded-full bg-text-tertiary" />
-                    <span className="thinking-dot h-1 w-1 rounded-full bg-text-tertiary" />
-                  </span>
-                </div>
+              {explanationTasks.map((task) => (
+                <PendingStudy
+                  key={task.id}
+                  kindLabel="Explainer"
+                  title={taskSubject(task, lookup).title}
+                  fallback="charting the route…"
+                  task={task}
+                />
               ))}
 
               {/* Studies */}
@@ -591,3 +551,67 @@ export default function StudiesPage() {
     </div>
   );
 }
+
+/** A study still being made: its live task rail, and what Metis is doing right now. */
+function PendingStudy({
+  kindLabel,
+  title,
+  fallback,
+  task,
+}: {
+  kindLabel: string;
+  title: string | null;
+  fallback: string;
+  task: BackgroundTask | undefined;
+}) {
+  const navigate = useNavigate();
+  const phrase = task ? runningPhrase(task) : null;
+  return (
+    <div
+      role={task ? "button" : undefined}
+      tabIndex={task ? 0 : undefined}
+      onClick={() => task && navigate(`/tasks/${task.id}`)}
+      onKeyDown={(e) => {
+        if (task && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          navigate(`/tasks/${task.id}`);
+        }
+      }}
+      title={task ? "Watch it being made" : undefined}
+      className={cn(
+        "-mx-2 flex w-full items-start gap-5 rounded-lg border-b border-border/20 px-2 py-7 animate-blur-in",
+        task && "cursor-pointer transition-colors duration-200 hover:bg-surface-hover/40",
+      )}
+    >
+      <span
+        className="w-8 shrink-0 pt-0.5 font-display text-3xl italic leading-none select-none animate-pulse-soft"
+        style={{ color: "hsl(var(--amber))", opacity: 0.35 }}
+        aria-hidden
+      >
+        ∴
+      </span>
+      <div className="min-w-0 flex-1 pr-12">
+        <div className="mb-1 flex items-baseline justify-between gap-4">
+          {title ? (
+            <p className="truncate font-display text-sm italic leading-snug text-foreground/80">{title}</p>
+          ) : (
+            <div className="h-3.5 w-48 animate-pulse rounded bg-surface" />
+          )}
+          <ThinkingDots amber className="mt-1.5 shrink-0" />
+        </div>
+        <p className="mb-3 flex items-center gap-2 leading-snug">
+          <span className="label-whisper text-text-tertiary/90">{kindLabel}</span>
+          <span className="text-text-tertiary/40" aria-hidden>
+            ·
+          </span>
+          <span className="font-display text-xs italic text-text-tertiary">
+            {phrase ? `${phrase}…` : fallback}
+          </span>
+        </p>
+        <TaskRail nodes={task?.nodes ?? EMPTY_COUNTS} pending />
+      </div>
+    </div>
+  );
+}
+
+const EMPTY_COUNTS = { total: 0, waiting: 0, queued: 0, running: 0, done: 0, skipped: 0, failed: 0 };

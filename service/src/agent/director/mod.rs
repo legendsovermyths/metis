@@ -9,6 +9,7 @@ use crate::{
         },
         Agent, AgentResponse,
     },
+    app::events::EventHistory,
     app::AppContext,
     error::Result,
     llm_client::{
@@ -16,7 +17,6 @@ use crate::{
         llm_client::LLMChatClient,
         tool::Tool,
     },
-    app::events::EventHistory,
     prompts::get_prompt_provider,
 };
 
@@ -28,7 +28,7 @@ pub struct Director<'a> {
 
 impl<'a> Director<'a> {
     pub fn new(context: &'a AppContext) -> Self {
-        let mut client = LLMClientFactory::get_chat_client(ClientType::GeminiPro, context);
+        let mut client = LLMClientFactory::get_chat_client(ClientType::GeminiHydrogen, context);
         for tool in Self::tools() {
             client.add_tool(tool);
         }

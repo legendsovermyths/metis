@@ -1,11 +1,8 @@
 use async_trait::async_trait;
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use serde_json::Value;
 
-use crate::{
-    app::events::EventHistory,
-    error::Result,
-};
+use crate::{app::events::EventHistory, error::Result};
 
 pub mod director;
 pub mod evaluator;
@@ -50,11 +47,4 @@ impl AgentResponse {
             message_type: MessageType::Chat,
         })
     }
-}
-
-#[derive(Deserialize, Serialize, Clone)]
-pub enum AgentResponseInstruction {
-    ChapterTitle(String),
-    ArtifactGenerationInstructions(String),
-    None,
 }

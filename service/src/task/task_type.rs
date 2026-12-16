@@ -6,8 +6,7 @@ pub enum TaskType {
     CreateJourney,
     CreateExplanation,
     DraftDialogue,
-    ComposeExplainer,
-    ComposeQuestion
+    Cleanup,
 }
 
 impl Into<String> for TaskType {
@@ -16,8 +15,7 @@ impl Into<String> for TaskType {
             Self::CreateJourney => String::from("create_journey"),
             Self::CreateExplanation => String::from("create_explanation"),
             Self::DraftDialogue => String::from("draft_dialogue"),
-            Self::ComposeExplainer => String::from("compose_explainer"),
-            Self::ComposeQuestion => String::from("compose_question")
+            Self::Cleanup => String::from("cleanup"),
         }
     }
 }
@@ -30,8 +28,7 @@ impl TryFrom<&str> for TaskType {
             "create_journey" => Ok(Self::CreateJourney),
             "create_explanation" => Ok(Self::CreateExplanation),
             "draft_dialogue" => Ok(Self::DraftDialogue),
-            "compose_explainer" => Ok(Self::ComposeExplainer),
-            "compose_question" => Ok(Self::ComposeQuestion),
+            "cleanup" => Ok(Self::Cleanup),
             _ => Err(()),
         }
     }

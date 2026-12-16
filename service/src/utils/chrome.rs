@@ -28,7 +28,9 @@ pub fn chrome_convert_html_to_pdf(html: &str) -> Result<String> {
 pub fn chrome_convert_url_to_pdf(url: &str) -> Result<String> {
     let chrome_bin = chrome_bin();
     if !chrome_bin.exists() {
-        return Err(MetisError::UtilsError("Chrome binary not available".to_string()));
+        return Err(MetisError::UtilsError(
+            "Chrome binary not available".to_string(),
+        ));
     }
 
     let tmp_dir = crate::utils::paths::tmp_dir();

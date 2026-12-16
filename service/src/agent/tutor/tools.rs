@@ -86,7 +86,9 @@ impl Tool for FetchReferenceMaterialTool {
         let dialogue_id = value
             .get("dialogue_id")
             .and_then(|v| v.as_i64())
-            .ok_or_else(|| MetisError::ToolError("missing required parameter: dialogue_id".into()))?;
+            .ok_or_else(|| {
+                MetisError::ToolError("missing required parameter: dialogue_id".into())
+            })?;
 
         let dialogue = Repository::<Dialogue>::find_by_id(&dialogue_id)?;
         let dialogue = dialogue.read();
@@ -99,9 +101,12 @@ impl Tool for FetchReferenceMaterialTool {
             } => {
                 let artifacts = Repository::<artifact::JourneyArtifacts>::find_by_id(journey_id)?;
                 let artifacts = artifacts.read();
-                let topic = artifacts.get_topic(*arc_idx, *topic_idx).ok_or(
-                    MetisError::ToolError("Referenced topic does not exist.".to_string()),
-                )?;
+                let topic =
+                    artifacts
+                        .get_topic(*arc_idx, *topic_idx)
+                        .ok_or(MetisError::ToolError(
+                            "Referenced topic does not exist.".to_string(),
+                        ))?;
                 load_topic_content(&artifacts.chapter_dir, &topic.name)
             }
             ArtifactReference::Explanation { explanation_id, .. } => {
@@ -218,9 +223,14 @@ impl Tool for SetTutorNotesTool {
             .ok_or_else(|| MetisError::ToolError("missing required parameter: content".into()))?
             .to_string();
 
-        let dialogue_id = context.chat.lock().await.dialogue_id.ok_or(MetisError::ToolError(
-            "chat context doesn't contain dialogue id".to_string(),
-        ))?;
+        let dialogue_id = context
+            .chat
+            .lock()
+            .await
+            .dialogue_id
+            .ok_or(MetisError::ToolError(
+                "chat context doesn't contain dialogue id".to_string(),
+            ))?;
 
         let dialogue = Repository::<Dialogue>::find_by_id(&dialogue_id)?;
         let dialogue = dialogue.read();

@@ -3,7 +3,7 @@ use serde_json::{json, Value};
 
 use crate::{
     app::{
-        dialogue::{kind::DialogueKind, Dialogue, ArtifactReference, ReferenceKind},
+        dialogue::{ArtifactReference, Dialogue, ReferenceKind},
         explanation::artifact::ExplanationArtifacts,
         journey::artifact::JourneyArtifacts,
         AppContext,
@@ -11,7 +11,7 @@ use crate::{
     db::{persistence::Persistent, repo::dialogue::DialoguesRepo, repo::Repository},
     error::{MetisError, Result},
     service::handler::{BoxFuture, ServiceResponse},
-    task::{task_type::TaskType, TaskRequest},
+    task::task_type::TaskType,
 };
 
 const PREFETCH_BATCH: usize = 5;
@@ -61,7 +61,7 @@ fn seed_reference(kind: ReferenceKind, parent_id: i64) -> Result<(ArtifactRefere
 fn create_task_request(
     dialogues: &[Persistent<Dialogue>],
     params: &GetNextDialogueParams,
-) -> Result<Option<Vec<TaskRequest>>> {
+) -> Result<Option<Vec<(TaskType, Value)>>> {
     let (dialogue_reference, generation_complete) = seed_reference(params.kind, params.parent_id)?;
 
     let mut task_requests = Vec::new();
@@ -74,32 +74,14 @@ fn create_task_request(
             })
             .count();
         if remaining_dialogues_count < DIALOGUE_REMAINING_THRESHOLD {
-            task_requests.push(TaskRequest {
-                task_type: TaskType::DraftDialogue,
-                params: json!({
+            task_requests.push((
+                TaskType::DraftDialogue,
+                json!({
                     "parent_id": params.parent_id,
                     "dialogue_reference": dialogue_reference,
                     "num_dialogues": PREFETCH_BATCH,
                 }),
-            });
-        }
-    }
-    let next_dialogue = dialogues.iter().find(|p| {
-        let d = p.read();
-        !d.visible
-    });
-    if let Some(next_dialogue) = next_dialogue {
-        if !next_dialogue.read().is_ready {
-            let task_type = match next_dialogue.read().kind {
-                DialogueKind::Question => TaskType::ComposeQuestion,
-                DialogueKind::Explainer => TaskType::ComposeExplainer,
-            };
-            task_requests.push(TaskRequest {
-                task_type,
-                params: json!({
-                    "dialogue_id": next_dialogue.read().id.unwrap()
-                }),
-            });
+            ));
         }
     }
     if task_requests.is_empty() {

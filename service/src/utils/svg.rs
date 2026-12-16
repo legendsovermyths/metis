@@ -594,7 +594,10 @@ pub fn svg_tree(svg: &str) -> String {
             i += 4;
             continue;
         }
-        if svg[i..].starts_with("<g ") || svg[i..].starts_with("<g\n") || svg[i..].starts_with("<g\t") {
+        if svg[i..].starts_with("<g ")
+            || svg[i..].starts_with("<g\n")
+            || svg[i..].starts_with("<g\t")
+        {
             let end = match svg[i..].find('>') {
                 Some(e) => i + e + 1,
                 None => break,
@@ -643,7 +646,10 @@ fn hint_after(svg: &str, from: usize) -> Option<String> {
             if let Some(q) = window[d_eq..].chars().next() {
                 if q == '"' || q == '\'' {
                     let d_from = d_eq + 1;
-                    let d_to = window[d_from..].find(q).map(|e| d_from + e).unwrap_or(window.len());
+                    let d_to = window[d_from..]
+                        .find(q)
+                        .map(|e| d_from + e)
+                        .unwrap_or(window.len());
                     let raw = window[d_from..d_to].trim();
                     let snippet: String = raw.chars().take(40).collect();
                     return Some(format!("path: {}", snippet));

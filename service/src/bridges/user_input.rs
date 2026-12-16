@@ -1,4 +1,3 @@
-
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
@@ -6,7 +5,11 @@ use serde_json::{json, Value};
 use tauri::{AppHandle, Emitter};
 use tokio::sync::{oneshot, Mutex};
 
-use crate::{app::resource::resource::Resource, db::repo::Repository, error::{MetisError, Result}};
+use crate::{
+    app::resource::resource::Resource,
+    db::repo::Repository,
+    error::{MetisError, Result},
+};
 
 const REQUEST_EVENT: &str = "agent:request_input";
 
@@ -49,9 +52,10 @@ impl UserInputBridge {
             .emit(REQUEST_EVENT, Value::Object(obj))
             .map_err(|e| MetisError::InternalError(e.to_string()))?;
 
-        let id = rx.await
+        let id = rx
+            .await
             .map_err(|_| MetisError::AgentError("user input request was cancelled".into()))?;
-        
+
         Repository::<Resource>::find_by_id(&id).map(|p| p.read().clone())
     }
 

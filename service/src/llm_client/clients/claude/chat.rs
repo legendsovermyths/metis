@@ -2,9 +2,10 @@ use std::{collections::HashMap, env};
 
 use async_trait::async_trait;
 use reqwest::Client;
-use serde_json::{Value, json};
+use serde_json::{json, Value};
 
 use crate::{
+    app::events::{Event, EventHistory, EventType},
     app::AppContext,
     constants::{BEDROCK_ANTHROPIC_VERSION, BEDROCK_BASE_URL},
     error::{MetisError, Result},
@@ -12,7 +13,6 @@ use crate::{
         llm_client::{LLMChatClient, LLMResponse},
         tool::Tool,
     },
-    app::events::{Event, EventHistory, EventType},
 };
 
 pub struct ClaudeChat<'a> {
@@ -161,8 +161,7 @@ impl<'a> ClaudeChat<'a> {
                 .ok_or(MetisError::ToolError(format!("Unknown tool: {name}")))?;
             let result = tool.execute(input.clone(), &self.context).await?;
 
-            let result_event =
-                Event::new(name, EventType::FunctionResponse, &result.to_string());
+            let result_event = Event::new(name, EventType::FunctionResponse, &result.to_string());
             crate::logs::record(&result_event);
             self.event_history.events.push(result_event);
 
@@ -258,8 +257,7 @@ impl<'a> ClaudeChat<'a> {
                 EventType::FunctionCall => {
                     synthetic_id += 1;
                     let id = format!("replay_{}", synthetic_id);
-                    let input: Value =
-                        serde_json::from_str(&event.content).unwrap_or(json!({}));
+                    let input: Value = serde_json::from_str(&event.content).unwrap_or(json!({}));
                     messages.push(json!({
                         "role": "assistant",
                         "content": [{

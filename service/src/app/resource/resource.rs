@@ -1,10 +1,9 @@
 use std::path::Path;
 
-use serde::{Deserialize, Serialize};
 use crate::app::resource::document::Document;
+use serde::{Deserialize, Serialize};
 
-use crate::agent::AgentResponseInstruction;
-use crate::app::resource::book::Book;
+use crate::app::resource::book::{Book, Chapter};
 use crate::error::{MetisError, Result};
 use crate::utils::journey::{convert_to_markdown, detect_page_range};
 use crate::utils::pdf::{extract_page_range, get_page_count};
@@ -35,21 +34,29 @@ impl Resource {
             .into_owned()
     }
 
+    pub fn chapter(&self, id: usize) -> Option<&Chapter> {
+        match &self.resource_type {
+            ResourceType::TextBook(book) => book.table_of_content.get(id),
+            _ => None,
+        }
+    }
+
     pub async fn get_content(
         &self,
-        request: &AgentResponseInstruction,
+        chapter_id: Option<usize>,
         artifact_dir: Option<&Path>,
     ) -> Result<String> {
         match &self.resource_type {
-            ResourceType::TextBook(_book) => {
-                let chapter_title;
-                if let AgentResponseInstruction::ChapterTitle(title) = request {
-                    chapter_title = title;
-                } else {
-                    return Err(MetisError::AgentError(
-                        "Agent didn't send any chapter name for book".to_string(),
-                    ));
-                }
+            ResourceType::TextBook(_) => {
+                let chapter_title = &chapter_id
+                    .and_then(|id| self.chapter(id))
+                    .ok_or_else(|| {
+                        MetisError::ParamsError(format!(
+                            "textbook \"{}\" needs a valid chapter id, got {:?}",
+                            self.title, chapter_id
+                        ))
+                    })?
+                    .title;
                 let (chapter_pdf, persist) = match artifact_dir {
                     Some(dir) => (dir.join("chapter.pdf").to_string_lossy().into_owned(), true),
                     None => (

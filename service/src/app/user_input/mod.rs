@@ -5,11 +5,7 @@ use serde::Deserialize;
 
 use crate::{
     error::{MetisError, Result},
-    utils::{
-        image::image_bytes_to_pdf,
-        pdf::convert_url_to_pdf,
-        text::text_to_pdf,
-    },
+    utils::{image::image_bytes_to_pdf, pdf::convert_url_to_pdf, text::text_to_pdf},
 };
 
 #[derive(Deserialize)]

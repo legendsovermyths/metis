@@ -2,7 +2,7 @@ use dborm::DbRow;
 
 use crate::{
     app::dialogue::{
-        blackboard::Blackboard, kind::DialogueKind, segment::Segment, Dialogue, ArtifactReference,
+        blackboard::Blackboard, kind::DialogueKind, segment::Segment, ArtifactReference, Dialogue,
         ReferenceKind,
     },
     db::{object::FromDbRow, persistence::Persistent, repo::Repository},
