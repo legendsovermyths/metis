@@ -11,6 +11,8 @@ import {
   getNextDialogue,
   journeyRef,
   explanationRef,
+  explanationSteps,
+  nodeHeadline,
   sendMessage,
   setDialogue,
   commitAttempt,
@@ -27,6 +29,8 @@ import QuaestioColumn from "@/components/teaching/QuaestioColumn";
 import { useTasks } from "@/context/TasksContext";
 import { useNoteAnchor } from "@/context/NoteAnchorContext";
 import { ContentNotes } from "@/components/notes/ContentNotes";
+import { RouteMapSheet } from "@/components/explanation/RouteMapSheet";
+import { KIND_LABEL } from "@/components/explanation/discovery";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
@@ -382,7 +386,7 @@ function Frontispiece({
     : artifact.explanation.title || "An explanation";
 
   const arcs = isJourney ? artifact.journey.journey.arcs : [];
-  const steps = isJourney ? [] : artifact.explanation.explanation.steps;
+  const steps = isJourney ? [] : explanationSteps(artifact.explanation.explanation);
   const topicCount = arcs.reduce((n, a) => n + a.topics.length, 0);
   const source = isJourney && artifact.journey.chapter_title ? artifact.journey.chapter_title : null;
 
@@ -623,8 +627,7 @@ export default function TeachingPage() {
     }
     const ref = explanationRef(last.reference);
     if (!ref) return false;
-    const steps = artifact.explanation.explanation.steps;
-    return ref.step_idx >= steps.length - 1;
+    return ref.step_idx >= artifact.explanation.explanation.order.length - 1;
   }, [allDialogues, artifact]);
 
   // Normalize journey/explanation into one shape the rendering reads from:
@@ -664,7 +667,7 @@ export default function TeachingPage() {
       };
     }
     const a = artifact.explanation;
-    const steps = a.explanation.steps;
+    const steps = explanationSteps(a.explanation);
     const stepIdx = a.progress.step_idx;
     return {
       kind: "Explanation" as const,
@@ -678,9 +681,13 @@ export default function TeachingPage() {
       groupOf: (d: Dialogue) => explanationRef(d.reference)?.step_idx ?? 0,
       groupLabel: (d: Dialogue | undefined) => {
         const idx = d ? (explanationRef(d.reference)?.step_idx ?? stepIdx) : stepIdx;
-        return steps[idx]?.label ?? "";
+        const step = steps[idx];
+        return step ? `${KIND_LABEL[step.kind]} · ${step.id}` : "";
       },
-      headingFallback: steps[stepIdx]?.name ?? steps[0]?.name ?? "A passage waits…",
+      headingFallback:
+        (steps[stepIdx] && nodeHeadline(steps[stepIdx])) ||
+        (steps[0] && nodeHeadline(steps[0])) ||
+        "A passage waits…",
     };
   }, [artifact, parentId]);
 
@@ -1284,7 +1291,17 @@ export default function TeachingPage() {
           )}
 
           {/* The hall — playback & stage controls */}
-          <div className="flex w-24 items-center justify-end">
+          <div className="flex w-24 items-center justify-end gap-0.5">
+            {artifact?.kind === "Explanation" && (
+              <RouteMapSheet
+                artifact={artifact.explanation}
+                readerStep={
+                  currentDialogue
+                    ? model.groupOf(currentDialogue)
+                    : artifact.explanation.progress.step_idx
+                }
+              />
+            )}
             <Popover>
               <PopoverTrigger asChild>
                 <button

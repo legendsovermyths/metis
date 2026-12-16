@@ -2,10 +2,10 @@ use dborm::DbRow;
 
 use crate::{
     app::{
-        dialogue::{Dialogue, ArtifactReference, ReferenceKind},
+        dialogue::{ArtifactReference, Dialogue, ReferenceKind},
         journey::{artifact::JourneyArtifacts, progress::JourneyProgress, Journey},
     },
-    db::{repo::dialogue::DialoguesRepo, object::FromDbRow},
+    db::{object::FromDbRow, repo::dialogue::DialoguesRepo},
     error::{MetisError, Result},
 };
 
@@ -33,9 +33,16 @@ impl FromDbRow for JourneyArtifacts {
         let progress = derive_progress(
             record.id,
             &record.journey,
-            dialogues.iter().rfind(|p| p.read().visible).map(|p| p.read()),
+            dialogues
+                .iter()
+                .rfind(|p| p.read().visible)
+                .map(|p| p.read()),
         )?;
-        let generation_progress = derive_progress(record.id, &record.journey, dialogues.iter().last().map(|d| d.read()))?;
+        let generation_progress = derive_progress(
+            record.id,
+            &record.journey,
+            dialogues.iter().last().map(|d| d.read()),
+        )?;
         Ok(JourneyArtifacts {
             id: Some(record.id),
             chapter_title: record.chapter_title,
@@ -46,7 +53,7 @@ impl FromDbRow for JourneyArtifacts {
             folder_id: record.folder_id,
             created_at: record.created_at,
             progress,
-            generation_progress
+            generation_progress,
         })
     }
 
@@ -69,7 +76,7 @@ impl FromDbRow for JourneyArtifacts {
     }
 }
 
-fn derive_progress(
+pub fn derive_progress(
     journey_id: i64,
     journey: &Journey,
     last: Option<&Dialogue>,
@@ -120,4 +127,3 @@ fn derive_progress(
         is_journey_complete,
     })
 }
-

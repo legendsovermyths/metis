@@ -244,7 +244,7 @@ export default function ChatPage() {
           try {
             await createJourney({
               resource_id: pending.resource_id,
-              response_instruction: pending.instruction,
+              chapter_id: pending.chapter_id,
               advisor_notes: pending.notes,
             });
             await clearDone();

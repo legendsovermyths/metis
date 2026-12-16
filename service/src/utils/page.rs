@@ -11,7 +11,7 @@ pub async fn is_usable_page(markdown: &str) -> Result<bool> {
     if markdown.trim().len() >= SMALL_PAGE_THRESHOLD {
         return Ok(true);
     }
-    let mut client = LLMClientFactory::get_client(ClientType::GeminiFlashLite);
+    let mut client = LLMClientFactory::get_client(ClientType::GeminiNeon);
     client.set_system_prompt(PAGE_CHECK_PROMPT.to_string());
     let verdict = client.generate(markdown.to_string()).await?.text();
     Ok(verdict.trim().to_uppercase().starts_with("USABLE"))

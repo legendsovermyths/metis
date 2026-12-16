@@ -23,7 +23,7 @@ pub struct Onboarder<'a> {
 
 impl<'a> Onboarder<'a> {
     pub fn new(context: &'a AppContext) -> Self {
-        let mut client = LLMClientFactory::get_chat_client(ClientType::GeminiFlash, context);
+        let mut client = LLMClientFactory::get_chat_client(ClientType::GeminiHydrogen, context);
         for tool in Self::tools() {
             client.add_tool(tool);
         }

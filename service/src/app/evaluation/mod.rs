@@ -16,7 +16,7 @@ pub struct EvaluationContent {
     notes: Note,
     evaluated: bool,
     agent_notes: String,
-    score: Option<i32>
+    score: Option<i32>,
 }
 
 pub struct EvaluationMCQQuestion {
@@ -31,5 +31,3 @@ struct EvaluationMCQOption {
     id: usize,
     content: String,
 }
-
-

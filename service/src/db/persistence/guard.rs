@@ -1,28 +1,39 @@
 use std::ops::{Deref, DerefMut};
 
-use crate::db::{get_database, object::FromDbRow};
+use crate::db::persistence::Persist;
 
-pub struct PersistentGuard<'a, T: FromDbRow> {
-    pub inner: &'a mut T,
+pub struct PersistentGuard<T: DerefMut>
+where
+    T::Target: Persist,
+{
+    pub inner: T,
 }
 
-impl<'a, T: FromDbRow> Deref for PersistentGuard<'a, T> {
-    type Target = T;
+impl<G: DerefMut> Deref for PersistentGuard<G>
+where
+    G::Target: Persist,
+{
+    type Target = G::Target;
     fn deref(&self) -> &Self::Target {
         &self.inner
     }
 }
 
-impl<'a, T: FromDbRow> DerefMut for PersistentGuard<'a, T> {
+impl<G: DerefMut> DerefMut for PersistentGuard<G>
+where
+    G::Target: Persist,
+{
     fn deref_mut(&mut self) -> &mut Self::Target {
         &mut self.inner
     }
 }
 
-impl<'a, T: FromDbRow> Drop for PersistentGuard<'a, T> {
+impl<T: DerefMut> Drop for PersistentGuard<T>
+where
+    T::Target: Persist,
+{
     fn drop(&mut self) {
-        let row = self.inner.into_row_type();
-        if let Err(e) = get_database().update_by_id(&row) {
+        if let Err(e) = self.inner.persist() {
             crate::error!("[PersistentGuard] failed to save on drop: {e}");
         }
     }

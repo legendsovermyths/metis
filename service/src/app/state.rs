@@ -9,7 +9,7 @@ pub enum MetisPhase {
     Advising,
     Teaching,
     Evaluating,
-    Exploring
+    Exploring,
 }
 
 impl MetisPhase {
@@ -29,12 +29,18 @@ pub struct TeachingContext {
 
 impl TeachingContext {
     pub fn new(artifact_kind: ReferenceKind, artifact_id: i64) -> Self {
-        Self { artifact_kind: Some(artifact_kind), artifact_id: Some(artifact_id) }
+        Self {
+            artifact_kind: Some(artifact_kind),
+            artifact_id: Some(artifact_id),
+        }
     }
 }
 
-impl Default for TeachingContext{
+impl Default for TeachingContext {
     fn default() -> Self {
-        Self { artifact_id: None, artifact_kind: None }
+        Self {
+            artifact_id: None,
+            artifact_kind: None,
+        }
     }
 }

@@ -3,7 +3,7 @@ use serde_json::{json, Value};
 
 use crate::{
     app::{
-        dialogue::{kind::DialogueKind, Dialogue, ArtifactReference},
+        dialogue::{kind::DialogueKind, ArtifactReference, Dialogue},
         journey::artifact,
         AppContext,
     },
@@ -18,9 +18,14 @@ pub struct FetchArcMaterialTool;
 #[async_trait]
 impl Tool for FetchArcMaterialTool {
     async fn execute(&self, _value: Value, context: &AppContext) -> Result<Value> {
-        let dialogue_id = context.chat.lock().await.dialogue_id.ok_or(
-            MetisError::ToolError("chat context doesn't contain dialogue id".to_string()),
-        )?;
+        let dialogue_id = context
+            .chat
+            .lock()
+            .await
+            .dialogue_id
+            .ok_or(MetisError::ToolError(
+                "chat context doesn't contain dialogue id".to_string(),
+            ))?;
 
         let dialogue = Repository::<Dialogue>::find_by_id(&dialogue_id)?;
         let (journey_id, arc_idx) = match dialogue.read().reference {
@@ -75,9 +80,14 @@ pub struct ConcludeQuaestioTool;
 #[async_trait]
 impl Tool for ConcludeQuaestioTool {
     async fn execute(&self, _value: Value, context: &AppContext) -> Result<Value> {
-        let dialogue_id = context.chat.lock().await.dialogue_id.ok_or(
-            MetisError::ToolError("chat context doesn't contain dialogue id".to_string()),
-        )?;
+        let dialogue_id = context
+            .chat
+            .lock()
+            .await
+            .dialogue_id
+            .ok_or(MetisError::ToolError(
+                "chat context doesn't contain dialogue id".to_string(),
+            ))?;
 
         let mut dialogue = Repository::<Dialogue>::find_by_id(&dialogue_id)?;
         dialogue.write().concluded = true;

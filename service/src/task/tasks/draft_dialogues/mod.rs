@@ -1,158 +1,48 @@
+pub mod annotation;
+pub mod audio_renderer;
+pub mod curator;
+pub mod enhancer;
+pub mod illustrator;
+pub mod layout;
 pub mod narrator;
+pub mod nodes;
+pub mod parent;
 pub mod questioner;
-use questioner::{Questioner, QuestionerRequest};
+pub mod templates;
+
+use std::collections::BTreeMap;
+
+use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
-use serde_json::json;
+use serde_json::Value;
 
 use crate::{
-    app::{
-        dialogue::{blackboard::Blackboard, kind::DialogueKind, Dialogue, ArtifactReference},
-        explanation::artifact::ExplanationArtifacts,
-        journey::artifact::JourneyArtifacts,
+    app::dialogue::{blackboard::Blackboard, kind::DialogueKind, ArtifactReference, Dialogue},
+    db::{
+        persistence::Persistent,
+        repo::{appdata::AppDataRepo, dialogue::DialoguesRepo, task::TaskRecord, Repository},
     },
-    db::repo::{dialogue::DialoguesRepo, Repository},
     error::{MetisError, Result},
     task::{
-        context::TaskContext,
+        ctx::NodeCtx,
         gaurd::TaskGaurd,
-        manager::TaskFuture,
-        progress::{TaskProgress, TaskStatus},
-        task_type::TaskType,
-        tasks::draft_dialogues::narrator::Narrator,
-        TaskRequest,
+        node::TaskNode,
+        progress::TaskStatus,
+        store::{require, Store},
+        task::Task,
+        tasks::draft_dialogues::{
+            curator::CuratedResult, enhancer::EnhancementResult, illustrator::IllustrationResult,
+            nodes::draft::Draft, parent::ParentArtifact,
+        },
     },
+    task_store,
 };
 
-#[derive(Deserialize, Serialize)]
+#[derive(Clone, Deserialize, Serialize)]
 pub struct DraftParams {
     parent_id: i64,
     dialogue_reference: ArtifactReference,
     num_dialogues: usize,
-}
-
-#[derive(Serialize, Deserialize)]
-pub struct DraftCheckpoint {
-    count: usize,
-}
-
-pub struct DialogueDraft {
-    content: String,
-    blackboard_instructions: String,
-    topic_complete: bool,
-    title: String,
-}
-
-fn refresh_reference(reference: &ArtifactReference) -> Result<Option<ArtifactReference>> {
-    match reference {
-        ArtifactReference::Explanation { explanation_id, .. } => {
-            let progress = Repository::<ExplanationArtifacts>::find_by_id(explanation_id)?
-                .read()
-                .generation_progress
-                .clone();
-            if progress.is_complete {
-                Ok(None)
-            } else {
-                Ok(Some(ArtifactReference::Explanation {
-                    explanation_id: *explanation_id,
-                    step_idx: progress.step_idx,
-                }))
-            }
-        }
-        ArtifactReference::Journey { journey_id, .. } => {
-            let progress = Repository::<JourneyArtifacts>::find_by_id(journey_id)?
-                .read()
-                .generation_progress
-                .clone();
-            if progress.is_journey_complete {
-                Ok(None)
-            } else {
-                Ok(Some(ArtifactReference::Journey {
-                    journey_id: *journey_id,
-                    arc_idx: progress.arc_idx,
-                    topic_idx: progress.topic_idx,
-                }))
-            }
-        }
-        ArtifactReference::None => Ok(None),
-    }
-}
-
-pub fn draft_dialogue(context: TaskContext) -> TaskFuture {
-    Box::pin(async move {
-        let params: DraftParams = serde_json::from_value(context.params)?;
-        let mut checkpoint: DraftCheckpoint = serde_json::from_value(context.checkpoint)?;
-        let mut narrator = Narrator::new();
-        let mut questioner = Questioner::new();
-        let mut dialogue_reference = params.dialogue_reference.clone();
-        let count = checkpoint.count;
-        for _ in count..params.num_dialogues {
-            let dialogue_kind = dialogue_reference.get_dialogue_kind()?;
-            let dialogue_draft: DialogueDraft = match dialogue_kind {
-                DialogueKind::Explainer => {
-                    let output = narrator
-                        .narrate(narrator::NarrateRequest {
-                            parent_id: params.parent_id,
-                            dialogue_reference: dialogue_reference.clone(),
-                        })
-                        .await?;
-                    output.into()
-                }
-                DialogueKind::Question => questioner
-                    .prepare(QuestionerRequest {
-                        dialogue_reference: dialogue_reference.clone(),
-                    })
-                    .await?
-                    .into(),
-            };
-            let from_draft = Dialogue::try_draft(dialogue_draft, &dialogue_reference, &dialogue_kind)?;
-            let dialogue = Repository::<Dialogue>::create(from_draft)?;
-            let dialgoue_id = dialogue.read().id.ok_or(MetisError::InternalDataError(
-                "Dialgoue inserted did not return an id".to_string(),
-            ))?;
-            checkpoint.count += 1;
-            let _ = context
-                .progress_tx
-                .send(TaskProgress {
-                    task_id: context.id.clone(),
-                    message: format!("Dialgoue generate for journey: {}", params.parent_id),
-                    checkpoint: serde_json::to_value(&checkpoint)?,
-                    status: TaskStatus::Running,
-                })
-                .await;
-            match dialogue_kind {
-                DialogueKind::Explainer => {
-                    let _ = context
-                        .task_request_tx
-                        .send(TaskRequest {
-                            task_type: TaskType::ComposeExplainer,
-                            params: json!({"dialogue_id": dialgoue_id}),
-                        })
-                        .await;
-                }
-                DialogueKind::Question => {
-                    let _ = context
-                        .task_request_tx
-                        .send(TaskRequest {
-                            task_type: TaskType::ComposeQuestion,
-                            params: json!({"dialogue_id": dialgoue_id}),
-                        })
-                        .await;
-                }
-            }
-
-            match refresh_reference(&dialogue_reference)? {
-                Some(next) => dialogue_reference = next,
-                None => break,
-            }
-        }
-        Ok(json!({}))
-    })
-}
-
-impl Default for DraftCheckpoint {
-    fn default() -> Self {
-        Self { count: 0 }
-    }
 }
 
 impl TaskGaurd for DraftParams {
@@ -165,17 +55,134 @@ impl TaskGaurd for DraftParams {
     }
 }
 
+pub struct DialogueDraft {
+    content: String,
+    blackboard_instructions: String,
+    topic_complete: bool,
+    title: String,
+}
+
+#[derive(Clone, Serialize, Deserialize)]
+pub struct DraftState {
+    pub dialogue: Dialogue,
+    pub next: Option<ArtifactReference>,
+}
+
+task_store! {
+    #[derive(Serialize, Deserialize)]
+    pub struct DialogueStore / DialogueField {
+        pub params: DraftParams,
+        pub profile: String,
+        pub parent: ParentArtifact,
+        pub history: Vec<Dialogue>,
+        pub drafts: BTreeMap<usize, DraftState>,
+        pub curations: BTreeMap<usize, CuratedResult>,
+        pub illustrations: BTreeMap<usize, IllustrationResult>,
+        pub enhancements: BTreeMap<usize, EnhancementResult>,
+        pub composed: BTreeMap<usize, Dialogue>,
+    }
+}
+
+pub fn indexed<T: Clone>(field: &Option<BTreeMap<usize, T>>, idx: usize, name: &str) -> Result<T> {
+    field
+        .as_ref()
+        .and_then(|map| map.get(&idx))
+        .cloned()
+        .ok_or_else(|| {
+            MetisError::InternalDataError(format!("store field `{name}` has no entry {idx}"))
+        })
+}
+
+pub fn has_index<T>(field: &Option<BTreeMap<usize, T>>, idx: usize) -> bool {
+    field.as_ref().is_some_and(|map| map.contains_key(&idx))
+}
+
+pub struct DraftDialogues {
+    params: DraftParams,
+    identity: String,
+    status: TaskStatus,
+    ctx: NodeCtx<DialogueStore>,
+}
+
+impl DraftDialogues {
+    pub fn new(id: String, params: Value) -> Result<Self> {
+        Self::build(id, params, Value::Null, TaskStatus::Pending)
+    }
+
+    pub fn from_row(record: TaskRecord) -> Result<Self> {
+        Self::build(record.id, record.params, record.store, record.status)
+    }
+
+    fn build(id: String, params: Value, store: Value, status: TaskStatus) -> Result<Self> {
+        let params: DraftParams = serde_json::from_value(params)?;
+        Ok(Self {
+            identity: params.identity().unwrap_or_default(),
+            params,
+            status,
+            ctx: NodeCtx::new(id, store, Self::commit)?,
+        })
+    }
+}
+
+#[async_trait]
+impl Task<DialogueStore> for DraftDialogues {
+    fn name(&self) -> &str {
+        "draft_dialogue"
+    }
+
+    fn identity(&self) -> &str {
+        &self.identity
+    }
+
+    fn entry(&self) -> Vec<Box<dyn TaskNode<DialogueStore>>> {
+        vec![Box::new(Draft::new(0))]
+    }
+
+    fn context(&self) -> NodeCtx<DialogueStore> {
+        self.ctx.clone()
+    }
+
+    fn status(&self) -> TaskStatus {
+        self.status
+    }
+
+    async fn prepare(&self) -> Result<()> {
+        let params = self.params.clone();
+        let reference = &params.dialogue_reference;
+        let parent = ParentArtifact::load(reference)?;
+        let history = DialoguesRepo::get_for_parent(reference.kind(), reference.parent_id())?
+            .into_iter()
+            .map(Persistent::escape)
+            .collect();
+        let profile = AppDataRepo::get("user_profile")?.unwrap_or_default();
+        self.ctx
+            .write(|s| {
+                s.params = Some(params);
+                s.profile = Some(profile);
+                s.parent = Some(parent);
+                s.history = Some(history);
+            })
+            .await;
+        Ok(())
+    }
+
+    fn commit(store: &DialogueStore) -> Result<()> {
+        let drafts = require(&store.drafts, "drafts")?;
+        let dialogues = drafts
+            .keys()
+            .map(|idx| indexed(&store.composed, *idx, "composed"))
+            .collect::<Result<Vec<Dialogue>>>()?;
+        Repository::<Dialogue>::insert_many(&dialogues)
+    }
+}
+
 impl Dialogue {
     fn try_draft(
         draft: DialogueDraft,
         reference: &ArtifactReference,
         dialogue_kind: &DialogueKind,
+        idx: usize,
     ) -> Result<Self> {
-        let dialogues = DialoguesRepo::get_for_parent(reference.kind(), reference.parent_id())?;
-        let idx = match dialogues.last() {
-            Some(p) => p.read().idx + 1,
-            _ => 0,
-        };
         Ok(Dialogue {
             id: None,
             reference: reference.clone(),

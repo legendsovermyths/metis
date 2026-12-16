@@ -1,14 +1,14 @@
 use std::env;
 
 use crate::{
+    app::events::Event,
     constants::{BEDROCK_ANTHROPIC_VERSION, BEDROCK_BASE_URL},
     error::{MetisError, Result},
     llm_client::llm_client::{LLMClient, LLMResponse},
-    app::events::Event,
 };
 use async_trait::async_trait;
 use reqwest::Client;
-use serde_json::{Value, json};
+use serde_json::{json, Value};
 
 pub struct ClaudeClient {
     base_url: String,
@@ -62,10 +62,13 @@ impl ClaudeClient {
     }
 
     fn parse_response(response: Value) -> Result<String> {
-        let content = response
-            .get("content")
-            .and_then(|c| c.as_array())
-            .ok_or(MetisError::JsonError("No content array in response".to_string()))?;
+        let content =
+            response
+                .get("content")
+                .and_then(|c| c.as_array())
+                .ok_or(MetisError::JsonError(
+                    "No content array in response".to_string(),
+                ))?;
         for block in content {
             if block.get("type").and_then(|t| t.as_str()) == Some("text") {
                 if let Some(text) = block.get("text").and_then(|t| t.as_str()) {

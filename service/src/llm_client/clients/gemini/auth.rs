@@ -1,9 +1,9 @@
 use std::{
     sync::OnceLock,
-    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
+    time::{Duration, SystemTime},
 };
 
-use jsonwebtoken::{Algorithm, EncodingKey, Header, encode};
+use jsonwebtoken::{encode, Algorithm, EncodingKey, Header};
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -31,9 +31,11 @@ struct Claims {
     exp: u64,
 }
 
-static TOKEN_CACHE: OnceLock<Mutex<Option<(String, Instant)>>> = OnceLock::new();
+// Expiry uses wall-clock time: `Instant` pauses while the machine sleeps, which kept
+// serving tokens that Google had already expired.
+static TOKEN_CACHE: OnceLock<Mutex<Option<(String, SystemTime)>>> = OnceLock::new();
 
-fn cache() -> &'static Mutex<Option<(String, Instant)>> {
+fn cache() -> &'static Mutex<Option<(String, SystemTime)>> {
     TOKEN_CACHE.get_or_init(|| Mutex::new(None))
 }
 
@@ -43,8 +45,12 @@ pub fn load_service_account() -> Result<ServiceAccount> {
     serde_json::from_str(&raw).map_err(|e| MetisError::JsonError(e.to_string()))
 }
 
-async fn fetch_token(sa: &ServiceAccount) -> Result<(String, Instant)> {
-    let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs();
+async fn fetch_token(sa: &ServiceAccount) -> Result<(String, SystemTime)> {
+    let issued = SystemTime::now();
+    let now = issued
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .unwrap()
+        .as_secs();
     let claims = Claims {
         iss: sa.client_email.clone(),
         scope: SCOPE.to_string(),
@@ -75,14 +81,15 @@ async fn fetch_token(sa: &ServiceAccount) -> Result<(String, Instant)> {
         .ok_or_else(|| MetisError::HttpError(format!("No access_token in response: {resp}")))?
         .to_string();
 
-    let expires_at = Instant::now() + Duration::from_secs(3600) - REFRESH_BEFORE_EXPIRY;
+    let lifetime = Duration::from_secs(resp["expires_in"].as_u64().unwrap_or(3600));
+    let expires_at = issued + lifetime.saturating_sub(REFRESH_BEFORE_EXPIRY);
     Ok((token, expires_at))
 }
 
 pub async fn get_access_token(sa: &ServiceAccount) -> Result<String> {
     let mut guard = cache().lock().await;
     if let Some((token, expires_at)) = guard.as_ref() {
-        if Instant::now() < *expires_at {
+        if SystemTime::now() < *expires_at {
             return Ok(token.clone());
         }
     }

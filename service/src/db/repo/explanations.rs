@@ -2,7 +2,7 @@ use dborm::DbRow;
 
 use crate::{
     app::{
-        dialogue::{Dialogue, ArtifactReference, ReferenceKind},
+        dialogue::{ArtifactReference, Dialogue, ReferenceKind},
         explanation::{artifact::ExplanationArtifacts, progress::ExplanationProgress, Explanation},
     },
     db::{object::FromDbRow, repo::dialogue::DialoguesRepo},
@@ -73,7 +73,7 @@ impl FromDbRow for ExplanationArtifacts {
     }
 }
 
-fn derive_progress(
+pub fn derive_progress(
     explanation_id: i64,
     explanation: &Explanation,
     last: Option<&Dialogue>,
@@ -94,7 +94,7 @@ fn derive_progress(
     let (mut step_idx, mut is_complete) = (*last_step, false);
     if dialogue.marked_complete {
         let next_step = step_idx + 1;
-        if explanation.steps.get(next_step).is_some() {
+        if next_step < explanation.get_step_count() {
             step_idx = next_step;
         } else {
             is_complete = true;

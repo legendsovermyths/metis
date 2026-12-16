@@ -13,7 +13,7 @@ struct TranscriptOutput {
 }
 
 pub async fn transcribe(content: &str) -> Result<String> {
-    let mut client = LLMClientFactory::get_client(ClientType::GeminiFlash);
+    let mut client = LLMClientFactory::get_client(ClientType::GeminiNeon);
     client.set_system_prompt(get_prompt_provider().get_content_to_transcript_prompt());
     client.set_json_mode(true);
     let response = client

@@ -5,9 +5,7 @@ use serde_json::Value;
 use tokio::sync::Mutex;
 
 use crate::{
-    agent::{
-        director::Director, evaluator::Evaluator, onboarder::Onboarder, tutor::Tutor, Agent,
-    },
+    agent::{director::Director, evaluator::Evaluator, onboarder::Onboarder, tutor::Tutor, Agent},
     app::{state::MetisPhase, AppContext},
     error::{MetisError, Result},
 };

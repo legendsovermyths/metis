@@ -1,11 +1,10 @@
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
-
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ExplanationProgress {
     pub explanation_id: i64,
     pub step_idx: usize,
-    pub is_complete: bool
+    pub is_complete: bool,
 }
 
 impl ExplanationProgress {

@@ -15,4 +15,3 @@ pub struct Chapter {
 pub struct Topic {
     pub title: String,
 }
-

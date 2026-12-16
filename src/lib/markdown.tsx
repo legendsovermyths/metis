@@ -46,3 +46,26 @@ export function MathMarkdown({ children }: { children: string }) {
     </ReactMarkdown>
   );
 }
+
+/** Inline markdown + math for headlines and labels: no block wrappers, so it can sit in a heading or clamp. */
+export function MathInline({ children }: { children: string }) {
+  return (
+    <ReactMarkdown
+      remarkPlugins={[remarkMath]}
+      rehypePlugins={[rehypeKatex]}
+      components={{
+        p: ({ children: c }) => <>{c}</>,
+        ul: ({ children: c }) => <>{c}</>,
+        ol: ({ children: c }) => <>{c}</>,
+        li: ({ children: c }) => <> {c} </>,
+        code: ({ children: c }) => (
+          <code className="rounded bg-surface px-1 py-px font-mono text-[0.82em] not-italic text-foreground/80">
+            {c}
+          </code>
+        ),
+      }}
+    >
+      {children.replace(/\s*\n+\s*/g, " ")}
+    </ReactMarkdown>
+  );
+}

@@ -1,6 +1,5 @@
 use serde::de::DeserializeOwned;
 
-
 pub fn json_col_to_vec<T: DeserializeOwned>(raw: Option<String>) -> Vec<T> {
     match raw {
         None => Vec::new(),

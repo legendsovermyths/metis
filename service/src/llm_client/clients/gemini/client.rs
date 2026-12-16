@@ -1,12 +1,17 @@
-use base64::{Engine, engine::general_purpose::STANDARD};
+use base64::{engine::general_purpose::STANDARD, Engine};
 
 use crate::{
-    app::events::Event, constants::VERTEX_BASE_URL, error::{MetisError, Result}, llm_client::{clients::gemini::auth::{get_access_token, load_service_account, ServiceAccount}, llm_client::{LLMClient, LLMResponse}}
+    app::events::Event,
+    constants::VERTEX_BASE_URL,
+    error::{MetisError, Result},
+    llm_client::{
+        clients::gemini::auth::{get_access_token, load_service_account, ServiceAccount},
+        llm_client::{LLMClient, LLMResponse},
+    },
 };
 use async_trait::async_trait;
 use reqwest::Client;
-use serde_json::{Value, json};
-
+use serde_json::{json, Value};
 
 pub struct GeminiClient {
     client: Client,
@@ -110,7 +115,9 @@ impl GeminiClient {
         let encoded = response
             .get("audioContent")
             .and_then(|a| a.as_str())
-            .ok_or(MetisError::JsonError("No audioContent in response".to_string()))?;
+            .ok_or(MetisError::JsonError(
+                "No audioContent in response".to_string(),
+            ))?;
         STANDARD
             .decode(encoded)
             .map_err(|e| MetisError::JsonError(format!("Invalid base64 audio: {e}")))

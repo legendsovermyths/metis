@@ -3,8 +3,12 @@ use serde::{Deserialize, Serialize};
 #[derive(Deserialize, Serialize, Debug, Clone)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum SegmentAction {
-    Reveal { targets: Vec<String> },
-    Focus { targets: Vec<String> },
+    Reveal {
+        targets: Vec<String>,
+    },
+    Focus {
+        targets: Vec<String>,
+    },
     Morph {
         from: String,
         to: String,
@@ -28,7 +32,6 @@ pub enum SegmentAction {
     },
 }
 
-
 #[derive(Deserialize, Serialize, Debug, Clone)]
 pub struct Segment {
     pub text: String,
@@ -39,7 +42,15 @@ pub struct Segment {
     pub audio_path: Option<String>,
 }
 
-fn default_morph_ms() -> u32 { 2000 }
-fn default_trace_ms() -> u32 { 2000 }
-fn default_pulse_ms() -> u32 { 400 }
-fn default_to_pct() -> f64 { 1.0 }
+fn default_morph_ms() -> u32 {
+    2000
+}
+fn default_trace_ms() -> u32 {
+    2000
+}
+fn default_pulse_ms() -> u32 {
+    400
+}
+fn default_to_pct() -> f64 {
+    1.0
+}

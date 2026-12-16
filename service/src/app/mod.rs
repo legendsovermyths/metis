@@ -6,7 +6,6 @@ use tauri::AppHandle;
 use tokio::sync::Mutex;
 
 use crate::agent::handler::AgentHandler;
-use crate::agent::AgentResponseInstruction;
 use crate::api::request::Request;
 use crate::app::events::EventHistory;
 use crate::app::state::{MetisPhase, TeachingContext};
@@ -14,9 +13,10 @@ use crate::db::repo::appdata::AppDataRepo;
 use crate::error::{MetisError, Result};
 use crate::service::handler::ServiceHandler;
 use crate::task::manager::TaskMangager;
-use crate::task::TaskRequest;
+use crate::task::task_type::TaskType;
 use crate::utils::python::ensure_venv;
 pub mod dialogue;
+pub mod evaluation;
 pub mod events;
 pub mod explanation;
 pub mod folder;
@@ -25,7 +25,6 @@ pub mod notes;
 pub mod resource;
 pub mod state;
 pub mod user_input;
-pub mod evaluation;
 
 static APP_CONTEXT: OnceLock<AppContext> = OnceLock::new();
 
@@ -72,13 +71,10 @@ impl App<'_> {
             }
         }
     }
-    pub async fn dispatch_tasks(&self, tasks: Option<Vec<TaskRequest>>) -> Result<()> {
+    pub async fn dispatch_tasks(&self, tasks: Option<Vec<(TaskType, Value)>>) -> Result<()> {
         if let Some(task_requests) = tasks {
-            for task_request in task_requests.iter() {
-                let _id = self
-                    .task_manager
-                    .dispatch(task_request.task_type, task_request.params.clone())
-                    .await?;
+            for (task_type, params) in task_requests {
+                let _id = self.task_manager.dispatch(task_type, params).await?;
             }
         }
         Ok(())
@@ -110,7 +106,7 @@ pub enum PendingAction {
     },
     Journey {
         resource_id: i64,
-        instruction: AgentResponseInstruction,
+        chapter_id: Option<usize>,
         notes: String,
     },
 }

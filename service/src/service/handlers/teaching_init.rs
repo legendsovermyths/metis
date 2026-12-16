@@ -2,13 +2,15 @@ use serde::Deserialize;
 use serde_json::json;
 
 use crate::{
+    app::events::EventHistory,
     app::{
         dialogue::ReferenceKind,
         state::{MetisPhase, TeachingContext},
         AppContext,
     },
-    db::repo::{appdata::AppDataRepo, dialogue::DialoguesRepo, dialogue_events::DialogueEventsRepo},
-    app::events::EventHistory,
+    db::repo::{
+        appdata::AppDataRepo, dialogue::DialoguesRepo, dialogue_events::DialogueEventsRepo,
+    },
     service::handler::BoxFuture,
 };
 

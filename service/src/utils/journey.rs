@@ -3,11 +3,11 @@ use std::{fs, sync::Arc};
 use tokio::{sync::Semaphore, task::JoinSet};
 
 use crate::{
-    agent::AgentResponseInstruction,
     app::{
-        dialogue::{self, kind::DialogueKind, ArtifactReference}, journey::{artifact::TopicRange, Journey}, resource::resource::{Resource, ResourceType}
+        dialogue::{self, kind::DialogueKind, ArtifactReference},
+        journey::{artifact::TopicRange, Journey},
     },
-    db::repo::{dialogue::DialoguesRepo, Repository},
+    db::repo::dialogue::DialoguesRepo,
     error::{MetisError, Result},
     llm_client::{
         factory::{ClientType, GeminiModel, LLMClientFactory},
@@ -32,7 +32,7 @@ pub async fn map_topics(content_md: &str, topics: &[String]) -> Result<Vec<Topic
         .join("\n");
     let prompt = get_prompt_provider().get_topic_mapper_prompt(&topic_list);
 
-    let mut mapper = LLMClientFactory::get_client(ClientType::GeminiPro);
+    let mut mapper = LLMClientFactory::get_client(ClientType::GeminiNeon);
     mapper.set_system_prompt(prompt);
     let response = mapper
         .generate(format!(
@@ -53,7 +53,7 @@ pub async fn map_topics(content_md: &str, topics: &[String]) -> Result<Vec<Topic
 
 pub async fn detect_page_range(book_path: &str, chapter_title: &str) -> Result<PageRange> {
     let truncated = truncated_copy(book_path)?;
-    let mut client = LLMClientFactory::get_gemini_client(GeminiModel::Flash);
+    let mut client = LLMClientFactory::get_gemini_client(GeminiModel::Neon);
     client.set_json_mode(true);
     let prompt = get_prompt_provider().get_page_range_prompt(chapter_title);
     client.set_system_prompt(prompt);
@@ -112,7 +112,7 @@ pub async fn convert_to_markdown(chapter_pdf: &str, num_pages: usize) -> Result<
         let batch_pages = page_end - batch_start + 1;
 
         set.spawn(async move {
-            let mut client = LLMClientFactory::get_gemini_client(GeminiModel::Flash);
+            let mut client = LLMClientFactory::get_gemini_client(GeminiModel::Neon);
 
             let _permit = sem
                 .acquire()
@@ -172,49 +172,15 @@ pub async fn convert_to_markdown(chapter_pdf: &str, num_pages: usize) -> Result<
     Ok(combined)
 }
 
-pub fn find_chapter_topics(chapter_title: &str) -> Result<Vec<String>> {
-    let resources = Repository::<Resource>::all()?;
-
-    for resource in &resources {
-        let r = resource.read();
-        if let ResourceType::TextBook(book) = &r.resource_type {
-            for chapter in &book.table_of_content {
-                if chapter.title.contains(chapter_title) || chapter_title.contains(&chapter.title) {
-                    return Ok(chapter.topics.iter().map(|t| t.title.clone()).collect());
-                }
-            }
-        }
-    }
-
-    Err(MetisError::UtilsError(format!(
-        "Chapter \"{}\" not found in any book",
-        chapter_title
-    )))
-}
-
-pub async fn extract_topics_from_content(
-    content_md: &str,
-    request: &AgentResponseInstruction,
-) -> Result<Vec<String>> {
-    let mut client = LLMClientFactory::get_client(ClientType::GeminiPro);
+pub async fn extract_topics_from_content(content_md: &str) -> Result<Vec<String>> {
+    let mut client = LLMClientFactory::get_client(ClientType::GeminiNeon);
     client.set_system_prompt(get_prompt_provider().get_content_to_topics_prompt());
-    let response;
-    if let AgentResponseInstruction::ArtifactGenerationInstructions(instructions) = request {
-        response = client
-            .generate(format!(
-                "Extract the teachable topic list from this chapter content:\n\n{}\n\nWhile extracting the topics please keep this special instructions in mind:\n\n{}",
-                content_md,
-                instructions
-            ))
-            .await?;
-    } else {
-        response = client
-            .generate(format!(
-                "Extract the teachable topic list from this chapter content:\n\n{}",
-                content_md
-            ))
-            .await?;
-    }
+    let response = client
+        .generate(format!(
+            "Extract the teachable topic list from this chapter content:\n\n{}",
+            content_md
+        ))
+        .await?;
 
     let text = response.text();
     let json_text = sanitize_json(&text);
@@ -231,7 +197,7 @@ pub async fn generate_journey(topics: Vec<String>) -> Result<Journey> {
     );
     let topic_list = topics.join("\n");
     let prompt = get_prompt_provider().get_architect_prompt(&topic_list);
-    let mut client = LLMClientFactory::get_client(ClientType::GeminiPro);
+    let mut client = LLMClientFactory::get_client(ClientType::GeminiNeon);
     client.set_system_prompt(prompt);
 
     let response = client.generate("Generate the journey.".to_string()).await?;
@@ -274,11 +240,20 @@ pub async fn create_topic_map(chapter_dir: &str, journey: &Journey) -> Result<()
 }
 
 pub fn get_arc_questions(search_arc_idx: usize, journey_id: i64) -> Result<Vec<String>> {
-    let dialogues =
-        DialoguesRepo::get_for_parent(crate::app::dialogue::ReferenceKind::Journey, journey_id)?;
+    let dialogues: Vec<crate::app::dialogue::Dialogue> =
+        DialoguesRepo::get_for_parent(crate::app::dialogue::ReferenceKind::Journey, journey_id)?
+            .into_iter()
+            .map(crate::db::persistence::Persistent::escape)
+            .collect();
+    Ok(arc_questions(&dialogues, search_arc_idx))
+}
+
+pub fn arc_questions(
+    dialogues: &[crate::app::dialogue::Dialogue],
+    search_arc_idx: usize,
+) -> Vec<String> {
     let mut contents = Vec::new();
     for d in dialogues.iter() {
-        let d = d.read();
         if d.kind == DialogueKind::Question {
             if let ArtifactReference::Journey { arc_idx, .. } = d.reference {
                 if arc_idx == search_arc_idx {
@@ -287,7 +262,7 @@ pub fn get_arc_questions(search_arc_idx: usize, journey_id: i64) -> Result<Vec<S
             }
         }
     }
-    Ok(contents)
+    contents
 }
 
 pub fn get_arc_question_count(search_arc_idx: usize, journey_id: i64) -> Result<usize> {

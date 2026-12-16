@@ -77,14 +77,21 @@ fn output_items(response: &Value) -> Result<Vec<Value>> {
         .get("output")
         .and_then(|o| o.as_array())
         .cloned()
-        .ok_or(MetisError::JsonError("No output array in response".to_string()))
+        .ok_or(MetisError::JsonError(
+            "No output array in response".to_string(),
+        ))
 }
 
 fn output_text(output: &[Value]) -> Option<String> {
     output
         .iter()
         .filter(|item| item.get("type").and_then(|t| t.as_str()) == Some("message"))
-        .flat_map(|item| item.get("content").and_then(|c| c.as_array()).into_iter().flatten())
+        .flat_map(|item| {
+            item.get("content")
+                .and_then(|c| c.as_array())
+                .into_iter()
+                .flatten()
+        })
         .filter_map(|block| block.get("text").and_then(|t| t.as_str()))
         .find(|text| !text.trim().is_empty())
         .map(str::to_string)

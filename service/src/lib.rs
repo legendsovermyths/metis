@@ -10,6 +10,7 @@ use crate::{
 pub mod agent;
 pub mod api;
 pub mod app;
+pub mod bridges;
 pub mod constants;
 pub mod db;
 pub mod error;
@@ -19,7 +20,6 @@ pub mod prompts;
 pub mod service;
 pub mod task;
 pub mod utils;
-pub mod bridges;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {

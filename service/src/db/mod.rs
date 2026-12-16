@@ -2,9 +2,7 @@ pub mod object;
 pub mod persistence;
 pub mod repo;
 use rusqlite::{Connection, ToSql};
-use std::{
-    sync::{Mutex, OnceLock},
-};
+use std::sync::{Mutex, OnceLock};
 
 use crate::{
     db::object::DbObject,
@@ -167,14 +165,22 @@ impl Db {
 
     fn delete_by_id<T: DbObject>(&self, id: &T::Id) -> Result<()> {
         let conn = self.conn.lock().unwrap();
-        let sql = format!("DELETE FROM {} WHERE {} = ?1", T::table_name(), T::id_column());
+        let sql = format!(
+            "DELETE FROM {} WHERE {} = ?1",
+            T::table_name(),
+            T::id_column()
+        );
         conn.execute(&sql, rusqlite::params![id])?;
         Ok(())
     }
 
     fn count<T: DbObject>(&self, predicate: &str, params: &[&dyn ToSql]) -> Result<i64> {
         let conn = self.conn.lock().unwrap();
-        let sql = format!("SELECT COUNT(*) FROM {} WHERE {}", T::table_name(), predicate);
+        let sql = format!(
+            "SELECT COUNT(*) FROM {} WHERE {}",
+            T::table_name(),
+            predicate
+        );
         let n: i64 = conn.query_row(&sql, params, |row| row.get(0))?;
         Ok(n)
     }
@@ -220,5 +226,3 @@ impl Db {
         Ok(())
     }
 }
-
-

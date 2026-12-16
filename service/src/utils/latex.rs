@@ -21,6 +21,8 @@ pub fn execute_latex(tikz_code: &str, output_path: &str) -> Result<()> {
 \usepackage{{amsmath,amssymb,amsfonts}}
 \usepackage{{tikz}}
 \usetikzlibrary{{arrows.meta,positioning,calc,decorations.pathreplacing,shapes}}
+% `fill opacity` on a node also fades its text; keep labels in tinted boxes readable.
+\tikzset{{every node/.append style={{text opacity=1}}}}
 % Map common Unicode characters that LLMs emit (math, typography, Greek) to
 % their LaTeX equivalents. Without this, e.g. a raw U+2212 minus in annotation
 % text crashes the compile.

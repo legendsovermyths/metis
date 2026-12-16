@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Watermark } from "@/components/Watermark";
 import { useResources } from "@/context/ResourceContext";
 import { useTasks } from "@/context/TasksContext";
-import { createJourney, type AgentResponseInstruction, type Resource } from "@/lib/service";
+import { createJourney, type Resource } from "@/lib/service";
 import { canBuildJourney, resourceCover, resourceStructure } from "@/lib/resources";
 import { useMasthead, mastheadStyle } from "@/lib/editorial";
 import {
@@ -30,7 +30,7 @@ export default function ResourceDetailPage() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   // A build the reader has asked for but not yet confirmed. `label` names what
   // they're about to weave (the whole volume, or a single chapter).
-  const [pending, setPending] = useState<{ instruction: AgentResponseInstruction; label: string } | null>(null);
+  const [pending, setPending] = useState<{ chapterId: number | null; label: string } | null>(null);
 
   const resource = useMemo<Resource | undefined>(
     () => resources.find((r) => String(r.id) === id),
@@ -39,9 +39,9 @@ export default function ResourceDetailPage() {
 
   const confirmBuild = () => {
     if (!pending) return;
-    const { instruction } = pending;
+    const { chapterId } = pending;
     setPending(null);
-    void build(instruction);
+    void build(chapterId);
   };
 
   const confirmRemove = async () => {
@@ -59,13 +59,13 @@ export default function ResourceDetailPage() {
     }
   };
 
-  const build = async (instruction: AgentResponseInstruction) => {
+  const build = async (chapterId: number | null) => {
     if (!resource || resource.id == null || building) return;
     setBuilding(true);
     try {
       await createJourney({
         resource_id: resource.id,
-        response_instruction: instruction,
+        chapter_id: chapterId,
         advisor_notes: "",
       });
       await tasks.refresh();
@@ -165,7 +165,7 @@ export default function ResourceDetailPage() {
                 {/* Document / whole-resource journey action */}
                 {canBuildJourney(resource) && structure.type !== "chapters" && (
                   <button
-                    onClick={() => setPending({ instruction: "None", label: resource.title })}
+                    onClick={() => setPending({ chapterId: null, label: resource.title })}
                     disabled={building}
                     className="group mt-7 inline-flex items-center gap-1.5 rounded-xl border px-6 py-3 text-sm font-medium transition-colors disabled:opacity-50"
                     style={{ color: "hsl(var(--amber))", borderColor: "hsl(var(--amber) / 0.35)" }}
@@ -198,7 +198,7 @@ export default function ResourceDetailPage() {
                         style={{ animationDelay: `${Math.min(ci * 40, 400)}ms` }}
                       >
                         <button
-                          onClick={() => setPending({ instruction: { ChapterTitle: ch.title }, label: ch.title })}
+                          onClick={() => setPending({ chapterId: ci, label: ch.title })}
                           disabled={building}
                           className="flex w-full items-baseline gap-3 text-left disabled:opacity-50"
                         >

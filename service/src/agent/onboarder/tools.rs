@@ -1,10 +1,9 @@
-
 use async_trait::async_trait;
 use serde_json::{json, Value};
 
 use crate::{
-    app::AppContext,
     app::state::MetisPhase,
+    app::AppContext,
     db::repo::appdata::{self, AppDataRepo},
     error::Result,
     llm_client::tool::{Parameter, Parameters, Tool},

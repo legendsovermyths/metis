@@ -2,6 +2,7 @@ import { Link, useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { Home, BookOpen, Library, NotebookPen, Sun, Moon } from "lucide-react";
 import { useTheme } from "@/hooks/use-theme";
+import { ScriptoriumIndicator } from "@/components/tasks/ScriptoriumIndicator";
 
 const navItems = [
   { path: "/", label: "Home", icon: Home },
@@ -56,14 +57,18 @@ export function AppNav() {
           })}
         </div>
 
-        {/* Theme toggle */}
-        <button
-          onClick={toggle}
-          className="hidden items-center justify-center rounded-lg p-2 text-text-tertiary transition-colors hover:text-foreground md:flex"
-          aria-label="Toggle theme"
-        >
-          {theme === "dark" ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
-        </button>
+        <div className="hidden items-center gap-1 md:flex">
+          <ScriptoriumIndicator />
+
+          {/* Theme toggle */}
+          <button
+            onClick={toggle}
+            className="flex items-center justify-center rounded-lg p-2 text-text-tertiary transition-colors hover:text-foreground"
+            aria-label="Toggle theme"
+          >
+            {theme === "dark" ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
+          </button>
+        </div>
       </div>
     </nav>
   );

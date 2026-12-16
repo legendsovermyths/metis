@@ -26,6 +26,7 @@ import ExplanationDetailPage from "./pages/ExplanationDetailPage";
 import NotebookPage from "./pages/NotebookPage";
 import TeachingPage from "./pages/TeachingPage";
 import TasksPage from "./pages/TasksPage";
+import TaskDetailPage from "./pages/TaskDetailPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -103,6 +104,7 @@ function AppLayout() {
           <Route path="/notebook" element={<NotebookPage />} />
           <Route path="/teach" element={<TeachingPage />} />
           <Route path="/tasks" element={<TasksPage />} />
+          <Route path="/tasks/:id" element={<TaskDetailPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

@@ -18,7 +18,6 @@ import { useTasks } from "@/context/TasksContext";
 
 export interface PendingJourney {
   tempId: string;
-  chapterTitle: string;
 }
 
 interface JourneyCreationContextValue {
@@ -111,14 +110,7 @@ export function JourneyCreationProvider({ children }: { children: React.ReactNod
   }, []);
 
   const pendingJourneys = useMemo<PendingJourney[]>(() => {
-    return byType("create_journey").map((task) => {
-      const ri = task.params.response_instruction;
-      const chapter =
-        ri && typeof ri === "object" && "ChapterTitle" in ri
-          ? String((ri as { ChapterTitle: string }).ChapterTitle)
-          : "";
-      return { tempId: task.id, chapterTitle: chapter };
-    });
+    return byType("create_journey").map((task) => ({ tempId: task.id }));
   }, [byType]);
 
   return (

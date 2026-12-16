@@ -8,7 +8,6 @@ pub struct JourneyProgress {
     pub is_journey_complete: bool,
 }
 
-
 impl JourneyProgress {
     pub fn new(journey_id: i64) -> Self {
         JourneyProgress {
@@ -19,4 +18,3 @@ impl JourneyProgress {
         }
     }
 }
-

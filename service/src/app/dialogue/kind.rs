@@ -35,7 +35,7 @@ impl ToSql for DialogueKind {
     }
 }
 
-impl Default for DialogueKind{
+impl Default for DialogueKind {
     fn default() -> Self {
         DialogueKind::Explainer
     }

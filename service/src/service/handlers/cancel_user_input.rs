@@ -1,9 +1,7 @@
 use serde::Deserialize;
 use serde_json::json;
 
-use crate::{
-    app::AppContext, bridges::user_input::UserInputBridge, service::handler::BoxFuture,
-};
+use crate::{app::AppContext, bridges::user_input::UserInputBridge, service::handler::BoxFuture};
 
 #[derive(Deserialize)]
 pub struct CancelUserInputParams {

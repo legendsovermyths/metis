@@ -10,8 +10,9 @@ use crate::{
         },
         Agent, AgentResponse,
     },
+    app::events::EventHistory,
     app::{
-        dialogue::{Dialogue, ArtifactReference},
+        dialogue::{ArtifactReference, Dialogue},
         explanation::artifact::ExplanationArtifacts,
         journey::artifact,
         AppContext,
@@ -23,7 +24,6 @@ use crate::{
         llm_client::LLMChatClient,
         tool::Tool,
     },
-    app::events::EventHistory,
     prompts::get_prompt_provider,
     utils::dialogue::{format_dialogues, get_before_dialogue},
 };
@@ -35,7 +35,7 @@ pub struct Tutor<'a> {
 
 impl<'a> Tutor<'a> {
     pub fn new(context: &'a AppContext) -> Self {
-        let mut client = LLMClientFactory::get_chat_client(ClientType::OpenAiSol, context);
+        let mut client = LLMClientFactory::get_chat_client(ClientType::GeminiHydrogen, context);
         for tool in Self::tools() {
             client.add_tool(tool);
         }
@@ -113,8 +113,8 @@ impl<'a> Tutor<'a> {
                 };
                 let artifact = Repository::<ExplanationArtifacts>::find_by_id(&explanation_id)?;
                 let artifact = artifact.read();
-                let step = artifact
-                    .get_step(step_idx)
+                let node = artifact
+                    .get_node(step_idx)
                     .ok_or(MetisError::InternalDataError(
                         "Referenced step index does not exist".to_string(),
                     ))?;
@@ -124,9 +124,9 @@ impl<'a> Tutor<'a> {
 
                 return Ok(get_prompt_provider().get_explainer_tutor_system_prompt(
                     &artifact.title,
-                    &step.name,
-                    step.label.as_str(),
-                    &step.brief,
+                    &node.id,
+                    node.kind.as_str(),
+                    node.headline(),
                     &formatted,
                 ));
             }
@@ -167,7 +167,11 @@ impl<'a> Agent for Tutor<'a> {
         let new_events: Vec<_> = full.events.iter().skip(pre_count).cloned().collect();
         let dialogue = Repository::<Dialogue>::find_by_id(&dialogue_id)?;
         let dialogue = dialogue.read();
-        DialogueEventsRepo::insert_events(dialogue.reference.parent_id(), dialogue_id, &new_events)?;
+        DialogueEventsRepo::insert_events(
+            dialogue.reference.parent_id(),
+            dialogue_id,
+            &new_events,
+        )?;
         AgentResponse::with(response)
     }
 
