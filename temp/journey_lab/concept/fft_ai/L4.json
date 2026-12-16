@@ -1,0 +1,153 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Take $P(x) = 1 + 2x + 3x^2 + 4x^3$ with $n = 4$ and $4$-th roots of unity $\\omega_4^0 = 1,\\; \\omega_4^1 = i,\\; \\omega_4^2 = -1,\\; \\omega_4^3 = -i$.\n\nFirst, direct evaluation (to check our work against):\n- $P(1) = 1 + 2 + 3 + 4 = 10$\n- $P(i) = 1 + 2i + 3(-1) + 4(-i) = -2 - 2i$\n- $P(-1) = 1 - 2 + 3 - 4 = -2$\n- $P(-i) = 1 - 2i + 3(-1) + 4(i) = -2 + 2i$\n\nNow apply the even–odd split: $P_{\\text{even}}(z) = 1 + 3z$ and $P_{\\text{odd}}(z) = 2 + 4z$, with $P(x) = P_{\\text{even}}(x^2) + x \\cdot P_{\\text{odd}}(x^2)$ and $P(-x) = P_{\\text{even}}(x^2) - x \\cdot P_{\\text{odd}}(x^2)$.\n\nPair opposite roots using $\\omega_4^{k+2} = -\\omega_4^k$:\n- **$k = 0$ (pair $1$ and $-1$):** Square is $1^2 = (-1)^2 = 1 = \\omega_2^0$. We compute $P_{\\text{even}}(1) = 1 + 3(1) = 4$ and $P_{\\text{odd}}(1) = 2 + 4(1) = 6$. Let $t = 1 \\cdot 6 = 6$:\n  - $P(1) = 4 + 6 = 10$\n  - $P(-1) = 4 - 6 = -2$\n- **$k = 1$ (pair $i$ and $-i$):** Square is $i^2 = (-i)^2 = -1 = \\omega_2^1$. We compute $P_{\\text{even}}(-1) = 1 + 3(-1) = -2$ and $P_{\\text{odd}}(-1) = 2 + 4(-1) = -2$. Let $t = i \\cdot (-2) = -2i$:\n  - $P(i) = -2 + (-2i) = -2 - 2i$\n  - $P(-i) = -2 - (-2i) = -2 + 2i$\n\nAll four values match direct evaluation.",
+   "why": "We want to see how the even–odd split behaves when fed the $4$-th roots of unity on the concrete polynomial given in the problem, and check whether the squared points let us keep going."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": [
+    "R1"
+   ],
+   "work": "In R1, we needed $P_{\\text{even}}(z) = 1 + 3z$ and $P_{\\text{odd}}(z) = 2 + 4z$ evaluated at $\\{1, -1\\}$, which are the $2$-nd roots of unity ($\\omega_2 = -1$). Let's split both of those the exact same way!\n\n**Left subproblem: $P_{\\text{even}}(z) = 1 + 3z$ at $\\{1, -1\\}$ ($n = 2$, $\\omega_2 = -1$)**\n- Split coefficients $[1, 3]$ into even $[1]$ and odd $[3]$.\n- Squared points: $1^2 = (-1)^2 = 1 = \\omega_1^0$ (the single $1$-st root of unity).\n- Size-$1$ base cases: evaluating constant polynomials $1$ and $3$ at $1$ just returns $[1]$ and $[3]$.\n- Combine ($k = 0$, $\\omega_2^0 = 1$): compute $t = 1 \\cdot 3 = 3$:\n  - $y_0^{\\text{even}} = 1 + 3 = 4$\n  - $y_1^{\\text{even}} = 1 - 3 = -2$\n- Returns $y^{\\text{even}} = [4, -2]$.\n\n**Right subproblem: $P_{\\text{odd}}(z) = 2 + 4z$ at $\\{1, -1\\}$ ($n = 2$, $\\omega_2 = -1$)**\n- Split coefficients $[2, 4]$ into $[2]$ and $[4]$.\n- Size-$1$ base cases return $[2]$ and $[4]$.\n- Combine ($k = 0$, $\\omega_2^0 = 1$): compute $t = 1 \\cdot 4 = 4$:\n  - $y_0^{\\text{odd}} = 2 + 4 = 6$\n  - $y_1^{\\text{odd}} = 2 - 4 = -2$\n- Returns $y^{\\text{odd}} = [6, -2]$.\n\n**Top-level combine ($n = 4$, $\\omega_4 = i$):**\nUsing $y^{\\text{even}} = [4, -2]$ and $y^{\\text{odd}} = [6, -2]$:\n- $k = 0$: $t = \\omega_4^0 \\cdot y_0^{\\text{odd}} = 1 \\cdot 6 = 6 \\implies y_0 = 4 + 6 = 10,\\; y_2 = 4 - 6 = -2$.\n- $k = 1$: $t = \\omega_4^1 \\cdot y_1^{\\text{odd}} = i \\cdot (-2) = -2i \\implies y_1 = -2 - 2i,\\; y_3 = -2 + 2i$.\n\nOrdered output: $(y_0, y_1, y_2, y_3) = (10,\\; -2 - 2i,\\; -2,\\; -2 + 2i)$.",
+   "why": "Since the subproblems in R1 landed on the $2$-nd roots of unity, we test applying the exact same split recursively all the way down to size $1$."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1",
+    "R2"
+   ],
+   "see": "Splitting a size-$4$ evaluation at the $4$-th roots of unity produces two size-$2$ evaluations at the $2$-nd roots of unity, and splitting each of those produces size-$1$ evaluations at the $1$-st root of unity where a constant polynomial just returns its own single coefficient.",
+   "why": "Squaring the $n$-th roots of unity always lands directly on the $(n/2)$-th roots of unity, so the subproblems keep the exact same opposite-pair structure at every level; if the squared points were not the $(n/2)$-th roots of unity, opposite pairs would vanish and the recursion would break after one step just like on the real line."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R1",
+    "R2"
+   ],
+   "see": "At every combine step (both $n = 2$ and $n = 4$), each index $k$ in the first half produces two outputs at once—$y_k$ and $y_{k+n/2}$—by multiplying $y_k^{\\text{odd}}$ by $\\omega_n^k$ once to get $t$, then adding $t$ to $y_k^{\\text{even}}$ for the first entry and subtracting $t$ from $y_k^{\\text{even}}$ for the partner entry.",
+   "why": "The roots $\\omega_n^k$ and $\\omega_n^{k+n/2}$ are exact negatives of each other and share the same square $\\omega_{n/2}^k$, so only the sign in front of the odd piece flips; otherwise we would need separate multiplications and separate subproblem entries for the second half of the roots."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "For $n = 2^m$ and a polynomial $P(x) = \\sum_{j=0}^{n-1} a_j x^j$ given by $a = (a_0, \\dots, a_{n-1})$, define the **Discrete Fourier Transform (DFT)** as the vector $y = \\operatorname{DFT}_n(a) = (y_0, \\dots, y_{n-1})$ with $y_k = P(\\omega_n^k) = \\sum_{j=0}^{n-1} a_j \\omega_n^{jk}$ for $k = 0, \\dots, n-1$. When $n = 1$, $\\omega_1^0 = 1$ and $P(x) = a_0$, giving the base case $\\operatorname{DFT}_1(a_0) = (a_0)$. For any $n = 2^m \\ge 2$, partitioning $a$ into $a_{\\text{even}} = (a_0, a_2, \\dots, a_{n-2})$ and $a_{\\text{odd}} = (a_1, a_3, \\dots, a_{n-1})$ reduces $\\operatorname{DFT}_n(a)$ to two half-size calls of the exact same form: $y^{\\text{even}} = \\operatorname{DFT}_{n/2}(a_{\\text{even}})$ and $y^{\\text{odd}} = \\operatorname{DFT}_{n/2}(a_{\\text{odd}})$."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O1",
+    "O2"
+   ],
+   "so": "By the Halving Lemma $(\\omega_n^k)^2 = \\omega_{n/2}^k$ and the Negation Property $\\omega_n^{k+n/2} = -\\omega_n^k$, we assemble $y = \\operatorname{DFT}_n(a)$ from $y^{\\text{even}}$ and $y^{\\text{odd}}$ via the **combine equations** for $k = 0, 1, \\dots, n/2 - 1$:\n$$t = \\omega_n^k \\cdot y_k^{\\text{odd}}, \\qquad y_k = y_k^{\\text{even}} + t, \\qquad y_{k+n/2} = y_k^{\\text{even}} - t$$\nwhere $\\omega_n^k$ is the **twiddle factor**. This yields the complete recursive **Cooley-Tukey FFT algorithm**: (1) if $n = 1$, return $(a_0)$; (2) split $a$ into $a_{\\text{even}}$ and $a_{\\text{odd}}$; (3) recursively compute $y^{\\text{even}} = \\operatorname{FFT}(a_{\\text{even}})$ and $y^{\\text{odd}} = \\operatorname{FFT}(a_{\\text{odd}})$; (4) loop $k = 0, \\dots, n/2 - 1$ applying the combine equations and return $y$. Our hand trace in R2 verifies $\\operatorname{DFT}_4(1, 2, 3, 4) = (10,\\; -2 - 2i,\\; -2,\\; -2 + 2i)$ against direct evaluation."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C2"
+   ],
+   "we can": "Now that we have the complete recursive algorithm, let's measure how fast it actually is by counting the number of subproblems and total split-and-combine operations at every level of the recursion tree for concrete powers of two like $n = 4$ and $n = 8$."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": [
+    "I1"
+   ],
+   "work": "Count the split/combine work (proportional to input size $m$ for each size-$m$ call, since splitting touches $m$ elements and the combine loop runs $m/2$ times) across each depth of the recursion tree:\n\n**Case $n = 4 = 2^2$:**\n- Depth $0$: $1$ call of size $4 \\implies 1 \\times 4 = 4$ units of work.\n- Depth $1$: $2$ calls of size $2 \\implies 2 \\times 2 = 4$ units of work.\n- Depth $2$: $4$ base calls of size $1 \\implies 4 \\times 1 = 4$ units of work.\n- Levels: $3 = \\log_2 4 + 1$. Total work $\\approx 3 \\times 4 = 12$ units.\n\n**Case $n = 8 = 2^3$:**\n- Depth $0$: $1$ call of size $8 \\implies 1 \\times 8 = 8$ units of work.\n- Depth $1$: $2$ calls of size $4 \\implies 2 \\times 4 = 8$ units of work.\n- Depth $2$: $4$ calls of size $2 \\implies 4 \\times 2 = 8$ units of work.\n- Depth $3$: $8$ base calls of size $1 \\implies 8 \\times 1 = 8$ units of work.\n- Levels: $4 = \\log_2 8 + 1$. Total work $\\approx 4 \\times 8 = 32$ units (compared to $8^2 = 64$ for direct evaluation).\n\n**Case $n = 16 = 2^4$:**\n- $5 = \\log_2 16 + 1$ depths, each doing $16$ units of work ($1\\times 16,\\; 2\\times 8,\\; 4\\times 4,\\; 8\\times 2,\\; 16\\times 1$), totaling $5 \\times 16 = 80$ units vs. $16^2 = 256$.",
+   "why": "Writing out the recursion tree level by level for $n = 4, 8, 16$ lets us see directly how the total work grows as $n$ doubles."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R3"
+   ],
+   "see": "At every single depth of the recursion tree, the number of calls doubles while each call's size halves, so the total work summed across any level stays fixed at $O(n)$, and there are $\\log_2 n + 1$ levels in all.",
+   "why": "Each split partitions the $n$ coefficients into two halves without duplicating any of them, so every level does one linear pass over $n$ elements and halving hits size $1$ after $\\log_2 n$ steps; if each call had made more than two recursive calls or failed to cut the size in half, the work per level would grow exponentially with depth instead of staying flat."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "Let $T(n)$ be the runtime of the recursive FFT on power-of-two length $n$. The base case takes $T(1) = O(1)$, splitting $n$ elements takes $O(n)$, the two recursive calls take $2T(n/2)$, and the combine loop runs $n/2$ iterations of $O(1)$ work for $O(n)$, giving the recurrence:\n$$T(n) = 2T(n/2) + O(n)$$\nAt depth $d \\in \\{0, 1, \\dots, \\log_2 n\\}$, there are $2^d$ subproblems each of size $n / 2^d$, contributing $2^d \\cdot O(n / 2^d) = O(n)$ non-recursive work per level. Summing $O(n)$ across all $\\log_2 n + 1$ levels proves $T(n) = O(n \\log n)$."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C2",
+    "C3"
+   ],
+   "we can": "Now let's plug our $O(n \\log n)$ FFT into the Evaluate–Multiply–Interpolate blueprint to multiply a concrete degree-$2$ polynomial by a degree-$3$ polynomial, and check what transform length $n$ we need—and what happens if we try a smaller length like $n = 4$."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": [
+    "I2"
+   ],
+   "work": "Pick $A(x) = 1 + x + x^2$ (degree $2$) and $B(x) = 1 + 2x + 3x^2 + 4x^3$ (degree $3$).\n\nCompute their true product $C(x) = A(x)B(x)$:\n$$C(x) = (1 + x + x^2)(1 + 2x + 3x^2 + 4x^3)$$\n- $x^0$: $1$\n- $x^1$: $2 + 1 = 3$\n- $x^2$: $3 + 2 + 1 = 6$\n- $x^3$: $4 + 3 + 2 = 9$\n- $x^4$: $4 + 3 = 7$\n- $x^5$: $4$\n\nSo $C(x) = 1 + 3x + 6x^2 + 9x^3 + 7x^4 + 4x^5$, which has degree $2 + 3 = 5$ and $6$ coefficients: $(1, 3, 6, 9, 7, 4)$.\n\nNow choose the transform length $n$:\n- To determine a degree-$5$ polynomial uniquely in point-value form, we need at least $5 + 1 = 6$ distinct evaluation points.\n- Try $n = 6$: halving gives $6 \\to 3 \\to 1.5$, which fails because $3$ is odd and cannot split into opposite pairs.\n- Powers of two are $1, 2, 4, 8, \\dots$. Since $4 < 6 \\le 8$, the smallest power of two that gives at least $6$ points is $n = 8$.\n- Pad both arrays with trailing zeros to length $8$: $a = (1, 1, 1, 0, 0, 0, 0, 0)$ and $b = (1, 2, 3, 4, 0, 0, 0, 0)$. The trailing zeros add $0 \\cdot x^j$ terms and leave $A(x)$ and $B(x)$ unchanged.",
+   "why": "Multiplying two concrete polynomials of degrees $2$ and $3$ lets us see both the exact number of product coefficients and why the recursive FFT forces our choice of transform length $n$."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": [
+    "R4"
+   ],
+   "work": "Now see what happens to $A(x) = 1 + x + x^2$ and $B(x) = 1 + 2x + 3x^2 + 4x^3$ from R4 if we only use $n = 4$ roots of unity $\\{1, i, -1, -i\\}$ (note both $a = (1, 1, 1, 0)$ and $b = (1, 2, 3, 4)$ fit in length $4$!).\n\n1. Evaluate $A$ at $\\{1, i, -1, -i\\}$:\n   $A(1) = 3,\\quad A(i) = 1 + i - 1 = i,\\quad A(-1) = 1,\\quad A(-i) = 1 - i - 1 = -i$.\n2. Evaluate $B$ at $\\{1, i, -1, -i\\}$:\n   $B(1) = 10,\\quad B(i) = -2 - 2i,\\quad B(-1) = -2,\\quad B(-i) = -2 + 2i$.\n3. Multiply pointwise to get $C(\\omega_4^k) = A(\\omega_4^k)B(\\omega_4^k)$:\n   - At $1$: $3 \\cdot 10 = 30$\n   - At $i$: $i(-2 - 2i) = 2 - 2i$\n   - At $-1$: $1 \\cdot (-2) = -2$\n   - At $-i$: $(-i)(-2 + 2i) = 2 + 2i$\n\nNow evaluate the true product $C(x) = 1 + 3x + 6x^2 + 9x^3 + 7x^4 + 4x^5$ at any $4$-th root of unity $x$, using $x^4 = 1$ (so $x^5 = x$):\n$$C(x) = 1 + 3x + 6x^2 + 9x^3 + 7(1) + 4(x) = (1 + 7) + (3 + 4)x + 6x^2 + 9x^3 = 8 + 7x + 6x^2 + 9x^3$$\n\nCheck $\\tilde{C}(x) = 8 + 7x + 6x^2 + 9x^3$ at all four roots:\n- $\\tilde{C}(1) = 8 + 7 + 6 + 9 = 30$\n- $\\tilde{C}(i) = 8 + 7i - 6 - 9i = 2 - 2i$\n- $\\tilde{C}(-1) = 8 - 7 + 6 - 9 = -2$\n- $\\tilde{C}(-i) = 8 - 7i - 6 + 9i = 2 + 2i$\n\nExact match at all $4$ points! Since $4$ points uniquely pin down a degree-$\\le 3$ polynomial, interpolating gives $(8, 7, 6, 9)$ instead of $(1, 3, 6, 9, 7, 4)$: specifically $c_4 = 7$ added onto $c_0 = 1$, and $c_5 = 4$ added onto $c_1 = 3$.",
+   "why": "Since both $A$ and $B$ fit inside length-$4$ arrays, it is tempting to try $n = 4$; actually multiplying their values at the $4$-th roots of unity reveals exactly how the product coefficients get corrupted."
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "from": [
+    "R4"
+   ],
+   "see": "Multiplying a degree-$2$ and a degree-$3$ polynomial produces a degree-$5$ product with $6$ coefficients, and because $6$ cannot be halved cleanly down to $1$, we must zero-pad both input arrays to the next power of two, $n = 8$.",
+   "why": "Appending trailing zeros leaves both polynomials mathematically unchanged while simultaneously giving at least $\\deg(A) + \\deg(B) + 1$ points and a clean power-of-two halving chain; if we did not pad to a power of two strictly greater than $\\deg(A) + \\deg(B)$, either the recursion would hit an odd size and stall or we would lack enough points to pin down the product."
+  },
+  {
+   "id": "O5",
+   "kind": "observation",
+   "from": [
+    "R5"
+   ],
+   "see": "When we evaluate at only $n = 4$ roots of unity, the high-degree terms $7x^4$ and $4x^5$ do not simply vanish—instead $x^4$ behaves like $1$ and $x^5$ behaves like $x$, so $c_4$ wraps around and adds onto $c_0$ ($1 + 7 = 8$) while $c_5$ wraps around and adds onto $c_1$ ($3 + 4 = 7$).",
+   "why": "Every $4$-th root of unity satisfies $x^4 = 1$, making $x^4$ completely indistinguishable from $1$ and $x^5$ indistinguishable from $x$ at all four evaluation points; if we used at least $6$ roots of unity instead, $x^4$ and $x^5$ would take distinct values from the lower powers and could never collide with them."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O4"
+   ],
+   "so": "To multiply $A(x)$ and $B(x)$ via Cooley-Tukey FFT, we must set the transform length $n$ to the **smallest power of two strictly greater than $\\deg(A) + \\deg(B)$** (equivalently, the smallest $2^m \\ge \\deg(A) + \\deg(B) + 1$) and **zero-pad** both coefficient vectors to length $n$. For $\\deg(A) = 2$ and $\\deg(B) = 3$, the product has degree $5$ ($6$ coefficients), so we must pad to $n = 8$. Since $n < 2(\\deg(A) + \\deg(B) + 1)$, padding at most doubles the input size and preserves the $O(n \\log n)$ complexity."
+  },
+  {
+   "id": "C5",
+   "kind": "conclusion",
+   "from": [
+    "O5"
+   ],
+   "so": "If we evaluate at only $n \\le \\deg(A) + \\deg(B)$ roots of unity, every $n$-th root of unity satisfies $(\\omega_n^k)^n = 1$, so any product term $c_m x^m$ with $m \\ge n$ satisfies $c_m (\\omega_n^k)^m = c_m (\\omega_n^k)^{m \\bmod n}$. High-degree coefficients therefore wrap around and add onto lower-degree coefficients, producing the **cyclic convolution** $A(x)B(x) \\bmod (x^n - 1)$ instead of the true polynomial product. Specifically, for $\\deg(A) = 2$, $\\deg(B) = 3$, and $n = 4$, the true product $C(x) = \\sum_{j=0}^5 c_j x^j$ wraps around into the degree-$\\le 3$ polynomial $(c_0 + c_4) + (c_1 + c_5)x + c_2 x^2 + c_3 x^3$."
+  }
+ ],
+ "shape_problems": []
+}

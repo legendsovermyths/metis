@@ -1,0 +1,127 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Shrink the year from 365 days to 4 days (Days 1, 2, 3, 4) and start with $k = 2$ people.\n\n**Attempt A (unlabeled pairs of birthdays):**\n- Matching pairs: $\\{1,1\\}, \\{2,2\\}, \\{3,3\\}, \\{4,4\\}$ (4 outcomes)\n- Non-matching pairs: $\\{1,2\\}, \\{1,3\\}, \\{1,4\\}, \\{2,3\\}, \\{2,4\\}, \\{3,4\\}$ (6 outcomes)\n- Total: 10 outcomes $\\implies \\frac{4}{10} = 0.40$.\n\n**Attempt B (label the people Person 1 and Person 2):**\nList all ordered pairs $(\\text{Person 1}, \\text{Person 2})$:\n- $(1,1), (1,2), (1,3), (1,4)$\n- $(2,1), (2,2), (2,3), (2,4)$\n- $(3,1), (3,2), (3,3), (3,4)$\n- $(4,1), (4,2), (4,3), (4,4)$\n- Matching pairs: $(1,1), (2,2), (3,3), (4,4)$ (4 outcomes out of $4 \\times 4 = 16$) $\\implies \\frac{4}{16} = \\frac{1}{4} = 0.25$.\n\n**Sanity check:** Whatever day Person 1 is born on, Person 2 is equally likely to be born on any of the 4 days, and only 1 of those 4 days matches Person 1. So the true probability must be $\\frac{1}{4} = 0.25$, not $0.40$.",
+   "why": "365 days is too big to list by hand, so shrinking the year to 4 days and trying 2 people lets us write out the whole sample space and make sure we are setting it up correctly."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1"
+   ],
+   "see": "In our 4-day, 2-person test, listing unlabeled pairs gave the wrong probability ($4/10$) whereas labeling the people as Person 1 and Person 2 gave the right probability ($4/16 = 1/4$), because a non-matching pair like $\\{1,2\\}$ hides two distinct ordered outcomes $(1,2)$ and $(2,1)$, while a matching pair $\\{1,1\\}$ only corresponds to one outcome $(1,1)$.",
+   "why": "If we do not label the people, outcomes with different birthdays get merged together and become twice as likely as outcomes with matching birthdays, which breaks the equal-likelihood requirement of the naive definition."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "To use the naive definition of probability legitimately, we must label the $k$ people as Person $1, 2, \\dots, k$ so that each outcome is an ordered $k$-tuple of birthdays $(b_1, b_2, \\dots, b_k)$. Because each person's birthday is equally likely to be any of the $n = 365$ days and gives no information about anyone else's, assigning birthdays is ordered sampling with replacement (Theorem 1.4.7), giving a sample space $S$ of $|S| = 365^k$ equally likely outcomes."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1"
+   ],
+   "we can": "Now that we know the sample space consists of all ordered $k$-tuples, we can try counting the tuples that have at least one birthday match directly for $k = 3$ and $k = 4$ on our 4-day calendar to look for a general counting formula."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": [
+    "I1"
+   ],
+   "work": "Try $k = 3$ labeled people on the 4-day calendar. Total outcomes: $4^3 = 64$.\n\n**Direct count of tuples $(b_1, b_2, b_3)$ with at least one match (split into disjoint cases):**\n- Only Persons 1 & 2 match (Person 3 different): $4 \\times 1 \\times 3 = 12$ outcomes (e.g., $(1,1,2)$).\n- Only Persons 1 & 3 match (Person 2 different): $4 \\times 3 \\times 1 = 12$ outcomes (e.g., $(1,2,1)$).\n- Only Persons 2 & 3 match (Person 1 different): $4 \\times 3 \\times 1 = 12$ outcomes (e.g., $(2,1,1)$).\n- All three match: $4 \\times 1 \\times 1 = 4$ outcomes: $(1,1,1), (2,2,2), (3,3,3), (4,4,4)$.\n- Total matches: $12 + 12 + 12 + 4 = 40$, so $P(\\text{match}) = \\frac{40}{64} = \\frac{5}{8} = 0.625$.\n\n**Double-check by counting the leftover outcomes (no two people match):**\n- Person 1 has $4$ choices, Person 2 has $3$ remaining days, Person 3 has $2$ remaining days.\n- Leftovers: $4 \\times 3 \\times 2 = 24$.\n- Check: $40 + 24 = 64$, and $1 - \\frac{24}{64} = \\frac{40}{64} = 0.625$.",
+   "why": "Testing $k = 3$ shows how direct counting behaves once more than two people can match, and counting the leftovers checks that we did not miss or double-count any cases."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": [
+    "I1"
+   ],
+   "work": "Try $k = 4$ labeled people on the 4-day calendar. Total outcomes: $4^4 = 256$.\n\n**Direct count of tuples $(b_1, b_2, b_3, b_4)$ with at least one match (split into disjoint patterns):**\n- Exactly one pair matches, other two are distinct from the pair and each other (like $(1,1,2,3)$): there are $6$ possible matching pairs ($\\{1,2\\}, \\{1,3\\}, \\{1,4\\}, \\{2,3\\}, \\{2,4\\}, \\{3,4\\}$), and for each pair there are $4 \\times 3 \\times 2 = 24$ day assignments $\\implies 6 \\times 24 = 144$ outcomes.\n- Two separate pairs match (like $(1,1,2,2)$): there are $3$ ways to split 4 people into two pairs ($\\{1,2\\}|\\{3,4\\}$, $\\{1,3\\}|\\{2,4\\}$, $\\{1,4\\}|\\{2,3\\}$), and $4 \\times 3 = 12$ ways to assign days to the pair containing Person 1 and the other pair $\\implies 3 \\times 12 = 36$ outcomes.\n- Exactly three people match, one different (like $(1,1,1,2)$): $4$ choices for the odd person out, $4$ choices for the triple's day, $3$ choices for the remaining person's day $\\implies 4 \\times 4 \\times 3 = 48$ outcomes.\n- All four match (like $(1,1,1,1)$): $4$ outcomes.\n- Total matches: $144 + 36 + 48 + 4 = 232$, so $P(\\text{match}) = \\frac{232}{256} = \\frac{29}{32} \\approx 0.906$.\n\n**Double-check by counting the leftover outcomes (no two people match):**\n- Person 1 has $4$ choices, Person 2 has $3$, Person 3 has $2$, Person 4 has $1$.\n- Leftovers: $4 \\times 3 \\times 2 \\times 1 = 24$.\n- Check: $232 + 24 = 256$, and $1 - \\frac{24}{256} = \\frac{232}{256} \\approx 0.906$.",
+   "why": "Pushing one step further to $k = 4$ tests whether the direct casework stays manageable or gets out of hand, while again checking our work with the leftover outcomes."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R2",
+    "R3"
+   ],
+   "see": "Counting 'at least one match' directly grew quickly tangled from $k = 3$ to $k = 4$ (splitting into one pair, two pairs, a triple, and all four, each with its own sub-counts), whereas counting the leftover 'no matches at all' outcomes stayed a single tiny product every time—$4 \\times 3 \\times 2 = 24$ for $k = 3$ and $4 \\times 3 \\times 2 \\times 1 = 24$ for $k = 4$—and subtracting its fraction from $1$ gave the exact match probability.",
+   "why": "Saying 'at least two people share a birthday' allows a messy tangle of overlapping pairs, triples, and multiple matching groups, whereas its opposite—'no two people share a birthday'—forces every person to simply pick a fresh, unused day one after another."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "Let $A$ be the event that at least two of the $k$ people share a birthday. Its complement $A^c$ is the event that all $k$ people have distinct birthdays. Assigning distinct birthdays to $k$ labeled people is ordered sampling of $k$ days from $365$ without replacement, so by Theorem 1.4.8, $|A^c| = 365 \\cdot 364 \\cdots (365 - k + 1)$ for $1 \\le k \\le 365$, and $|A^c| = 0$ for $k > 365$."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O1",
+    "O2"
+   ],
+   "so": "Applying the naive definition of probability and the complement rule $P(A) = 1 - P(A^c) = 1 - \\frac{|A^c|}{|S|}$, the probability that at least two people share a birthday is\n$$P(A) = 1 - \\frac{365 \\cdot 364 \\cdots (365 - k + 1)}{365^k}$$\nfor $1 \\le k \\le 365$, and $P(A) = 1$ for $k > 365$."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C3"
+   ],
+   "we can": "Since $P(A) > \\frac{1}{2}$ is the same as $P(A^c) < \\frac{1}{2}$, we just need to find the first $k$ where $P(A^c)$ drops below $0.5$. Instead of computing gigantic numbers like $365^k$, we can pair each factor in the numerator with one $365$ in the denominator—writing $P(A^c) = \\frac{365}{365} \\cdot \\frac{364}{365} \\cdots \\frac{365 - k + 1}{365}$—and track how this product shrinks as $k$ grows."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": [
+    "I2"
+   ],
+   "work": "Evaluate $P(A^c) = \\frac{365}{365} \\cdot \\frac{364}{365} \\cdots \\frac{365 - k + 1}{365}$ for small $k$, then jump ahead to see how fast it drops:\n- $k = 1$: $P(A^c) = \\frac{365}{365} = 1.0000$, $P(A) = 0$\n- $k = 2$: $P(A^c) = 1 \\times \\frac{364}{365} \\approx 0.9973$, $P(A) \\approx 0.0027$\n- $k = 3$: $P(A^c) \\approx 0.99726 \\times \\frac{363}{365} \\approx 0.9918$, $P(A) \\approx 0.0082$\n- $k = 4$: $P(A^c) \\approx 0.99180 \\times \\frac{362}{365} \\approx 0.9836$, $P(A) \\approx 0.0164$\n- $k = 5$: $P(A^c) \\approx 0.98364 \\times \\frac{361}{365} \\approx 0.9729$, $P(A) \\approx 0.0271$\n\nJumping ahead to locate the $0.5$ threshold:\n- $k = 10$: $P(A^c) = \\frac{365}{365} \\cdot \\frac{364}{365} \\cdots \\frac{356}{365} \\approx 0.8831$, $P(A) \\approx 0.1169$\n- $k = 20$: $P(A^c) = \\frac{365}{365} \\cdot \\frac{364}{365} \\cdots \\frac{346}{365} \\approx 0.5886$, $P(A) \\approx 0.4114$",
+   "why": "Testing small values and then jumping to $k = 10$ and $k = 20$ lets us feel how quickly the product shrinks and narrows down where it crosses $0.5$."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": [
+    "R4"
+   ],
+   "work": "Starting from $P(A^c) \\approx 0.58856$ at $k = 20$, multiply by one new fraction at a time:\n- $k = 21$: $P(A^c) \\approx 0.58856 \\times \\frac{345}{365} \\approx 0.5563 \\implies P(A) \\approx 0.4437$\n- $k = 22$: $P(A^c) \\approx 0.55631 \\times \\frac{344}{365} \\approx 0.5243 \\implies P(A) \\approx 0.4757$\n- $k = 23$: $P(A^c) \\approx 0.52430 \\times \\frac{343}{365} \\approx 0.4927 \\implies P(A) \\approx 0.5073$\n- $k = 24$: $P(A^c) \\approx 0.49270 \\times \\frac{342}{365} \\approx 0.4617 \\implies P(A) \\approx 0.5383$",
+   "why": "Since $k = 20$ is already close to $0.5$, stepping one person at a time pinpoints the exact value of $k$ where $P(A^c)$ first drops below $0.5$."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R4",
+    "R5"
+   ],
+   "see": "Each extra person multiplies $P(A^c)$ by a strictly smaller fraction less than $1$ ($\\frac{364}{365}, \\frac{363}{365}, \\dots, \\frac{343}{365}$), pulling $P(A^c)$ steadily down—still above $0.5$ at $k = 22$ ($0.5243$) and crossing below $0.5$ for the first time at $k = 23$ ($0.4927$), where $P(A)$ reaches $0.5073$.",
+   "why": "Every new person entering the room must avoid all the distinct birthdays already taken by everyone before them, so each additional person faces fewer open days and strictly lowers the chance of avoiding a match."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "Because going from $k - 1$ to $k$ people multiplies $P(A^c)$ by $\\frac{365 - (k - 1)}{365} < 1$ for every $k \\ge 2$, $P(A^c)$ is strictly decreasing and $P(A) = 1 - P(A^c)$ is strictly increasing in $k$. Since $P(A) \\approx 0.4757 < \\frac{1}{2}$ for $k = 22$ and $P(A) \\approx 0.5073 > \\frac{1}{2}$ for $k = 23$, the smallest number of people for which the probability of at least one shared birthday exceeds $\\frac{1}{2}$ is $k = 23$."
+  }
+ ],
+ "prompt": "L4",
+ "shape_problems": []
+}

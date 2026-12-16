@@ -1,0 +1,5 @@
+- **Name**: Anirudh Singh
+- **Background**: Software Engineer at Adobe (2 years). Graduated with a BE in Computer Science from BITS Pilani Hyderabad.
+- **Interests**: Competitive programming (Candidate Master on Codeforces), Rust development. Science/math YouTube (Veritasium). Diverse, high-quality TV shows (The Wire, Gilmore Girls, thrillers, comedies)—strongly prefers well-rated, tightly written, non-sloppy storytelling.
+- **Motivation**: Wants to explore higher mathematics (which he's always loved but hasn't studied deeply yet) and advanced algorithmic concepts.
+- **Bridges**: Strong algorithmic thinking, comfortable with complex systems and math-heavy logic, values efficiency and performance (Rust). Naturally curious about science, deep concepts, and visual explanations. Appreciates rigor, structure, and high quality (dislikes "sloppy" things), which likely translates to how he prefers to learn. Math and advanced algorithms are a natural playground for his competitive programming mind.

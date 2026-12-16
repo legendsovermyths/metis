@@ -1,0 +1,143 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Let's try running a tiny size-$4$ FFT purely modulo $p = 5$ to multiply $A(x) = 1 + 2x$ and $B(x) = 3 + 4x$. The true product is $3 + 10x + 8x^2 \\equiv 3 + 0x + 3x^2 \\pmod 5$.\n\nFirst, we need a modular substitute for $\\omega_4 = i$ whose $4$-th power is $1$ and whose powers give $4$ distinct evaluation points:\n- $1$: $1^0=1, 1^1=1, 1^2=1, 1^3=1$ (only $1$ value)\n- $2$: $2^0=1, 2^1=2, 2^2=4 \\equiv -1, 2^3=3, 2^4=1$ ($4$ distinct values, and $2^2 \\equiv -1$)\n- $3$: $3^0=1, 3^1=3, 3^2=4 \\equiv -1, 3^3=2, 3^4=1$ ($4$ distinct values)\n- $4$: $4^0=1, 4^1=4, 4^2=1$ (repeats at $k=2$, only $2$ values)\n\nPick $\\omega = 2$ and pad $A = (1, 2, 0, 0)$ and $B = (3, 4, 0, 0)$ to length $4$.\n\n**Forward butterfly FFT of $A$** (using $\\omega^2 = 4 \\equiv -1$ for the half-size transforms):\n- Even part $A_0 = (1, 0) \\to (1+0, 1-0) = (1, 1)$\n- Odd part $A_1 = (2, 0) \\to (2+0, 2-0) = (2, 2)$\n- Combine:\n  - $k = 0$ ($\\omega^0 = 1$): $y_0 = 1 + 1 \\cdot 2 = 3$, $\\quad y_2 = 1 - 1 \\cdot 2 = -1 \\equiv 4$\n  - $k = 1$ ($\\omega^1 = 2$): $y_1 = 1 + 2 \\cdot 2 = 5 \\equiv 0$, $\\quad y_3 = 1 - 2 \\cdot 2 = -3 \\equiv 2$\n- $\\text{DFT}(A) = (3, 0, 4, 2)$. Direct check: $A(1)=3, A(2)=5\\equiv 0, A(4)=9\\equiv 4, A(3)=7\\equiv 2$.\n\n**Forward butterfly FFT of $B$:**\n- $B_0 = (3, 0) \\to (3, 3)$, $B_1 = (4, 0) \\to (4, 4)$\n- Combine: $z_0 = 3+4 \\equiv 2$, $z_2 = 3-4 \\equiv 4$, $z_1 = 3+2\\cdot 4 = 11 \\equiv 1$, $z_3 = 3-2\\cdot 4 = -5 \\equiv 0$\n- $\\text{DFT}(B) = (2, 1, 4, 0)$.\n\n**Pointwise multiply mod $5$:** $(3\\cdot 2,\\ 0\\cdot 1,\\ 4\\cdot 4,\\ 2\\cdot 0) = (6, 0, 16, 0) \\equiv (1, 0, 1, 0)$.\n\n**Inverse FFT:** We need $\\omega^{-1}$ and $4^{-1}$ modulo $5$. Since $2 \\cdot 3 = 6 \\equiv 1$ and $4 \\cdot 4 = 16 \\equiv 1$, we have $\\omega^{-1} = 3$ and $4^{-1} = 4$.\n- Forward FFT of $(1, 0, 1, 0)$ using $\\omega^{-1} = 3$: even $(1, 1) \\to (2, 0)$, odd $(0, 0) \\to (0, 0)$, combine $\\to (2, 0, 2, 0)$.\n- Scale by $4^{-1} = 4$: $(8, 0, 8, 0) \\equiv (3, 0, 3, 0) \\pmod 5$.\n\nThis gives $3 + 0x + 3x^2 + 0x^3 \\pmod 5$, matching the exact product with zero rounding error.",
+   "why": "Before analyzing arbitrary $n$ and $p$, we test whether the exact same forward and inverse FFT pipeline actually works in modular arithmetic on the smallest nontrivial power-of-$2$ example."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Let's check the exact algebraic identities FFT and inverse FFT depend on—distinct powers, $\\omega^{n/2} \\equiv -1$, and vanishing geometric sums $\\sum_{m=0}^{n-1} \\omega^{md}$ for $1 \\le d < n$—first comparing $\\omega = 2$ against $\\omega = 4$ for $n = 4, p = 5$, and then testing a larger size $n = 8, p = 17$ with $\\omega = 2$.\n\n**Case $n = 4, p = 5$:**\n- With $\\omega = 2$: $\\omega^4 \\equiv 1$, and $\\omega^1=2, \\omega^2=4, \\omega^3=3$ are all $\\not\\equiv 1$.\n  - $\\omega^2 = 4 \\equiv -1 \\pmod 5$, so $\\omega^{k+2} \\equiv -\\omega^k$.\n  - Geometric sums $\\sum_{m=0}^3 \\omega^{md} \\pmod 5$:\n    - $d=0$: $1+1+1+1 = 4$\n    - $d=1$: $1+2+4+3 = 10 \\equiv 0$\n    - $d=2$: $1+4+1+4 = 10 \\equiv 0$\n    - $d=3$: $1+3+4+2 = 10 \\equiv 0$\n- With $\\omega = 4$ (satisfies $4^4 \\equiv 1$, but hits $4^2 \\equiv 1$ too early):\n  - Powers are $1, 4, 1, 4$ (only $2$ distinct points).\n  - $\\omega^2 = 1 \\not\\equiv -1$, so butterflies fail.\n  - Geometric sum for $d=2$: $1 + 4^2 + 4^4 + 4^6 = 1+1+1+1 = 4 \\not\\equiv 0$, so matrix inversion fails.\n\n**Case $n = 8, p = 17$ with $\\omega = 2$:**\n- Powers mod $17$: $2^0=1, 2^1=2, 2^2=4, 2^3=8, 2^4=16 \\equiv -1, 2^5=15, 2^6=13, 2^7=9, 2^8=1$.\n- All $8$ powers are distinct, $\\omega^4 = 16 \\equiv -1$, $\\omega^{-1} = 9$ ($2 \\cdot 9 = 18 \\equiv 1$), and $8^{-1} = 15$ ($8 \\cdot 15 = 120 = 7\\cdot 17 + 1 \\equiv 1$).\n- Geometric sums mod $17$:\n  - $d=1$: $1+2+4+8+16+15+13+9 = 68 = 4\\cdot 17 \\equiv 0$\n  - $d=2$: $1+4+16+13+1+4+16+13 = 68 \\equiv 0$\n  - $d=4$: $1+16+1+16+1+16+1+16 = 68 \\equiv 0$\n- Notice why: for $1 \\le d < n$, $(\\omega^d - 1)\\sum_{m=0}^{n-1} \\omega^{md} = \\omega^{nd} - 1 \\equiv 0$, and because $\\omega^d \\not\\equiv 1$, the nonzero factor $\\omega^d - 1$ can be cancelled modulo the prime $p$.",
+   "why": "We want to pinpoint the exact condition on a modular substitute $\\omega$ that makes both butterflies and the Vandermonde inverse work, and verify what breaks if that condition fails."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1",
+    "R2"
+   ],
+   "see": "In both $n=4 \\pmod 5$ (with $\\omega=2$) and $n=8 \\pmod{17}$ (with $\\omega=2$), the exact forward and inverse FFT algorithms worked purely in integer arithmetic modulo $p$ as soon as $\\omega^n \\equiv 1 \\pmod p$ and no smaller positive power $\\omega^1, \\dots, \\omega^{n-1}$ equaled $1$. Every property FFT uses—$n$ distinct evaluation points, $\\omega^{n/2} \\equiv -1$, vanishing off-diagonal geometric sums, and the existence of $\\omega^{-1}$ and $n^{-1}$—held automatically, whereas hitting $1$ early (like $\\omega = 4 \\pmod 5$) broke all of them.",
+   "why": "When $\\omega^n \\equiv 1$ and no earlier power is $1$, $\\omega^{n/2}$ squares to $1$ without being $1$ so it must be $-1$ modulo a prime, and $\\omega^d - 1$ is nonzero for every $1 \\le d < n$ so $(\\omega^d - 1)\\sum_{m=0}^{n-1} \\omega^{md} \\equiv \\omega^{nd} - 1 \\equiv 0$ forces the sum to be $0$; if an earlier power hit $1$, points would collide and $\\omega^d - 1$ would vanish for some $d$."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "Define a **primitive $n$-th root of unity modulo $p$** as an integer $\\omega_n$ satisfying $\\omega_n^n \\equiv 1 \\pmod p$ and $\\omega_n^k \\not\\equiv 1 \\pmod p$ for all $1 \\le k < n$. Over $\\mathbb{Z}_p$ ($p$ prime), such an $\\omega_n$ supplies every algebraic identity used by forward and inverse FFT:\n1. **Distinctness:** $1, \\omega_n, \\dots, \\omega_n^{n-1}$ are $n$ distinct nonzero residues mod $p$ (if $\\omega_n^a \\equiv \\omega_n^b$ with $0 \\le b < a < n$, then $\\omega_n^{a-b} \\equiv 1$, contradiction), which also implies $n \\le p - 1 < p$.\n2. **Butterfly negation (even $n$):** $(\\omega_n^{n/2} - 1)(\\omega_n^{n/2} + 1) \\equiv \\omega_n^n - 1 \\equiv 0 \\pmod p$. Since $p$ is prime and $\\omega_n^{n/2} \\not\\equiv 1$, we must have $\\omega_n^{n/2} \\equiv -1 \\pmod p$, so $\\omega_n^{k+n/2} \\equiv -\\omega_n^k \\pmod p$.\n3. **Orthogonality for $V^{-1}$:** For $1 \\le d < n$, $\\omega_n^d - 1 \\not\\equiv 0 \\pmod p$, so $(\\omega_n^d - 1)\\sum_{m=0}^{n-1} \\omega_n^{md} \\equiv \\omega_n^{nd} - 1 \\equiv 0 \\pmod p$ gives $\\sum_{m=0}^{n-1} \\omega_n^{md} \\equiv 0 \\pmod p$, while for $d = 0$ the sum is $n$.\n4. **Inverses:** Since $p$ is prime and $0 < n < p$, both $\\omega_n^{-1} \\equiv \\omega_n^{n-1} \\pmod p$ and $n^{-1} \\pmod p$ exist.\n\nThus the exact same $O(n \\log n)$ FFT/IFFT algorithm—called the **Number Theoretic Transform (NTT)**—runs purely in $\\mathbb{Z}_p$ with zero rounding error, provided we have a primitive $n$-th root $\\omega_n$ and primitive roots for all smaller power-of-$2$ sizes.",
+   "why": ""
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1"
+   ],
+   "we can": "Both recursive FFT and iterative FFT stages (lengths $2, 4, \\dots, n$) need primitive roots for every smaller power of $2$, not just $n$. Just as squaring $\\omega_n = e^{2\\pi i/n}$ gives $\\omega_{n/2}$ in complex numbers, we can test what happens when we repeatedly square a modular primitive root $\\omega_n$ (and its inverse $\\omega_n^{-1}$)."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": "I1",
+   "work": "Let's repeatedly square primitive roots of unity modulo $p = 17$ and check the order of each result.\n\n**Starting from $\\omega_{16} = 3 \\pmod{17}$** (powers $3^1=3, 3^2=9, 3^4=13, 3^8=16\\equiv -1, 3^{16}\\equiv 1$, so it is a primitive $16$-th root):\n- Square once: $3^2 = 9 \\pmod{17}$. Powers of $9$: $9^1=9, 9^2=13, 9^3=15, 9^4=16\\equiv -1, 9^5=8, 9^6=4, 9^7=2, 9^8=1$. First hits $1$ at $k=8$ $\\implies$ primitive $8$-th root!\n- Square again: $9^2 \\equiv 13 \\pmod{17}$. Powers of $13$: $13^1=13, 13^2=16\\equiv -1, 13^3=4, 13^4=1$. First hits $1$ at $k=4$ $\\implies$ primitive $4$-th root!\n- Square again: $13^2 \\equiv 16 \\equiv -1 \\pmod{17}$. Powers: $16^1=16, 16^2=1$ $\\implies$ primitive $2$-nd root!\n\n**Starting from $\\omega_8 = 2 \\pmod{17}$ and its inverse $\\omega_8^{-1} = 9 \\pmod{17}$:**\n- Forward roots: $2 \\xrightarrow{\\text{sq}} 4$ (powers $4, 16, 13, 1$; primitive $4$-th root) $\\xrightarrow{\\text{sq}} 16 \\equiv -1$ (primitive $2$-nd root).\n- Inverse roots: $9 \\xrightarrow{\\text{sq}} 13$ (check: $4 \\cdot 13 = 52 = 3\\cdot 17 + 1 \\equiv 1$, so $13 = 4^{-1}$) $\\xrightarrow{\\text{sq}} 16 \\equiv -1$ (its own inverse).",
+   "why": "We want to see whether repeated squaring automatically produces primitive roots (and inverse roots) for all smaller powers of $2$ in modular arithmetic."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R3"
+   ],
+   "see": "Repeatedly squaring a modular primitive root ($3 \\to 9 \\to 13 \\to 16$ or $2 \\to 4 \\to 16$ modulo $17$) halved its order at every step ($16 \\to 8 \\to 4 \\to 2$), producing a valid primitive root for every smaller power of $2$, while squaring $\\omega_n^{-1}$ ($9 \\to 13 \\to 16$) produced the exact inverses of those smaller roots.",
+   "why": "Raising $\\omega_n^2$ to the $k$-th power gives $\\omega_n^{2k}$, which steps through the powers of $\\omega_n$ two at a time, so it cannot hit $1$ until $2k$ reaches $n$ at $k = n/2$, and $(\\omega_n^{-1})^2$ is automatically the inverse of $\\omega_n^2$."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "If $\\omega_n$ is a primitive $n$-th root of unity modulo $p$ for even $n = 2m$, then $\\omega_m = \\omega_n^2 \\pmod p$ is automatically a primitive $m$-th root of unity:\n- $(\\omega_n^2)^m = \\omega_n^n \\equiv 1 \\pmod p$, and\n- for every $1 \\le k < m$, we have $1 \\le 2k < n$, so $(\\omega_n^2)^k = \\omega_n^{2k} \\not\\equiv 1 \\pmod p$.\n\nBy induction, starting from a single primitive $2^k$-th root $\\omega_{2^k}$, repeated squaring constructs primitive roots for all smaller powers of $2$ via $\\omega_{2^j} \\equiv \\omega_{2^k}^{2^{k-j}} \\pmod p$ ($0 \\le j \\le k$), and squaring $\\omega_{2^k}^{-1}$ similarly constructs $\\omega_{2^j}^{-1} \\equiv (\\omega_{2^k}^{-1})^{2^{k-j}} \\pmod p$ for the inverse NTT."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C1",
+    "C2"
+   ],
+   "we can": "Everything now hinges on one question: for a given power of $2$, $n = 2^k$, which primes $p$ actually possess a primitive $n$-th root of unity, and how do we construct it? Let's test small primes for $n = 4$ and $n = 8$ to see which primes work and which fail."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": "I2",
+   "work": "Test all odd primes up to $19$ for a primitive $4$-th root of unity (an integer $x$ with $x^4 \\equiv 1$ and $x^2 \\not\\equiv 1$, i.e., $x^2 \\equiv -1 \\pmod p$):\n\n- $p = 3$ ($p-1 = 2$): squares mod $3$ are $\\{1\\}$; none is $-1 \\equiv 2$. **Fails.**\n- $p = 5$ ($p-1 = 4$): $2^2 = 4 \\equiv -1$, $2^4 \\equiv 1$. **Works** ($\\omega_4 = 2$).\n- $p = 7$ ($p-1 = 6$): squares mod $7$ are $\\{1, 4, 2\\}$; none is $-1 \\equiv 6$. **Fails.**\n- $p = 11$ ($p-1 = 10$): squares mod $11$ are $\\{1, 4, 9, 5, 3\\}$; none is $-1 \\equiv 10$. **Fails.**\n- $p = 13$ ($p-1 = 12$): $5^2 = 25 \\equiv 12 \\equiv -1$, $5^4 \\equiv 1$. **Works** ($\\omega_4 = 5$).\n- $p = 17$ ($p-1 = 16$): $4^2 = 16 \\equiv -1$, $4^4 \\equiv 1$. **Works** ($\\omega_4 = 4$).\n- $p = 19$ ($p-1 = 18$): squares mod $19$ are $\\{1, 4, 9, 16, 6, 17, 11, 7, 5\\}$; none is $-1 \\equiv 18$. **Fails.**\n\nSummary of $p - 1$ for $n = 4$:\n- Worked: $p - 1 \\in \\{4, 12, 16\\}$.\n- Failed: $p - 1 \\in \\{2, 6, 10, 18\\}$.",
+   "why": "Testing small primes for $n = 4$ reveals which primes admit a primitive $4$-th root and lets us compare $p - 1$ across successes and failures."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": "I2",
+   "work": "Now test primes that already have a primitive $4$-th root to see which ones have a primitive $8$-th root of unity ($x^4 \\equiv -1 \\pmod p$, meaning $x^2$ must be a primitive $4$-th root):\n\n- $p = 13$ ($p-1 = 12$): primitive $4$-th roots are $5$ and $8$. Squares mod $13$ are $\\{1, 4, 9, 3, 12, 10\\}$ — neither $5$ nor $8$ is a square. **Fails.**\n- $p = 17$ ($p-1 = 16$): $2^4 = 16 \\equiv -1$, $2^8 \\equiv 1$. **Works** ($\\omega_8 = 2$).\n- $p = 29$ ($p-1 = 28$): primitive $4$-th roots are $12$ and $17$ ($12^2 = 144 \\equiv -1$). Squares $1^2 \\dots 14^2 \\pmod{29}$ are $\\{1, 4, 9, 16, 25, 7, 20, 6, 23, 13, 5, 28, 24, 22\\}$ — neither $12$ nor $17$ appears. **Fails.**\n- $p = 41$ ($p-1 = 40$): $3^2 = 9$, $3^4 = 81 \\equiv 40 \\equiv -1$, $3^8 \\equiv 1$. **Works** ($\\omega_8 = 3$).\n\nSummary of $p - 1$ for $n = 8$:\n- Worked: $p - 1 \\in \\{16, 40\\}$.\n- Failed: $p - 1 \\in \\{12, 28\\}$.",
+   "why": "Testing a second transform size $n = 8$ checks whether the pattern in $p - 1$ generalizes to higher powers of $2$."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R4",
+    "R5"
+   ],
+   "see": "Across every prime tested for $n = 4$ and $n = 8$, a primitive $n$-th root of unity existed precisely when $n$ divided $p - 1$ (for $n = 4$: $p - 1 = 4, 12, 16$ worked while $2, 6, 10, 18$ failed; for $n = 8$: $p - 1 = 16, 40$ worked while $12, 28$ failed).",
+   "why": "The nonzero residues modulo $p$ form a multiplicative cycle of length $p - 1$, so a smaller cycle of exact length $n$ can only wrap evenly into it if $n$ divides $p - 1$; otherwise repeating $n$-step cycles could not land back on $1$ at step $p - 1$."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "**Necessary condition:** If a prime $p$ admits a primitive $n$-th root of unity $\\omega_n$, then $n \\mid (p - 1)$, i.e., $p = c \\cdot n + 1$ for some positive integer $c$ (for $n = 2^k$, $p = c \\cdot 2^k + 1$).\n\n*Proof:* Because the nonzero residues modulo $p$ form a cyclic group of order $p - 1$ generated by a primitive root $g$, every nonzero residue $x = g^a$ satisfies $x^{p-1} = (g^{p-1})^a \\equiv 1 \\pmod p$; in particular $\\omega_n^{p-1} \\equiv 1 \\pmod p$. Writing $p - 1 = qn + r$ with $0 \\le r < n$, we obtain\n$$\\omega_n^r \\equiv \\omega_n^{p-1} \\cdot (\\omega_n^n)^{-q} \\equiv 1 \\cdot 1^{-q} = 1 \\pmod p.$$\nSince $\\omega_n^m \\not\\equiv 1 \\pmod p$ for all $1 \\le m < n$, this forces $r = 0$, so $n \\mid (p - 1)$."
+  },
+  {
+   "id": "I3",
+   "kind": "idea",
+   "from": [
+    "C3"
+   ],
+   "we can": "We proved $p = c \\cdot 2^k + 1$ is necessary. To check if it is also sufficient—and to get an explicit formula for $\\omega_{2^k}$ instead of guessing—we can use the fact that a primitive root $g$ generates all nonzero residues as a cycle $g^0, g^1, \\dots, g^{p-2}$ of length $p - 1 = c \\cdot 2^k$. Let's write out this cycle for a few primes $p = c \\cdot 2^k + 1$ and see which power of $g$ steps through exactly $2^k$ elements."
+  },
+  {
+   "id": "R6",
+   "kind": "rough",
+   "from": "I3",
+   "work": "Examine the cycle of powers of a primitive root $g$ for primes $p = c \\cdot n + 1$, and test stepping by $c = (p-1)/n$ using $\\omega = g^c \\pmod p$:\n\n**$p = 13 = 3 \\cdot 4 + 1$ ($n = 4, c = 3$), primitive root $g = 2$:**\n- Full cycle $2^0 \\dots 2^{11} \\pmod{13}$: $1, 2, 4, 8, 3, 6, 12, 11, 9, 5, 10, 7$ (all $12$ nonzero residues; $2^{12} \\equiv 1$).\n- Step by $c = 3$: $g^3 = 8$. Its powers are $g^0=1, g^3=8, g^6=12\\equiv -1, g^9=5, g^{12}=1$ $\\implies$ primitive $4$-th root!\n\n**$p = 17 = 2 \\cdot 8 + 1$ ($n = 8, c = 2$), primitive root $g = 3$:**\n- Full cycle $3^0 \\dots 3^{15} \\pmod{17}$: $1, 3, 9, 10, 13, 5, 15, 11, 16, 14, 8, 7, 4, 12, 2, 6$ (all $16$ nonzero residues; $3^{16} \\equiv 1$).\n- Step by $c = 2$: $g^2 = 9$. Its powers are $1, 9, 13, 15, 16, 8, 4, 2, 1$ $\\implies$ primitive $8$-th root!\n- Also for $n = 4$ ($c = 4$): $g^4 = 13$ has powers $1, 13, 16, 4, 1$ $\\implies$ primitive $4$-th root!\n\n**$p = 41 = 5 \\cdot 8 + 1$ ($n = 8, c = 5$), primitive root $g = 6$** (order $40$ since $6^8 \\equiv 10 \\not\\equiv 1$, $6^{20} \\equiv 40 \\equiv -1 \\not\\equiv 1$, and $6^{40} \\equiv 1$):\n- Step by $c = 5$: $g^5 = 6^5 \\equiv 27 \\pmod{41}$.\n- Powers of $27 \\pmod{41}$: $27^0=1, 27^1=27, 27^2=32, 27^3=3, 27^4=40\\equiv -1, 27^5=14, 27^6=9, 27^7=38, 27^8=1$ $\\implies$ primitive $8$-th root!",
+   "why": "Walking along the primitive-root cycle in steps of $c = (p-1)/n$ lets us see directly how $g^c$ produces a primitive $n$-th root of unity."
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "from": [
+    "R6"
+   ],
+   "see": "For every prime $p = c \\cdot n + 1$ tested ($p = 13, 17, 41$), setting $\\omega_n = g^c \\pmod p$ immediately produced a primitive $n$-th root of unity: $2^3 = 8 \\pmod{13}$ for $n=4$, $3^2 = 9 \\pmod{17}$ for $n=8$ (and $3^4 = 13$ for $n=4$), and $6^5 \\equiv 27 \\pmod{41}$ for $n=8$.",
+   "why": "Because the powers of $g$ visit all $p - 1 = c \\cdot n$ nonzero residues before returning to $1$, jumping by $c$ each time ($g^c, g^{2c}, \\dots, g^{nc}$) visits $n$ evenly spaced positions on the cycle and reaches $g^{cn} = g^{p-1} \\equiv 1$ for the very first time at step $n$."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O4"
+   ],
+   "so": "**Sufficiency, construction, and full answer:** Combined with C3, a primitive $2^k$-th root of unity exists modulo a prime $p$ **if and only if** $p = c \\cdot 2^k + 1$ for some positive integer $c$. Whenever $p = c \\cdot 2^k + 1$ is prime and $g$ is any primitive root modulo $p$, the integer\n$$\\omega_{2^k} = g^c \\pmod p$$\nis guaranteed to be a primitive $2^k$-th root of unity:\n- $\\omega_{2^k}^{2^k} = g^{c \\cdot 2^k} = g^{p-1} \\equiv 1 \\pmod p$, and\n- for every $1 \\le m < 2^k$, we have $1 \\le cm < c \\cdot 2^k = p - 1$, so $\\omega_{2^k}^m = g^{cm} \\not\\equiv 1 \\pmod p$ because $g$ has order $p - 1$.\n\nBy C2, repeated squaring then yields every smaller power-of-$2$ root $\\omega_{2^j} \\equiv \\omega_{2^k}^{2^{k-j}} \\pmod p$ (and squaring $\\omega_{2^k}^{-1}$ yields every inverse root $\\omega_{2^j}^{-1}$). For multiplying two degree-$10^5$ polynomials (product degree $2 \\cdot 10^5$, requiring $n = 2^{18} = 262144$), any prime $p = c \\cdot 2^K + 1$ with $K \\ge 18$ works—for example, $p = 7340033 = 7 \\cdot 2^{20} + 1$ with $\\omega_{2^{20}} = 5$ and $\\omega_{2^{20}}^{-1} = 4404020$ ($5 \\cdot 4404020 = 3 \\cdot 7340033 + 1$), giving $\\omega_{2^{18}} = 5^4 = 625$ and all smaller roots by repeated squaring, while every intermediate product stays below $p^2 \\approx 5.4 \\times 10^{13}$ inside exact 64-bit integer arithmetic with zero rounding error."
+  }
+ ],
+ "shape_problems": []
+}

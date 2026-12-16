@@ -1,0 +1,227 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Write out the first few functions symbolically: $f_0(x) = 0$, $f_1(x) = \\frac{1}{2}\\sin(x)$, $f_2(x) = \\frac{1}{2}\\sin\\bigl(x + \\frac{1}{2}\\sin(x)\\bigr)$, $f_3(x) = \\frac{1}{2}\\sin\\bigl(x + \\frac{1}{2}\\sin(x + \\frac{1}{2}\\sin x)\\bigr)$. The sines keep nesting with no clean closed form.\n\nNow plug in $x = 1$:\n- $f_0(1) = 0$\n- $f_1(1) = \\frac{1}{2}\\sin(1) \\approx 0.42074$\n- $f_2(1) = \\frac{1}{2}\\sin(1.42074) \\approx 0.49438$\n- $f_3(1) = \\frac{1}{2}\\sin(1.49438) \\approx 0.49854$\n- $f_4(1) = \\frac{1}{2}\\sin(1.49854) \\approx 0.49870$\n\nLook at the step sizes $|f_{n+1}(1) - f_n(1)|$:\n- $|f_1(1) - f_0(1)| \\approx 0.42074$\n- $|f_2(1) - f_1(1)| \\approx 0.07364$\n- $|f_3(1) - f_2(1)| \\approx 0.00416$\n- $|f_4(1) - f_3(1)| \\approx 0.00016$",
+   "why": "To get a feel for the recursion and see why finding an explicit limit formula is hopeless, while checking how fast the values settle down at a specific point."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": "problem",
+   "work": "At $x = 1$, $x + f_n(x)$ was near $\\frac{\\pi}{2} \\approx 1.571$, where $\\sin$ is very flat. Let's test $x = 3$ (near $\\pi \\approx 3.14159$, where $\\sin$ is steepest, slope close to $-1$):\n- $f_0(3) = 0$\n- $f_1(3) = \\frac{1}{2}\\sin(3) \\approx 0.07056$\n- $f_2(3) = \\frac{1}{2}\\sin(3.07056) \\approx 0.03549$\n- $f_3(3) = \\frac{1}{2}\\sin(3.03549) \\approx 0.05295$\n- $f_4(3) = \\frac{1}{2}\\sin(3.05295) \\approx 0.04426$\n\nLook at the step sizes $|f_{n+1}(3) - f_n(3)|$ and their ratios:\n- $|f_1(3) - f_0(3)| \\approx 0.07056$\n- $|f_2(3) - f_1(3)| \\approx 0.03507$ (ratio $\\approx 0.497$)\n- $|f_3(3) - f_2(3)| \\approx 0.01746$ (ratio $\\approx 0.498$)\n- $|f_4(3) - f_3(3)| \\approx 0.00869$ (ratio $\\approx 0.498$)\n\nAlso note that for every $x \\in \\mathbb{R}$, $|f_1(x) - f_0(x)| = \\frac{1}{2}|\\sin x| \\le 0.5$.",
+   "why": "To stress-test the convergence where sine changes fastest and see whether the shrinking rate depends on $x$."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1",
+    "R2"
+   ],
+   "see": "Although we cannot write a closed-form limit for these nested sines, the first step $|f_1(x) - f_0(x)|$ is always at most $\\frac{1}{2}$, and every subsequent step shrinks by at least a factor of $\\frac{1}{2}$—even in the worst-case region $x = 3$, where the consecutive step ratios are about $0.497, 0.498, 0.498$.",
+   "why": "Sine never stretches distances because its slope is at most $1$ everywhere, so multiplying by $\\frac{1}{2}$ cuts the gap between consecutive terms at least in half regardless of $x$; if the factor in front were larger than $1$, the steps near $x = 3$ could grow instead of shrinking."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "For all $n \\ge 0$ and all $x \\in \\mathbb{R}$, we have $|f_{n+1}(x) - f_n(x)| \\le \\frac{1}{2^{n+1}}$. Indeed, $|f_1(x) - f_0(x)| = \\frac{1}{2}|\\sin x| \\le \\frac{1}{2}$. For the inductive step, using $|\\sin a - \\sin b| \\le |a - b|$ (by the Mean Value Theorem, since $|\\cos c| \\le 1$), we obtain $|f_{n+1}(x) - f_n(x)| = \\frac{1}{2}|\\sin(x + f_n(x)) - \\sin(x + f_{n-1}(x))| \\le \\frac{1}{2}|(x + f_n(x)) - (x + f_{n-1}(x))| = \\frac{1}{2}|f_n(x) - f_{n-1}(x)| \\le \\frac{1}{2^{n+1}}$."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1"
+   ],
+   "we can": "Since we have no formula for a limit function $f$, we cannot plug $f$ into Definition 6.2.3 directly. Instead, just as with Cauchy sequences of real numbers, we can compare two terms $f_n(x)$ and $f_m(x)$ directly with each other by stringing together our consecutive step bounds."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": "I1",
+   "work": "Use the triangle inequality and $|f_{k+1}(x) - f_k(x)| \\le \\frac{1}{2^{k+1}}$ on concrete index pairs $(m, n)$:\n- For $m = 3, n = 6$:\n  $|f_6(x) - f_3(x)| \\le |f_6(x) - f_5(x)| + |f_5(x) - f_4(x)| + |f_4(x) - f_3(x)| \\le \\frac{1}{64} + \\frac{1}{32} + \\frac{1}{16} = \\frac{7}{64} < \\frac{8}{64} = \\frac{1}{8} = \\frac{1}{2^3}$.\n- For $m = 5, n = 10$:\n  $|f_{10}(x) - f_5(x)| \\le \\frac{1}{1024} + \\frac{1}{512} + \\frac{1}{256} + \\frac{1}{128} + \\frac{1}{64} = \\frac{31}{1024} < \\frac{32}{1024} = \\frac{1}{32} = \\frac{1}{2^5}$.\n- Suppose we want $|f_n(x) - f_m(x)| < 0.01$ for every $x \\in \\mathbb{R}$: since $\\frac{1}{2^7} = \\frac{1}{128} \\approx 0.00781 < 0.01$, choosing $N = 7$ makes $|f_n(x) - f_m(x)| < 0.01$ for all $m, n \\ge 7$ and all $x \\in \\mathbb{R}$ at once.",
+   "why": "To see how far apart any two late functions $f_m$ and $f_n$ can drift when we jump across many steps at once."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R3"
+   ],
+   "see": "For any $n > m$, the total distance $|f_n(x) - f_m(x)|$ is strictly less than $\\frac{1}{2^m}$ no matter how large $n$ is, and we can force $|f_n(x) - f_m(x)|$ below any target tolerance (like $0.01$ with $N = 7$) using a single $N$ that does not depend on $x$.",
+   "why": "Adding geometric powers $\\frac{1}{2^{m+1}} + \\frac{1}{2^{m+2}} + \\dots$ can never reach $\\frac{1}{2^m}$ and none of those bounds mention $x$; if the step bounds did not sum to a finite tail or depended on $x$, two distant terms could still drift apart or require larger $N$ at different $x$."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "For all $n > m \\ge 0$ and all $x \\in \\mathbb{R}$, by the triangle inequality and the geometric series sum, $|f_n(x) - f_m(x)| \\le \\sum_{k=m}^{n-1} |f_{k+1}(x) - f_k(x)| \\le \\sum_{k=m}^{n-1} \\frac{1}{2^{k+1}} < \\sum_{k=m}^{\\infty} \\frac{1}{2^{k+1}} = \\frac{1}{2^m}$. By symmetry (and trivially when $m = n$), for every $\\epsilon > 0$, choosing $N \\in \\mathbb{N}$ such that $\\frac{1}{2^N} < \\epsilon$ guarantees $|f_n(x) - f_m(x)| < \\epsilon$ whenever $m, n \\ge N$ and $x \\in \\mathbb{R}$."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C2"
+   ],
+   "we can": "Notice that the condition we just verified for $(f_n)$—for every $\\epsilon > 0$, there exists a single $N \\in \\mathbb{N}$ such that $|f_n(x) - f_m(x)| < \\epsilon$ for all $m, n \\ge N$ and all $x \\in A$—never mentions a limit function. Let's test on familiar examples whether this 'uniform Cauchy' condition is both necessary and sufficient for uniform convergence on an arbitrary set $A \\subseteq \\mathbb{R}$."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": "I2",
+   "work": "Test a sequence we already know converges uniformly: $g_n(x) = \\frac{1}{n(1+x^2)} \\to 0$ uniformly on $\\mathbb{R}$.\nSuppose we want $|g_n(x) - g_m(x)| < 0.1$ for all $x \\in \\mathbb{R}$.\nUsing Definition 6.2.3 with half the tolerance ($\\frac{0.1}{2} = 0.05$), pick $N = 21$ so that for every $k \\ge 21$ and every $x \\in \\mathbb{R}$, $|g_k(x) - 0| \\le \\frac{1}{21} \\approx 0.0476 < 0.05$—every graph from $g_{21}$ onward stays inside the $\\pm 0.05$ strip around $g(x) = 0$.\nCheck pairs with $m, n \\ge 21$:\n- At $x = 0$: $g_{21}(0) \\approx 0.0476$, $g_{100}(0) = 0.01$, so $|g_{21}(0) - g_{100}(0)| \\approx 0.0376 < 0.05 + 0.05 = 0.1$.\n- At $x = 2$: $g_{21}(2) = \\frac{1}{105} \\approx 0.0095$, $g_{100}(2) = 0.002$, so $|g_{21}(2) - g_{100}(2)| \\approx 0.0075 < 0.1$.",
+   "why": "To see how the uniform $\\epsilon$-strip around a limit function automatically forces any two late terms of the sequence to stay uniformly close to each other."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": "I2",
+   "work": "Now test a sequence that converges pointwise but NOT uniformly: $h_n(x) = x^n$ on $[0, 1]$.\nFor each individual $x \\in [0, 1]$, $(x^n)$ converges, so it is a Cauchy sequence of real numbers. Can we find a single $N$ making $|h_n(x) - h_m(x)| < 0.2$ for ALL $x \\in [0, 1]$?\nTest $m = N$ and $n = 2N$ at $x = (0.5)^{1/N} \\in [0, 1]$:\n- If $N = 10$: $x = 0.5^{1/10} \\approx 0.9330$, giving $h_{10}(x) = 0.5$, $h_{20}(x) = 0.25$, so $|h_{20}(x) - h_{10}(x)| = 0.25 \\ge 0.2$.\n- If $N = 100$: $x = 0.5^{1/100} \\approx 0.9931$, giving $h_{100}(x) = 0.5$, $h_{200}(x) = 0.25$, so $|h_{200}(x) - h_{100}(x)| = 0.25 \\ge 0.2$.\nNo single $N$ works across all of $[0, 1]$.",
+   "why": "To confirm that the $x$-independence of $N$ in the uniform Cauchy condition genuinely rules out merely pointwise convergence."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R4",
+    "R5"
+   ],
+   "see": "In a uniformly convergent sequence, placing all late functions inside the $(\\epsilon/2)$-strip around $f$ forces every pair $f_n, f_m$ to stay within $\\epsilon/2 + \\epsilon/2 = \\epsilon$ of each other for all $x$ at once, whereas for $x^n$ on $[0, 1]$ we can always slide $x$ closer to $1$ to keep $|h_{2N}(x) - h_N(x)| = 0.25$.",
+   "why": "Two graphs that both stay within $\\epsilon/2$ of the same limit graph $f$ everywhere cannot be more than $\\epsilon$ apart anywhere by the triangle inequality, whereas if convergence is not uniform, slow spots let late terms stay far apart for arbitrarily large $N$."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "Necessity ('only if'): Suppose $(f_n)$ converges uniformly on $A \\subseteq \\mathbb{R}$ to a function $f$. Given $\\epsilon > 0$, by Definition 6.2.3 there exists $N \\in \\mathbb{N}$ (independent of $x$) such that $|f_k(x) - f(x)| < \\frac{\\epsilon}{2}$ for all $k \\ge N$ and all $x \\in A$. Then for all $m, n \\ge N$ and all $x \\in A$, $|f_n(x) - f_m(x)| \\le |f_n(x) - f(x)| + |f(x) - f_m(x)| < \\frac{\\epsilon}{2} + \\frac{\\epsilon}{2} = \\epsilon$."
+  },
+  {
+   "id": "I3",
+   "kind": "idea",
+   "from": [
+    "C3"
+   ],
+   "we can": "Now we need the converse: assuming only that $(f_n)$ satisfies the uniform Cauchy condition on $A$, how do we prove it converges uniformly when no limit function $f$ is handed to us? First, we should construct a candidate limit $f(x)$ by freezing $x$ one point at a time."
+  },
+  {
+   "id": "R6",
+   "kind": "rough",
+   "from": "I3",
+   "work": "Go back to our uniformly Cauchy sequence $f_{n+1}(x) = \\frac{1}{2}\\sin(x + f_n(x))$ and freeze one $x$ at a time:\n- Freeze $x = 1$: the values $0,\\; 0.42074,\\; 0.49438,\\; 0.49854,\\; 0.49870,\\; \\dots$ satisfy $|f_n(1) - f_m(1)| < \\frac{1}{2^m}$ for $n > m$. That makes $(f_n(1))$ an ordinary Cauchy sequence of real numbers, so by completeness of $\\mathbb{R}$ it converges to a specific real number—call it $f(1) \\approx 0.49870$.\n- Freeze $x = 3$: the values $0,\\; 0.07056,\\; 0.03549,\\; 0.05295,\\; 0.04426,\\; \\dots$ also form an ordinary Cauchy sequence of real numbers, so they converge to a real number—call it $f(3) \\approx 0.04715$.\nThe same thing happens at any frozen $x \\in A$ for any uniformly Cauchy sequence of functions.",
+   "why": "To see how a candidate limit function $f$ emerges automatically from the completeness of $\\mathbb{R}$ when we examine one input $x$ at a time."
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "from": [
+    "R6"
+   ],
+   "see": "Freezing any single $x \\in A$ turns a uniformly Cauchy sequence of functions into a plain Cauchy sequence of real numbers $(f_n(x))$, which must converge to a real number that we can take as $f(x)$.",
+   "why": "Because the uniform Cauchy inequality holds for all $x \\in A$, it certainly holds at each fixed $x$, and every Cauchy sequence of real numbers has a limit in $\\mathbb{R}$—otherwise $\\mathbb{R}$ would be incomplete."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O4"
+   ],
+   "so": "Suppose $(f_n)$ satisfies the uniform Cauchy condition on $A \\subseteq \\mathbb{R}$. Then for each fixed $x \\in A$, the numerical sequence $(f_n(x))$ is Cauchy in $\\mathbb{R}$. By the Cauchy Criterion for sequences of real numbers, $\\lim_{n \\to \\infty} f_n(x)$ exists in $\\mathbb{R}$ for every $x \\in A$. Defining $f(x) = \\lim_{n \\to \\infty} f_n(x)$ produces a function $f : A \\to \\mathbb{R}$ to which $(f_n)$ converges pointwise."
+  },
+  {
+   "id": "I4",
+   "kind": "idea",
+   "from": [
+    "C4"
+   ],
+   "we can": "Now we have our candidate limit $f$, and we want to upgrade pointwise convergence to uniform convergence. In the uniform Cauchy inequality $|f_n(x) - f_m(x)| < \\text{tolerance}$, we can hold $n \\ge N$ and $x \\in A$ fixed and let $m \\to \\infty$ so that $f_m(x)$ becomes $f(x)$—being careful to check what happens to the strict inequality when we take a limit."
+  },
+  {
+   "id": "R7",
+   "kind": "rough",
+   "from": "I4",
+   "work": "Test taking a limit inside a strict inequality with concrete numbers.\nSuppose we have $a = 0$ and $b_m = 0.1 - \\frac{1}{10m}$ for $m \\ge 1$:\n- For $m = 10$: $|a - b_{10}| = 0.09 < 0.1$.\n- For $m = 100$: $|a - b_{100}| = 0.099 < 0.1$.\n- Every term satisfies $|a - b_m| < 0.1$, yet $\\lim_{m \\to \\infty} b_m = 0.1$, where $|a - 0.1| = 0.1$ (only $\\le 0.1$, NOT strictly $< 0.1$!).\n\nNow adjust the starting tolerance to half, $0.05$: if for a single $x$-independent $N$ we have $|f_n(x) - f_m(x)| < 0.05$ for all $m, n \\ge N$ and all $x \\in A$, then holding any $n \\ge N$ and $x \\in A$ fixed and letting $m \\to \\infty$ gives $|f_n(x) - f(x)| \\le 0.05 < 0.1$. Notice $N$ never changed—it still does not depend on $x$.",
+   "why": "To check whether letting $m \\to \\infty$ preserves the strict inequality $< \\epsilon$ and whether the original $x$-independent $N$ survives the limit."
+  },
+  {
+   "id": "O5",
+   "kind": "observation",
+   "from": [
+    "R7"
+   ],
+   "see": "Taking the limit as $m \\to \\infty$ can turn a strict bound $<$ into equality $\\le$, so starting with $\\epsilon/2$ instead of $\\epsilon$ ensures $|f_n(x) - f(x)| \\le \\epsilon/2 < \\epsilon$ while preserving the exact same $x$-independent $N$.",
+   "why": "A sequence lying strictly inside an interval can converge to its boundary point (never beyond it), so building in a factor of $\\frac{1}{2}$ leaves room to stay strictly within $\\epsilon$, and because $N$ was chosen before fixing $x$, letting $m \\to \\infty$ cannot introduce any $x$-dependence."
+  },
+  {
+   "id": "C5",
+   "kind": "conclusion",
+   "from": [
+    "O4",
+    "O5"
+   ],
+   "so": "Sufficiency ('if'): Suppose for every $\\epsilon > 0$ there exists $N \\in \\mathbb{N}$ such that $|f_n(x) - f_m(x)| < \\epsilon$ whenever $m, n \\ge N$ and $x \\in A$. Let $f(x) = \\lim_{m \\to \\infty} f_m(x)$ on $A$ (from C4). Given $\\epsilon > 0$, choose $N \\in \\mathbb{N}$ (independent of $x$) such that $|f_n(x) - f_m(x)| < \\frac{\\epsilon}{2}$ for all $m, n \\ge N$ and all $x \\in A$. Fix any $n \\ge N$ and any $x \\in A$. Since $f_m(x) \\to f(x)$ as $m \\to \\infty$, taking the limit as $m \\to \\infty$ yields $|f_n(x) - f(x)| = \\lim_{m \\to \\infty} |f_n(x) - f_m(x)| \\le \\frac{\\epsilon}{2} < \\epsilon$. Since $N$ is independent of $x$, $(f_n)$ converges uniformly to $f$ on $A$."
+  },
+  {
+   "id": "C6",
+   "kind": "conclusion",
+   "from": [
+    "O3",
+    "O4",
+    "O5"
+   ],
+   "so": "Theorem 6.2.5 (Cauchy Criterion for Uniform Convergence): A sequence of functions $(f_n)$ defined on $A \\subseteq \\mathbb{R}$ converges uniformly on $A$ if and only if for every $\\epsilon > 0$, there exists $N \\in \\mathbb{N}$ such that $|f_n(x) - f_m(x)| < \\epsilon$ whenever $m, n \\ge N$ and $x \\in A$. (Combining C3 and C5.)"
+  },
+  {
+   "id": "I5",
+   "kind": "idea",
+   "from": [
+    "C2",
+    "C6"
+   ],
+   "we can": "We now have both pieces needed to finish our original problem: we can apply Theorem 6.2.5 to our uniformly Cauchy sequence $(f_n)$ on $\\mathbb{R}$, and verify that each $f_n$ is continuous so we can apply the Continuous Limit Theorem (Theorem 6.2.6) to conclude the limit $f$ is continuous."
+  },
+  {
+   "id": "R8",
+   "kind": "rough",
+   "from": "I5",
+   "work": "Check continuity of the first few terms of our sequence on $\\mathbb{R}$:\n- $f_0(x) = 0$: constant function, continuous on $\\mathbb{R}$.\n- $f_1(x) = \\frac{1}{2}\\sin(x)$: scalar multiple of $\\sin$, continuous on $\\mathbb{R}$.\n- $f_2(x) = \\frac{1}{2}\\sin\\bigl(x + f_1(x)\\bigr)$: $x + f_1(x)$ is a sum of continuous functions, composed with $\\sin$ and multiplied by $\\frac{1}{2}$, hence continuous on $\\mathbb{R}$.\n- $f_3(x) = \\frac{1}{2}\\sin\\bigl(x + f_2(x)\\bigr)$: same construction from $f_2$, hence continuous on $\\mathbb{R}$.\n\nMeanwhile, check Theorem 6.2.5 on $(f_n)$ for a concrete tolerance like $\\epsilon = 0.001$: taking $N = 10$ gives $\\frac{1}{2^{10}} = \\frac{1}{1024} < 0.001$, so $|f_n(x) - f_m(x)| < 0.001$ for all $m, n \\ge 10$ and all $x \\in \\mathbb{R}$ simultaneously.",
+   "why": "To verify every hypothesis of Theorem 6.2.5 and the Continuous Limit Theorem (Theorem 6.2.6) on our recursive sequence."
+  },
+  {
+   "id": "O6",
+   "kind": "observation",
+   "from": [
+    "R8"
+   ],
+   "see": "Every term $f_n$ is built from $f_{n-1}$ solely by adding $x$, composing with $\\sin$, and scaling by $\\frac{1}{2}$—all operations that preserve continuity—while $(f_n)$ directly satisfies the uniform Cauchy condition on all of $\\mathbb{R}$.",
+   "why": "Continuity passes cleanly from each function to the next by induction, and uniform convergence prevents any sudden jump discontinuity from appearing in the limit—unlike pointwise convergence, which can turn continuous functions into discontinuous ones."
+  },
+  {
+   "id": "C7",
+   "kind": "conclusion",
+   "from": [
+    "O6"
+   ],
+   "so": "Each function $f_n$ is continuous on $\\mathbb{R}$ by induction on $n$: the base case $f_0(x) = 0$ is continuous on $\\mathbb{R}$, and if $f_n$ is continuous on $\\mathbb{R}$, then $x \\mapsto x + f_n(x)$ is continuous on $\\mathbb{R}$, so $f_{n+1}(x) = \\frac{1}{2}\\sin(x + f_n(x))$ is continuous on $\\mathbb{R}$ as a scalar multiple of a composition of continuous functions."
+  },
+  {
+   "id": "C8",
+   "kind": "conclusion",
+   "from": [
+    "O2",
+    "O6"
+   ],
+   "so": "By C2, $(f_n)$ satisfies the uniform Cauchy condition on $\\mathbb{R}$, so by the Cauchy Criterion for Uniform Convergence (Theorem 6.2.5, proved in C6), $(f_n)$ converges uniformly on $\\mathbb{R}$ to some limit function $f : \\mathbb{R} \\to \\mathbb{R}$ without needing an explicit formula for $f$. Since every $f_n$ is continuous on $\\mathbb{R}$ (C7), the Continuous Limit Theorem (Theorem 6.2.6) implies that $f$ is continuous on $\\mathbb{R}$."
+  }
+ ],
+ "prompt": "L2",
+ "shape_problems": []
+}

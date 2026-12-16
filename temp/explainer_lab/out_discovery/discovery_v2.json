@@ -1,0 +1,184 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Simulate Example 1's full array `(2,0), (1,1), (3,0), (5,1)` second by second, tracking both the raw array and the compressed blocks:\n- $t=0$: `[0,0, 1, 0,0,0, 1,1,1,1,1]` -> `(2,0), (1,1), (3,0), (5,1)`\n- $t=1$: delete the first element of each run -> `[0, 0,0, 1,1,1,1]` -> `(1,0), (0,1), (2,0), (4,1)` -> `(1,0)` and `(2,0)` merge into `(3,0)`, giving `(3,0), (4,1)`\n- $t=2$: `[0,0, 1,1,1]` -> `(2,0), (3,1)`\n- $t=3$: `[0, 1,1]` -> `(1,0), (2,1)`\n- $t=4$: `[1]` -> `(1,1)`\n- $t=5$: `[]` (empty, strength = 5).",
+   "why": "Let's simulate the first example to see how the cosmic ray deletions act on the compressed blocks."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Simulate Example 2's prefix of length 4: `(4,6), (1,3), (4,6), (4,0)`:\n- $t=0$: `(4,6), (1,3), (4,6), (4,0)`\n- $t=1$: each block loses 1 -> `(3,6), (0,3), (3,6), (3,0)` -> the two `6`-blocks touch and merge -> `(6,6), (3,0)`\n- $t=2$: `(5,6), (2,0)`\n- $t=3$: `(4,6), (1,0)`\n- $t=4$: `(3,6)`\n- $t=5$: `(2,6)` -> $t=6$: `(1,6)` -> $t=7$: empty (strength = 7).",
+   "why": "Try a second example with different numbers to confirm how blocks shrink and merge."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1",
+    "R2"
+   ],
+   "see": "Every second, every currently surviving block simply loses 1 from its length, and whenever a block reaches length 0 and disappears—like `(1,1)` in R1 or `(1,3)` in R2—its two neighbors merge into one block if they share the same value.",
+   "why": "Deleting index 1 and every element different from the one before it deletes the leftmost element of each maximal block of equal values; if a block didn't lose its leftmost element, it would have to match the block before it and would already be part of that block."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "We can view the process directly on compressed blocks $(a, b)$: each second every remaining block decreases its length $a$ by $1$, blocks with $a = 0$ are removed, and any newly adjacent blocks with the same color $b$ merge by summing their remaining lengths."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Compare all 4 prefixes of Example 1 side by side, tagging each element by which input block it came from (`0_1` from block 1, `1_2` from block 2, `0_3` from block 3, `1_4` from block 4):\n- Prefix 1: `[0_1, 0_1]` -> `[0_1]` -> `[]`\n  Death times: block 1 dies at $t=1, 2$ (strength = 2).\n- Prefix 2: `[0_1, 0_1, 1_2]` -> `[0_1]` -> `[]`\n  Death times: block 1 at $t=1, 2$; block 2 at $t=1$ (strength = 2).\n- Prefix 3: `[0_1, 0_1, 1_2, 0_3, 0_3, 0_3]` -> `[0_1, 0_3, 0_3]` -> `[0_3, 0_3]` -> `[0_3]` -> `[]`\n  Death times: block 1 at $t=1, 2$; block 2 at $t=1$; block 3 at $t=1, 3, 4$ (strength = 4).\n- Prefix 4: `[0_1, 0_1, 1_2, 0_3, 0_3, 0_3, 1_4 x5]` -> `[0_1, 0_3, 0_3, 1_4 x4]` -> `[0_3, 0_3, 1_4 x3]` -> `[0_3, 1_4 x2]` -> `[1_4]` -> `[]`\n  Death times: block 1 at $t=1, 2$; block 2 at $t=1$; block 3 at $t=1, 3, 4$; block 4 at $t=1, 2, 3, 4, 5$ (strength = 5).",
+   "why": "Since the problem asks for the answer for every prefix, let's see how appending a new block changes the evolution of the earlier prefix."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R3"
+   ],
+   "see": "Appending new blocks to the right never changes when any element of the earlier prefix gets deleted: block 1 always dies at seconds 1 and 2, block 2 at second 1, and block 3 at seconds 1, 3, and 4, no matter what comes after them.",
+   "why": "Whether an element is deleted at a given second depends only on the element immediately to its left, so nothing to its right can ever alter its fate—otherwise an element would have to depend on what comes after it."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "The evolution and deletion time of every element in prefix $P_{i-1}$ is completely fixed and independent of all later blocks $j \\ge i$. Thus, the strength of prefix $P_i$ is simply $\\max(\\text{strength}(P_{i-1}), D_i)$, where $D_i$ is the time when the last element of block $i$ dies."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1",
+    "C2"
+   ],
+   "we can": "Process the blocks incrementally from left to right. When we append a new block $(a_i, b_i)$ to a fixed prefix $P_{i-1}$, we can treat $P_{i-1}$'s evolution as already known and ask what information from $P_{i-1}$ actually affects when $(a_i, b_i)$ shrinks or gets protected."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": "I1",
+   "work": "Look at what sits immediately to the left of the new block (i.e., the rightmost surviving element of the prefix $P$) at each second:\n\n**Case A:** $P = (2,0), (1,1)$ and new block $B = (3,0)$ (from R3).\n- During $[0, 1)$: rightmost of $P$ is `1` ($\\neq 0$) -> $B$ loses 1 element ($3 \\to 2$).\n- During $[1, 2)$: `(1,1)` is gone, rightmost of $P$ is `0` ($= 0$) -> $B$ is protected and loses 0 elements (stays 2)!\n- During $[2, 4)$: $P$ is empty -> $B$ loses its 2 remaining elements and dies at $t=4$.\n\n**Case B:** Prefix 6 of Example 4, $P = (10,7), (4,9), (2,2), (7,9), (2,8), (8,5)$, and new block $B = (11,7)$.\nIn $P$ alone: `(2,2)` dies at $t=2$, merging `(4,9)` (2 left) and `(7,9)` (5 left) into `(7,9)` which dies at $t=2+7=9$; `(2,8)` dies at $t=2$ while `(8,5)` lasts until $t=8$; `(10,7)` lasts until $t=10$.\nSo the rightmost surviving element of $P$ over time is:\n- $[0, 8)$: `5` (from `(8,5)`)\n- $[8, 9)$: `9` (from the merged `9`-block)\n- $[9, 10)$: `7` (from `(10,7)`)\n- $[10, \\infty)$: empty.\nNow watch $B = (11,7)$:\n- $[0, 8)$: sees `5` ($\\neq 7$) -> loses 8 elements ($11 \\to 3$).\n- $[8, 9)$: sees `9` ($\\neq 7$) -> loses 1 element ($3 \\to 2$).\n- $[9, 10)$: sees `7` ($= 7$) -> protected! Loses 0 elements (stays 2).\n- $[10, 12)$: sees empty -> loses 2 elements and dies at $t=12$ (matching Example 4's output `12`!).",
+   "why": "Let's track the rightmost surviving element of the prefix over time and see if it completely determines the new block's death time."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": "I1",
+   "work": "Test a case where a new block gets protected **twice** by the same color: $P = (10,7), (8,5), (6,7), (2,1)$ and $B = (5,7)$.\nFirst, $P$'s rightmost surviving element over time:\n- $[0, 2)$: `1` (from `(2,1)`)\n- $[2, 6)$: `7` (from `(6,7)`)\n- $[6, 8)$: `5` (from `(8,5)`)\n- $[8, 10)$: `7` (from `(10,7)`)\n- $[10, \\infty)$: empty.\nNow watch $B = (5,7)$ against this timeline:\n- $[0, 2)$: sees `1` ($\\neq 7$) -> loses 2 elements ($5 \\to 3$).\n- $[2, 6)$: sees `7` ($= 7$) -> protected for 4 seconds (stays 3).\n- $[6, 8)$: sees `5` ($\\neq 7$) -> loses 2 elements ($3 \\to 1$).\n- $[8, 10)$: sees `7` ($= 7$) -> protected for 2 seconds (stays 1).\n- $[10, 11)$: sees empty -> loses 1 element and dies at $t=11$.\nCheck by full simulation of `(10,7), (8,5), (6,7), (2,1), (5,7)`:\n- $t=2$: `(8,7), (6,5), (4,7), (0,1), (3,7)` -> `(8,7), (6,5), (7,7)`\n- $t=8$: `(2,7), (0,5), (1,7)` -> `(3,7)` -> dies at $8 + 3 = 11$. Exact match!",
+   "why": "Check whether the rightmost-element view still works when the new block merges with multiple earlier blocks of the same color."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R4",
+    "R5"
+   ],
+   "see": "A new block $(a, b)$ only ever cares about the color of the prefix's rightmost surviving element at each moment in time: whenever that rightmost color equals $b$, the new block is protected and loses 0 elements; whenever it is a different color (or the prefix is empty), the new block loses 1 element per second.",
+   "why": "The leftmost surviving element of the new block is only compared to the element immediately before it, which is always the rightmost surviving element of the prefix—nothing deeper inside the prefix can interact with the new block while something to its right is still alive."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "All information needed from a prefix $P$ to process future blocks is its **rightmost timeline**: a partition of $[0, M)$ into consecutive time intervals $[0, d_1), [d_1, d_2), \\dots, [d_{k-1}, d_k)$ with $0 < d_1 < d_2 < \\dots < d_k = M$, where during $[d_{j-1}, d_j)$ the rightmost surviving element of $P$ has color $c_j$ (and $P$ is empty for $t \\ge M$)."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C3"
+   ],
+   "we can": "Maintain this rightmost timeline incrementally as we append blocks one by one: after finding the new block's death time $D$, update the timeline to reflect the new rightmost element of $P + (a, b)$ over time."
+  },
+  {
+   "id": "R6",
+   "kind": "rough",
+   "from": "I2",
+   "work": "Trace how the rightmost timeline updates across the first 7 blocks of Example 4:\n1. Add `(10,7)`: dies at 10 -> `[0..10: 7]`\n2. Add `(4,9)`: dies at 4 -> covers `[0..4)`, leaving `[4..10)` untouched -> `[0..4: 9], [4..10: 7]`\n3. Add `(2,2)`: dies at 2 -> covers `[0..2)` -> `[0..2: 2], [2..4: 9], [4..10: 7]`\n4. Add `(7,9)`: loses 2 on `[0..2)`, protected on `[2..4)`, loses 5 on `[4..9)`, dies at 9 -> covers `[0..9)`, wiping out `[0..2: 2]` and `[2..4: 9]` -> `[0..9: 9], [9..10: 7]`\n5. Add `(2,8)`: dies at 2 -> `[0..2: 8], [2..9: 9], [9..10: 7]`\n6. Add `(8,5)`: loses 2 on `[0..2)`, loses 6 on `[2..8)`, dies at 8 -> wipes out `[0..2: 8]` -> `[0..8: 5], [8..9: 9], [9..10: 7]`\n7. Add `(11,7)`: loses 8 on `[0..8)`, loses 1 on `[8..9)`, protected on `[9..10)`, dies at 12 -> wipes out everything -> `[0..12: 7]`.",
+   "why": "Watch how appending a block changes the timeline intervals so we can pick the right data structure."
+  },
+  {
+   "id": "R7",
+   "kind": "rough",
+   "from": "I2",
+   "work": "Check the boundary case where the new block dies at the exact moment an interval ends:\n\n**Case A:** Timeline `[0..3: 1], [3..10: 9], [10..20: 7]`, add `(3,7)`.\n- On `[0..3)`, sees `1` ($\\neq 7$), loses 3 elements and dies at $t=3$.\n- Covers `[0..3)` with `7`, completely replacing `[0..3: 1]`.\n- New timeline: `[0..3: 7], [3..10: 9], [10..20: 7]`.\n\n**Case B:** Timeline `[0..3: 1], [3..10: 7], [10..20: 5]`, add `(3,7)`.\n- On `[0..3)`, sees `1` ($\\neq 7$), loses 3 elements and dies at $t=3$.\n- Covers `[0..3)` with `7`, and `[3..10)` ALREADY has color `7`, so they coalesce into a single interval `[0..10: 7]`!\n- New timeline: `[0..10: 7], [10..20: 5]`.",
+   "why": "Make sure we don't miss any edge case when the new block's death time ties with an existing interval endpoint."
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "from": [
+    "R6",
+    "R7"
+   ],
+   "see": "When a new block $(a, b)$ dies at time $D$, it sits to the right of the entire prefix throughout $[0, D)$, so it wipes out every timeline interval ending at or before $D$ (and merges with the next interval if that interval also has color $b$), replaces all of $[0, D)$ with one interval of color $b$, and leaves every later interval completely unchanged.",
+   "why": "While the new block is still alive, it is the rightmost block in the array, so no earlier block that dies at or before time $D$ can ever become the rightmost block for future blocks—if it could, a dead block would somehow appear to the right of a surviving one."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O4"
+   ],
+   "so": "We can store the rightmost timeline on a **stack** of pairs $(c, d)$ (color $c$ and death time $d$), ordered with the earliest interval at the top and strictly increasing death times $d_1 < d_2 < \\dots < d_k$ from top to bottom (with adjacent colors distinct). Every update only pops a prefix of intervals from the top of the stack and pushes a single new pair $(b, D)$ onto the top; the bottom of the stack always holds $d_k$, the strength of the current prefix."
+  },
+  {
+   "id": "I3",
+   "kind": "idea",
+   "from": [
+    "C4"
+   ],
+   "we can": "Compute the new block's death time $D$ and pop the shadowed/merged intervals in the exact same loop from the top of the stack, tracking the current time $cur\\_t$ and the block's projected death time $D$ as we walk through the stack."
+  },
+  {
+   "id": "R8",
+   "kind": "rough",
+   "from": "I3",
+   "work": "Trace `cur_t` (initially `0`, the end of the last popped interval) and `D` (initially `a`, the projected death time assuming no further protection) on two tricky cases:\n\n**Case 1 (from R5):** Stack top-to-bottom `(1, 2), (7, 6), (5, 8), (7, 10)`, add `(5, 7)`. Start: `cur_t = 0, D = 5`.\n- Top `(1, 2)`: color `1 != 7`, `d = 2 <= D = 5`. We shrink from `5` to `3` over `[0, 2)`, so projected death `2 + 3 = 5` stays `D = 5`. Pop `(1, 2)`, set `cur_t = 2`.\n- Top `(7, 6)`: color `7 == 7`! Even though `D = 5 < 6`, at `cur_t = 2` we still have `5 - 2 = 3` elements left. Protected on `[2, 6)` for `6 - 2 = 4` seconds -> `D = 5 + (6 - 2) = 9`! Pop `(7, 6)`, set `cur_t = 6`.\n- Top `(5, 8)`: color `5 != 7`, `d = 8 <= D = 9`. `D` stays `9`. Pop `(5, 8)`, set `cur_t = 8`.\n- Top `(7, 10)`: color `7 == 7`! Protected on `[8, 10)` for `10 - 8 = 2` seconds -> `D = 9 + (10 - 8) = 11`! Pop `(7, 10)`, set `cur_t = 10`.\n- Stack empty -> push `(7, 11)`.\n\n**Case 2 (from R7 Case B):** Stack top-to-bottom `(1, 3), (7, 10), (5, 20)`, add `(3, 7)`. Start: `cur_t = 0, D = 3`.\n- Top `(1, 3)`: color `1 != 7`, `d = 3 <= D = 3`. Pop `(1, 3)`, set `cur_t = 3`, `D = 3` (`0` elements left).\n- Top `(7, 10)`: color `7 == 7`! Applying the exact same update `D = 3 + (10 - 3) = 10`, pop `(7, 10)`, set `cur_t = 10`.\n- Top `(5, 20)`: color `5 != 7`, `d = 20 > D = 10` -> stop!\n- Push `(7, 10)`. Stack top-to-bottom: `(7, 10), (5, 20)`.",
+   "why": "Work out the exact update arithmetic for both different-color and same-color intervals, including the zero-remaining-elements tie case."
+  },
+  {
+   "id": "O5",
+   "kind": "observation",
+   "from": [
+    "R8"
+   ],
+   "see": "Starting from $cur\\_t = 0$ and $D = a$, inspecting the top stack element $(c, d)$ obeys two simple rules: if $c \\neq b$ and $d \\le D$, we pop it and set $cur\\_t = d$ without changing $D$; if $c = b$, we always pop it, update $D \\leftarrow D + d - cur\\_t$, and set $cur\\_t = d$; and if $c \\neq b$ and $d > D$, we stop immediately and push $(b, D)$.",
+   "why": "During a different-color interval the block shrinks at 1 per second just as $D$ already expected, whereas a same-color interval delays the end of color $b$ by its full duration $d - cur\\_t$ (whether by protecting surviving elements or coalescing when $D = cur\\_t$)—if we didn't stop when $c \\neq b$ and $d > D$, an already-dead block would keep popping intervals it never reaches."
+  },
+  {
+   "id": "C5",
+   "kind": "conclusion",
+   "from": [
+    "O5"
+   ],
+   "so": "Algorithm for each block $(a_i, b_i)$ ($i = 1, \\dots, n$): set $D = a_i$ and $cur\\_t = 0$. While the stack is non-empty, inspect its top $(c, d)$: (1) if $c = b_i$, merge by setting $D \\leftarrow D + d - cur\\_t$ (the $x + z - y$ merge formula with $x = d$, $z = D$, and $y = cur\\_t$), set $cur\\_t \\leftarrow d$, and pop; (2) else if $d \\le D$, set $cur\\_t \\leftarrow d$ and pop; (3) else break. Finally push $(b_i, D)$ onto the stack. Since stack death times remain strictly increasing from top to bottom, the strength of prefix $i$ is simply the death time $d$ at the bottom of the stack."
+  },
+  {
+   "id": "C6",
+   "kind": "conclusion",
+   "from": [
+    "O4",
+    "O5"
+   ],
+   "so": "Each of the $n$ input blocks is pushed onto the stack once, and every iteration of the inner loop either pops one element from the stack or terminates the loop. Therefore, the total number of pushes and pops across the entire test case is at most $2n$, giving $O(n)$ time and $O(n)$ memory."
+  }
+ ],
+ "prompt": "discovery_v2",
+ "shape_problems": []
+}

@@ -1,0 +1,181 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Plug $x = 1, i, -1, -i$ into $P(x) = a_0 + a_1 x + a_2 x^2 + a_3 x^3$ to write out the four given equations:\n\n- $y_0 = 1\\cdot a_0 + 1\\cdot a_1 + 1\\cdot a_2 + 1\\cdot a_3 = 10$\n- $y_1 = 1\\cdot a_0 + i\\cdot a_1 + (-1)\\cdot a_2 + (-i)\\cdot a_3 = -2 - 2i$\n- $y_2 = 1\\cdot a_0 + (-1)\\cdot a_1 + 1\\cdot a_2 + (-1)\\cdot a_3 = -2$\n- $y_3 = 1\\cdot a_0 + (-i)\\cdot a_1 + (-1)\\cdot a_2 + i\\cdot a_3 = -2 + 2i$\n\nIn matrix form, $y = V_4 a$ where\n\n$$V_4 = \\begin{pmatrix} 1 & 1 & 1 & 1 \\\\ 1 & i & -1 & -i \\\\ 1 & -1 & 1 & -1 \\\\ 1 & -i & -1 & i \\end{pmatrix}, \\qquad V_4 \\begin{pmatrix} a_0 \\\\ a_1 \\\\ a_2 \\\\ a_3 \\end{pmatrix} = \\begin{pmatrix} 10 \\\\ -2 - 2i \\\\ -2 \\\\ -2 + 2i \\end{pmatrix}.$$\n\nNotice how symmetric the signs look, so let's add all four equations together column by column:\n\n- $a_0$ column: $(1 + 1 + 1 + 1) a_0 = 4 a_0$\n- $a_1$ column: $(1 + i - 1 - i) a_1 = 0$\n- $a_2$ column: $(1 - 1 + 1 - 1) a_2 = 0$\n- $a_3$ column: $(1 - i - 1 + i) a_3 = 0$\n\nOn the right-hand side:\n$$10 + (-2 - 2i) + (-2) + (-2 + 2i) = (10 - 2 - 2 - 2) + (-2 + 2)i = 4.$$\nSo $4a_0 = 4$, giving $a_0 = 1$.",
+   "why": "Before searching for a general fast algorithm, let's write down the concrete $n = 4$ equations from the problem and see what happens if we try to solve for $a_0$ directly by adding them."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1"
+   ],
+   "see": "Writing out the evaluations puts the powers $i^{kj}$ into a symmetric matrix $V_4$ acting linearly on the coefficient vector $a$, and simply adding all four rows wipes out $a_1, a_2, a_3$ completely, leaving $4a_0 = y_0 + y_1 + y_2 + y_3$.",
+   "why": "Column $0$ consists entirely of $1$s so adding the four rows piles $a_0$ up to $4a_0$, whereas the powers of $i$ in every other column sit symmetrically around the origin and cancel out; if the evaluation points weren't balanced around $0$, the other $a_j$'s would survive and remain tangled with $a_0$."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "For any $n$, evaluating $P(x) = \\sum_{j=0}^{n-1} a_j x^j$ at the $n$-th roots of unity is the linear map $y = V_n a$, where $V_n$ is the $n \\times n$ symmetric Vandermonde matrix with entries $(V_n)_{k,j} = \\omega_n^{kj} = \\omega_n^{jk}$ ($0 \\le k, j \\le n - 1$, so $V_n^T = V_n$). Because the $n$ roots of unity are distinct, every evaluation vector $y$ determines a unique degree-$(<n)$ polynomial, so $V_n$ is invertible and interpolation (IDFT) is precisely $a = V_n^{-1} y$."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "Multiplying the four rows of $V_4 a = y$ by the weight vector $(1, 1, 1, 1)$ and summing isolates $a_0 = \\frac{1}{4}(y_0 + y_1 + y_2 + y_3)$ because those weights leave column $0$ equal to $(1, 1, 1, 1)$ (summing to $4$) while summing every other column to $0$."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1",
+    "C2"
+   ],
+   "we can": "To find the remaining rows of $V_4^{-1}$ and isolate $a_1, a_2, a_3$, we can copy what worked for $a_0$: force our target column $j$ to become $(1, 1, 1, 1)$ by weighting each equation by the multiplicative inverse (equivalently, complex conjugate, since the entries lie on the unit circle) of column $j$'s entry, and check whether all the other columns still cancel out to $0$."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": [
+    "I1"
+   ],
+   "work": "Target column $1$ of $V_4$, which is $(1, i, -1, -i)$. Its entrywise reciprocals (complex conjugates) are $(1, -i, -1, i)$, since $1(1) = 1$, $(-i)(i) = 1$, $(-1)(-1) = 1$, and $i(-i) = 1$.\n\nMultiply equations $0, 1, 2, 3$ by $1, -i, -1, i$ and sum each column:\n\n- $a_0$ column: $1(1) + (-i)(1) + (-1)(1) + i(1) = 1 - i - 1 + i = 0$\n- $a_1$ column: $1(1) + (-i)(i) + (-1)(-1) + i(-i) = 1 + 1 + 1 + 1 = 4$\n- $a_2$ column: $1(1) + (-i)(-1) + (-1)(1) + i(-1) = 1 + i - 1 - i = 0$\n- $a_3$ column: $1(1) + (-i)(-i) + (-1)(-1) + i(i) = 1 - 1 + 1 - 1 = 0$\n\nNow take the same weighted sum of $y = (10, -2 - 2i, -2, -2 + 2i)$:\n- $1(10) = 10$\n- $(-i)(-2 - 2i) = 2i + 2i^2 = -2 + 2i$\n- $(-1)(-2) = 2$\n- $i(-2 + 2i) = -2i + 2i^2 = -2 - 2i$\n\nAdding these gives $10 + (-2 + 2i) + 2 + (-2 - 2i) = 8$, so $4a_1 = 8 \\implies a_1 = 2$.",
+   "why": "Let's test the conjugate-weighting trick on column $1$ of $V_4$ to see if it cleanly isolates $a_1$."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": [
+    "I1"
+   ],
+   "work": "Try the same conjugate weights on columns $2$ and $3$ of $V_4$.\n\n**Isolating $a_2$**: column $2$ is $(1, -1, 1, -1)$, whose conjugates are $(1, -1, 1, -1)$.\n- $a_0$ column: $1(1) + (-1)(1) + 1(1) + (-1)(1) = 0$\n- $a_1$ column: $1(1) + (-1)(i) + 1(-1) + (-1)(-i) = 1 - i - 1 + i = 0$\n- $a_2$ column: $1(1) + (-1)(-1) + 1(1) + (-1)(-1) = 4$\n- $a_3$ column: $1(1) + (-1)(-i) + 1(-1) + (-1)(i) = 1 + i - 1 - i = 0$\n\nWeighted sum of $y$: $1(10) + (-1)(-2 - 2i) + 1(-2) + (-1)(-2 + 2i) = 10 + (2 + 2i) - 2 + (2 - 2i) = 12$, so $a_2 = 12 / 4 = 3$.\n\n**Isolating $a_3$**: column $3$ is $(1, -i, -1, i)$, whose conjugates are $(1, i, -1, -i)$.\n- $a_0$ column: $1(1) + i(1) + (-1)(1) + (-i)(1) = 0$\n- $a_1$ column: $1(1) + i(i) + (-1)(-1) + (-i)(-i) = 1 - 1 + 1 - 1 = 0$\n- $a_2$ column: $1(1) + i(-1) + (-1)(1) + (-i)(-1) = 1 - i - 1 + i = 0$\n- $a_3$ column: $1(1) + i(-i) + (-1)(-1) + (-i)(i) = 4$\n\nWeighted sum of $y$: $1(10) + i(-2 - 2i) + (-1)(-2) + (-i)(-2 + 2i) = 10 + (2 - 2i) + 2 + (2 + 2i) = 16$, so $a_3 = 16 / 4 = 4$.\n\nThis recovers $P(x) = 1 + 2x + 3x^2 + 4x^3$. Stacking all four weight vectors into a matrix gives the entrywise conjugate $\\overline{V_4}$:\n\n$$\\overline{V_4} = \\begin{pmatrix} 1 & 1 & 1 & 1 \\\\ 1 & -i & -1 & i \\\\ 1 & -1 & 1 & -1 \\\\ 1 & i & -1 & -i \\end{pmatrix}, \\qquad \\overline{V_4} V_4 = V_4 \\overline{V_4} = \\begin{pmatrix} 4 & 0 & 0 & 0 \\\\ 0 & 4 & 0 & 0 \\\\ 0 & 0 & 4 & 0 \\\\ 0 & 0 & 0 & 4 \\end{pmatrix} = 4 I_4.$$",
+   "why": "Let's test columns $2$ and $3$ to recover the rest of the polynomial and stack all four weight vectors into one matrix."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R1",
+    "R2",
+    "R3"
+   ],
+   "see": "Multiplying $V_4$ by its entrywise complex conjugate $\\overline{V_4}$ produces $4$ on every diagonal entry and $0$ on every off-diagonal entry ($V_4 \\overline{V_4} = 4 I_4$), so $V_4^{-1} = \\frac{1}{4}\\overline{V_4}$ and applying $\\frac{1}{4}\\overline{V_4} y$ recovers the exact coefficients $(1, 2, 3, 4)$.",
+   "why": "Multiplying a root of unity on the unit circle by its complex conjugate cancels its angle back to $1$, while multiplying two different columns leaves a steady nonzero rotation whose steps balance around the origin; if the conjugates didn't realign the target column to $1$ or if another column accidentally realigned to $1$ too, the product matrix wouldn't be diagonal and we couldn't isolate each coefficient cleanly."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "For general $n$, defining $(\\overline{V_n})_{j,k} = \\overline{\\omega_n^{jk}} = \\omega_n^{-jk}$, entry $(j, k)$ of the product $V_n \\overline{V_n}$ is the finite geometric sum\n$$(V_n \\overline{V_n})_{j,k} = \\sum_{m=0}^{n-1} \\omega_n^{jm} \\omega_n^{-mk} = \\sum_{m=0}^{n-1} \\left(\\omega_n^{j-k}\\right)^m.$$\nFor every diagonal entry ($j = k$), the ratio is $r = \\omega_n^0 = 1$, giving $\\sum_{m=0}^{n-1} 1 = n$. Thus $V_n^{-1} = \\frac{1}{n}\\overline{V_n}$ holds for a given $n$ if and only if $\\sum_{m=0}^{n-1} r^m = 0$ for every off-diagonal ratio $r = \\omega_n^{j-k}$ with $0 \\le j, k \\le n - 1$ and $j \\neq k$."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C3"
+   ],
+   "we can": "For $n = 4$, every off-diagonal sum vanished in opposite pairs like $1 + (-1)$ and $i + (-i)$, which only exists when $n$ is even. To see why $\\sum_{m=0}^{n-1} r^m = 0$ holds for *all* $n$—even odd $n$ with no opposite pairs, or cases where $j - k$ shares a factor with $n$ or is negative—let's test $n = 3$ and $n = 6$ directly."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": [
+    "I2"
+   ],
+   "work": "Set $n = 3$, where $\\omega_3 = e^{2\\pi i / 3} = -\\frac{1}{2} + \\frac{\\sqrt{3}}{2}i$, $\\omega_3^2 = -\\frac{1}{2} - \\frac{\\sqrt{3}}{2}i$, and $\\omega_3^3 = 1$. None of these are negatives of one another.\n\nCompute the off-diagonal sum for $j = 1, k = 0$ ($r = \\omega_3$):\n$$S = 1 + \\omega_3 + \\omega_3^2 = 1 + \\left(-\\frac{1}{2} + \\frac{\\sqrt{3}}{2}i\\right) + \\left(-\\frac{1}{2} - \\frac{\\sqrt{3}}{2}i\\right) = 0.$$\n\nNow look algebraically at what happens when we multiply $S = 1 + r + r^2$ by $r$:\n$$rS = r + r^2 + r^3 = r + r^2 + 1 = S \\quad (\\text{using } r^3 = 1).$$\nRearranging gives $(r - 1)S = r^3 - 1 = 0$. Since $r = \\omega_3 \\neq 1$, we can divide by $r - 1$ (equivalently, apply the finite geometric series formula):\n$$S = \\frac{r^3 - 1}{r - 1} = \\frac{1 - 1}{\\omega_3 - 1} = 0.$$",
+   "why": "Let's test an odd case ($n = 3$) where opposite-pair cancellation is impossible, to uncover the real algebraic reason the sum vanishes."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": [
+    "I2"
+   ],
+   "work": "Set $n = 6$, where $\\omega_6 = e^{2\\pi i / 6} = \\frac{1}{2} + \\frac{\\sqrt{3}}{2}i$ and $\\omega_6^6 = 1$, and test two tricky off-diagonal pairs:\n\n1. **Shared factor ($j = 2, k = 0$):** $d = j - k = 2$ divides $6$, so $r = \\omega_6^2 = \\omega_3$ cycles back to $1$ after just $3$ steps. The $6$-term sum traces the triangle twice:\n   $$\\sum_{m=0}^{5} r^m = (1 + \\omega_3 + \\omega_3^2) + (1 + \\omega_3 + \\omega_3^2) = 0 + 0 = 0.$$\n   The geometric series formula still gives the same result directly because $r^6 = (\\omega_6^2)^6 = (\\omega_6^6)^2 = 1^2 = 1$ while $r = \\omega_6^2 \\neq 1$:\n   $$\\sum_{m=0}^{5} r^m = \\frac{r^6 - 1}{r - 1} = \\frac{1 - 1}{\\omega_6^2 - 1} = 0.$$\n\n2. **Negative difference ($j = 0, k = 2$):** $d = -2$, so $r = \\omega_6^{-2} = \\omega_3^2 \\neq 1$. Again $r^6 = (\\omega_6^6)^{-2} = 1^{-2} = 1$, giving\n   $$\\sum_{m=0}^{5} r^m = \\frac{r^6 - 1}{r - 1} = \\frac{1 - 1}{\\omega_6^{-2} - 1} = 0.$$\n\nCould the denominator $r - 1$ ever be zero for $j \\neq k$? That would need $\\omega_6^{j-k} = 1$, meaning $6$ divides $j - k$. Since $0 \\le j, k \\le 5$, we have $-5 \\le j - k \\le 5$, and the only multiple of $6$ in that interval is $0$ (i.e. $j = k$).",
+   "why": "Let's check $n = 6$ with a difference dividing $n$ and a negative difference to make sure neither edge case breaks the geometric series formula."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R4",
+    "R5"
+   ],
+   "see": "Whether $n$ is odd ($n = 3$), whether $j - k$ shares a factor with $n$ ($n = 6, d = 2$), or whether $j - k$ is negative ($n = 6, d = -2$), every off-diagonal ratio $r = \\omega_n^{j-k}$ satisfies both $r^n = 1$ and $r \\neq 1$, so the finite geometric series $\\frac{r^n - 1}{r - 1}$ always collapses to $\\frac{0}{\\text{nonzero}} = 0$.",
+   "why": "Multiplying the sum of powers by the step $r$ simply rotates the whole polygon of vectors onto itself without changing the sum, and the only point in the complex plane unchanged by a nonzero rotation is $0$; if the step $r$ were ever $1$ (meaning zero rotation), all $n$ terms would stack up to $n$ instead of canceling."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O2",
+    "O3"
+   ],
+   "so": "For every integer $n \\ge 1$ and all $0 \\le j, k \\le n - 1$, let $r = \\omega_n^{j-k}$. If $j = k$, then $r = 1$ and $(V_n \\overline{V_n})_{j,j} = \\sum_{m=0}^{n-1} 1 = n$. If $j \\neq k$, then $0 < |j - k| < n$, so $j - k$ is not a multiple of $n$ and hence $r = e^{2\\pi i (j-k)/n} \\neq 1$; meanwhile $r^n = (\\omega_n^n)^{j-k} = 1^{j-k} = 1$, giving\n$$(V_n \\overline{V_n})_{j,k} = \\sum_{m=0}^{n-1} r^m = \\frac{r^n - 1}{r - 1} = \\frac{1 - 1}{r - 1} = 0.$$\nTherefore $V_n \\overline{V_n} = n I_n$ for all $n \\ge 1$. (Because $V_n^T = V_n$, this says distinct rows of $V_n$ are orthogonal under the complex inner product with squared norm $n$, so $\\frac{1}{\\sqrt{n}} V_n$ is unitary.)"
+  },
+  {
+   "id": "C5",
+   "kind": "conclusion",
+   "from": [
+    "O2",
+    "O3"
+   ],
+   "so": "Dividing $V_n \\overline{V_n} = n I_n$ by $n$ yields the exact closed-form inverse matrix $V_n^{-1} = \\frac{1}{n} \\overline{V_n}$ for all $n \\ge 1$, with $(\\overline{V_n})_{j,k} = \\omega_n^{-jk}$. Consequently, every coefficient $a_j$ ($0 \\le j \\le n - 1$) is recovered from $y_0, \\dots, y_{n-1}$ by the explicit closed-form formula\n$$a_j = \\frac{1}{n} \\sum_{k=0}^{n-1} y_k \\, \\omega_n^{-jk}.$$"
+  },
+  {
+   "id": "I3",
+   "kind": "idea",
+   "from": [
+    "C5"
+   ],
+   "we can": "Ignoring the final division by $n$, the formula $\\sum_{k=0}^{n-1} y_k (\\omega_n^{-1})^{jk}$ has the exact same structure as a forward DFT: it evaluates the polynomial $Y(x) = \\sum_{k=0}^{n-1} y_k x^k$ at the reversed powers $1, \\omega_n^{-1}, \\omega_n^{-2}, \\dots, \\omega_n^{-(n-1)}$. Let's check whether $\\omega_n^{-1}$ still satisfies the two algebraic properties used by Cooley-Tukey (the Negation Property and the Halving Lemma) and test running the exact same recursive FFT with $\\omega_4^{-1} = -i$ on our $n = 4$ example."
+  },
+  {
+   "id": "R6",
+   "kind": "rough",
+   "from": [
+    "I3"
+   ],
+   "work": "Check the Negation Property and Halving Lemma on the reversed roots $(\\omega_n^{-1})^k$ for $n = 4$ and $n = 8$.\n\n**For $n = 4$**, $\\omega_4^{-1} = e^{-2\\pi i / 4} = -i$. Its powers are:\n- $k = 0$: $(-i)^0 = 1$, $\\quad k = 2$: $(-i)^2 = -1 = -(-i)^0$\n- $k = 1$: $(-i)^1 = -i$, $\\quad k = 3$: $(-i)^3 = i = -(-i)^1$\n\nSquaring all four gives $(1, -1, 1, -1)$, covering the reversed $2$-nd roots $(\\omega_2^{-1})^k = (-1)^k$ twice.\n\n**For $n = 8$**, $\\omega_8^{-1} = e^{-2\\pi i / 8}$ steps clockwise by $45^\\circ$. Since $(\\omega_8^{-1})^4 = e^{-i\\pi} = -1$, the second half of the points ($k = 4, 5, 6, 7$) are the exact negatives of the first half ($k = 0, 1, 2, 3$):\n- $k = 0, 1, 2, 3$: $1,\\; \\omega_8^{-1},\\; -i,\\; \\omega_8^{-3}$\n- $k = 4, 5, 6, 7$: $-1,\\; -\\omega_8^{-1},\\; i,\\; -\\omega_8^{-3}$\n\nSquaring each point doubles its clockwise angle from $45^\\circ$ to $90^\\circ$:\n- $((\\omega_8^{-1})^0)^2 = 1 = (\\omega_4^{-1})^0$\n- $((\\omega_8^{-1})^1)^2 = \\omega_8^{-2} = e^{-2\\pi i / 4} = -i = (\\omega_4^{-1})^1$\n- $((\\omega_8^{-1})^2)^2 = (-i)^2 = -1 = (\\omega_4^{-1})^2$\n- $((\\omega_8^{-1})^3)^2 = \\omega_8^{-6} = i = (\\omega_4^{-1})^3$\n\nAnd $k = 4, 5, 6, 7$ produce the exact same four squares $(1, -i, -1, i)$.",
+   "why": "Let's verify on concrete powers of two ($n = 4$ and $n = 8$) that stepping clockwise with $\\omega_n^{-1}$ still gives opposite pairs and squares down to the reversed $(n/2)$-th roots."
+  },
+  {
+   "id": "R7",
+   "kind": "rough",
+   "from": [
+    "I3"
+   ],
+   "work": "Run recursive Cooley-Tukey FFT on $y = (10, -2 - 2i, -2, -2 + 2i)$ using base root $\\omega_4^{-1} = -i$, then divide by $4$.\n\nSplit into even-indexed and odd-indexed entries:\n- $Y_{\\text{even}} = (10, -2)$\n- $Y_{\\text{odd}} = (-2 - 2i, -2 + 2i)$\n\n**Size-$2$ recursive calls** (with $\\omega_2^{-1} = -1$, twiddle factor $1$):\n- $E_0 = 10 + 1(-2) = 8$, $\\quad E_1 = 10 - 1(-2) = 12$\n- $O_0 = (-2 - 2i) + 1(-2 + 2i) = -4$, $\\quad O_1 = (-2 - 2i) - 1(-2 + 2i) = -4i$\n\n**Size-$4$ combine step** (with reversed twiddle factors $(\\omega_4^{-1})^0 = 1$ and $(\\omega_4^{-1})^1 = -i$):\n- For $k = 0$: $z_0 = E_0 + 1\\cdot O_0 = 8 + (-4) = 4$, and $z_2 = E_0 - 1\\cdot O_0 = 8 - (-4) = 12$.\n- For $k = 1$: $(-i)\\cdot O_1 = (-i)(-4i) = 4i^2 = -4$, so $z_1 = E_1 + (-4) = 12 - 4 = 8$, and $z_3 = E_1 - (-4) = 12 + 4 = 16$.\n\nDivide the output $z = (4, 8, 12, 16)$ by $n = 4$:\n$$a = \\frac{1}{4}(4, 8, 12, 16) = (1, 2, 3, 4).$$",
+   "why": "Let's hand-trace Cooley-Tukey with $\\omega_4^{-1} = -i$ on the problem's actual input vector to confirm the butterflies work identically and recover $(1, 2, 3, 4)$."
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "from": [
+    "R6",
+    "R7"
+   ],
+   "see": "Replacing $\\omega_n$ by $\\omega_n^{-1}$ preserves both opposite-pair negation and squaring down to the reversed $(n/2)$-th roots, so running the exact same recursive Cooley-Tukey butterfly steps with $\\omega_4^{-1} = -i$ on $y = (10, -2-2i, -2, -2+2i)$ outputs $(4, 8, 12, 16)$, which divides by $4$ to recover $(1, 2, 3, 4)$.",
+   "why": "Stepping clockwise around the unit circle by $2\\pi/n$ is the exact mirror image of stepping counterclockwise, so going halfway around still lands on $-1$ and doubling the angle still steps around the $(n/2)$-gon; if either symmetry broke, the even-odd split would fail to recurse after one level just as it did on the real line."
+  },
+  {
+   "id": "C6",
+   "kind": "conclusion",
+   "from": [
+    "O4"
+   ],
+   "so": "For any power of two $n$, the reversed root $\\omega_n^{-1} = e^{-2\\pi i / n}$ satisfies both algebraic prerequisites of the Cooley-Tukey FFT:\n1. **Negation Property:** $(\\omega_n^{-1})^{k + n/2} = (\\omega_n^{-1})^k \\cdot (\\omega_n^{n/2})^{-1} = (\\omega_n^{-1})^k \\cdot (-1)^{-1} = -(\\omega_n^{-1})^k$.\n2. **Halving Lemma:** $\\bigl((\\omega_n^{-1})^k\\bigr)^2 = (\\omega_n^{-2})^k = (e^{-2\\pi i / (n/2)})^k = (\\omega_{n/2}^{-1})^k$.\n\nTherefore, $\\overline{V_n} y$ is computed by running the exact same recursive Cooley-Tukey FFT algorithm with twiddle factors $(\\omega_n^{-1})^k$ instead of $\\omega_n^k$, following the same recurrence $T(n) = 2T(n/2) + O(n) = O(n \\log n)$. Dividing the $n$ resulting entries by $n$ takes an extra $O(n)$ pass, so all $n$ coefficients are recovered in $O(n \\log n)$ total time."
+  }
+ ],
+ "shape_problems": []
+}

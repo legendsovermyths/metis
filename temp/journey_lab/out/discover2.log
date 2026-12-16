@@ -1,0 +1,52 @@
+[discover] Introduction_to_Probability__3_Random_variables_and_their_distributions L5: 15 nodes; shape: ok
+[discover] Introduction_to_Probability__3_Random_variables_and_their_distributions L8: 26 nodes; shape: ok
+[discover] Introduction_to_Probability__1_Probability_and_counting L9: 21 nodes; shape: ok
+[discover] Introduction_to_Probability__3_Random_variables_and_their_distributions L6: 18 nodes; shape: ok
+[discover] Introduction_to_Probability__3_Random_variables_and_their_distributions L11: 13 nodes; shape: ok
+[discover] Understanding_Analysis__Basic_Topology_of_R L1: 15 nodes; shape: ok
+[discover] Introduction_to_Probability__3_Random_variables_and_their_distributions L3: 21 nodes; shape: ok
+[discover] Understanding_Analysis__Basic_Topology_of_R L2: 32 nodes; shape: ok
+[discover] Introduction_to_Probability__3_Random_variables_and_their_distributions L9: 20 nodes; shape: ok
+[discover] Introduction_to_Probability__3_Random_variables_and_their_distributions L12: 19 nodes; shape: ok
+[discover] Understanding_Analysis__Basic_Topology_of_R L5: 16 nodes; shape: ok
+[discover] Understanding_Analysis__Basic_Topology_of_R L3: 27 nodes; shape: ok
+[discover] Understanding_Analysis__Basic_Topology_of_R L7: 15 nodes; shape: ok
+[discover] Understanding_Analysis__Basic_Topology_of_R L4: 14 nodes; shape: ok
+[discover] Understanding_Analysis__Basic_Topology_of_R L6: 16 nodes; shape: ok
+[discover] Introduction_to_Probability__3_Random_variables_and_their_distributions L10: 19 nodes; shape: ok
+[discover] Understanding_Analysis__Basic_Topology_of_R L12: 21 nodes; shape: ok
+[discover] Understanding_Analysis__Basic_Topology_of_R L11: 21 nodes; shape: ok
+[discover] Understanding_Analysis__Sequences_and_Series L1: 26 nodes; shape: ok
+[error] LLM call Introduction_to_Probability__3_Random_variables_and_their_distributions__L7 failed: bad json: Invalid \escape: line 35 column 167 (char 4524)
+[discover] Understanding_Analysis__Sequences_and_Series L2: 28 nodes; shape: ok
+[discover] Understanding_Analysis__Basic_Topology_of_R L9: 21 nodes; shape: ok
+[discover] Understanding_Analysis__Sequences_and_Series L4: 16 nodes; shape: ok
+[discover] Understanding_Analysis__Basic_Topology_of_R L8: 22 nodes; shape: ok
+[discover] Understanding_Analysis__Sequences_and_Series L3: 18 nodes; shape: ok
+[discover] Understanding_Analysis__Sequences_and_Series L6: 20 nodes; shape: ok
+[discover] Understanding_Analysis__Basic_Topology_of_R L10: 18 nodes; shape: ok
+[discover] Understanding_Analysis__Sequences_and_Series L7: 21 nodes; shape: ok
+[discover] Understanding_Analysis__Sequences_and_Series L8: 16 nodes; shape: ok
+[discover] Understanding_Analysis__Sequences_and_Series L5: 23 nodes; shape: ok
+[discover] Understanding_Analysis__Sequences_and_Series L10: 24 nodes; shape: ok
+[discover] Understanding_Analysis__Sequences_and_Series_of_Functions L1: 20 nodes; shape: ok
+[discover] Understanding_Analysis__Sequences_and_Series L11: 31 nodes; shape: ok
+[discover] Understanding_Analysis__Sequences_and_Series_of_Functions L2: 27 nodes; shape: ok
+[discover] Understanding_Analysis__Sequences_and_Series L12: 23 nodes; shape: ok
+[discover] Understanding_Analysis__Sequences_and_Series L13: 21 nodes; shape: ok
+[discover] Understanding_Analysis__Sequences_and_Series_of_Functions L4: 20 nodes; shape: ok
+[discover] Understanding_Analysis__Sequences_and_Series_of_Functions L5: 19 nodes; shape: ok
+[discover] Understanding_Analysis__Sequences_and_Series_of_Functions L7: 21 nodes; shape: ok
+[discover] Understanding_Analysis__Sequences_and_Series_of_Functions L8: 21 nodes; shape: ok
+[discover] Understanding_Analysis__Sequences_and_Series_of_Functions L3: 28 nodes; shape: ok
+[discover] Understanding_Analysis__Sequences_and_Series_of_Functions L6: 21 nodes; shape: ok
+[discover] Understanding_Analysis__Sequences_and_Series L9: 30 nodes; shape: ok
+[discover] Understanding_Analysis__Sequences_and_Series_of_Functions L9: 19 nodes; shape: ok
+[discover] Understanding_Analysis__Sequences_and_Series_of_Functions L11: 19 nodes; shape: ok
+[discover] Understanding_Analysis__Sequences_and_Series_of_Functions L12: 21 nodes; shape: ok
+[discover] Understanding_Analysis__Sequences_and_Series_of_Functions L10: 22 nodes; shape: ok
+[view] /Users/anirudhsingh/Desktop/Projects/Metis/temp/journey_lab/out/Introduction_to_Probability__1_Probability_and_counting/index.html
+[view] /Users/anirudhsingh/Desktop/Projects/Metis/temp/journey_lab/out/Introduction_to_Probability__3_Random_variables_and_their_distributions/index.html
+[view] /Users/anirudhsingh/Desktop/Projects/Metis/temp/journey_lab/out/Understanding_Analysis__Basic_Topology_of_R/index.html
+[view] /Users/anirudhsingh/Desktop/Projects/Metis/temp/journey_lab/out/Understanding_Analysis__Sequences_and_Series/index.html
+[view] /Users/anirudhsingh/Desktop/Projects/Metis/temp/journey_lab/out/Understanding_Analysis__Sequences_and_Series_of_Functions/index.html

@@ -1,0 +1,224 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Index each term by its position $n = 1, 2, 3, \\dots$ and compute the distance to the intuitive target ($0$ for $a_n = \\frac{1}{\\sqrt{n}}$, and $1$ for $d_n = \\frac{n+1}{n}$):\n\n**Sequence $(a_n)$ near $0$:**\n- $n = 1$: $a_1 = 1$, $|a_1 - 0| = 1$\n- $n = 2$: $a_2 \\approx 0.707$, $|a_2 - 0| \\approx 0.707$\n- $n = 4$: $a_4 = 0.5$, $|a_4 - 0| = 0.5$\n- $n = 100$: $a_{100} = 0.1$, $|a_{100} - 0| = 0.1$\n- $n = 101$: $a_{101} \\approx 0.0995$, $|a_{101} - 0| < 0.1$ (and for $n = 102, 103, \\dots$, $|a_n - 0|$ keeps decreasing below $0.1$)\n- $n = 10001$: $a_{10001} \\approx 0.0099995$, $|a_{10001} - 0| < 0.01$ (and stays below $0.01$ for all larger $n$)\n\n**Sequence $(d_n)$ near $1$:**\n- $n = 1$: $d_1 = 2$, $|d_1 - 1| = 1$\n- $n = 2$: $d_2 = 1.5$, $|d_2 - 1| = 0.5$\n- $n = 10$: $d_{10} = 1.1$, $|d_{10} - 1| = 0.1$\n- $n = 11$: $d_{11} = \\frac{12}{11} \\approx 1.091$, $|d_{11} - 1| = \\frac{1}{11} < 0.1$ (and stays below $0.1$ for $n = 12, 13, \\dots$)\n- $n = 101$: $d_{101} = \\frac{102}{101} \\approx 1.0099$, $|d_{101} - 1| = \\frac{1}{101} < 0.01$ (and stays below $0.01$ for all larger $n$)",
+   "why": "Before trying to invent a formal definition, we want to see concrete numbers for the two 'good' sequences and track how far their terms sit from their intuitive targets as $n$ increases."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Now list terms by index $n = 1, 2, 3, \\dots$ and compute distances for the two 'bad' sequences against the targets we need to rule out:\n\n**Sequence $(b_n) = (1, \\frac{1}{2}, 1, \\frac{1}{3}, 1, \\frac{1}{4}, \\dots)$ near $0$:**\n- $n = 1$: $b_1 = 1$, $|b_1 - 0| = 1$\n- $n = 2$: $b_2 = 0.5$, $|b_2 - 0| = 0.5$\n- $n = 3$: $b_3 = 1$, $|b_3 - 0| = 1$\n- $n = 4$: $b_4 = \\frac{1}{3} \\approx 0.333$, $|b_4 - 0| \\approx 0.333$\n- $n = 200$: $b_{200} = \\frac{1}{101} < 0.01$, $|b_{200} - 0| < 0.01$\n- $n = 201$: $b_{201} = 1$, $|b_{201} - 0| = 1$ (every odd index jumps back to distance $1$, while even indices $b_{2k} = \\frac{1}{k+1}$ get arbitrarily close to $0$)\n\n**Sequence $(c_n) = (1, -\\frac{1}{2}, \\frac{1}{3}, -\\frac{1}{4}, \\frac{1}{5}, -\\frac{1}{5}, \\frac{1}{5}, -\\frac{1}{5}, \\dots)$ near $0$ and near $\\frac{1}{5} = 0.2$:**\n- $n = 1$: $c_1 = 1$, $|c_1 - 0| = 1$, $|c_1 - 0.2| = 0.8$\n- $n = 2$: $c_2 = -0.5$, $|c_2 - 0| = 0.5$, $|c_2 - 0.2| = 0.7$\n- $n = 3$: $c_3 = \\frac{1}{3} \\approx 0.333$, $|c_3 - 0| \\approx 0.333$, $|c_3 - 0.2| \\approx 0.133$\n- $n = 4$: $c_4 = -0.25$, $|c_4 - 0| = 0.25$, $|c_4 - 0.2| = 0.45$\n- $n = 5$: $c_5 = 0.2$, $|c_5 - 0| = 0.2$, $|c_5 - 0.2| = 0$\n- $n = 6$: $c_6 = -0.2$, $|c_6 - 0| = 0.2$, $|c_6 - 0.2| = 0.4$\n- $n = 7$: $c_7 = 0.2$, $|c_7 - 0| = 0.2$, $|c_7 - 0.2| = 0$\n- $n = 8$: $c_8 = -0.2$, $|c_8 - 0| = 0.2$, $|c_8 - 0.2| = 0.4$\nFor every $n \\ge 5$, $|c_n - 0| = 0.2 < 0.25$ forever (yet never $< 0.1$), while $|c_n - 0.2|$ alternates endlessly between $0$ and $0.4$.",
+   "why": "Comparing the 'bad' sequences side by side with the 'good' ones will reveal exactly which features separate genuine convergence from impostors."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1",
+    "R2"
+   ],
+   "see": "In all four examples, each sequence pairs every natural number $n = 1, 2, 3, \\dots$ with a single real number $x_n$, and how close the $n$th term is to a target $x$ is captured entirely by the absolute value $|x_n - x|$.",
+   "why": "Thinking of an ordered list as a rule assigning one real number to each position $n$ lets us talk cleanly about any term by its index, and without the absolute value we could not treat approaches from above and below (as in $c_n$) on equal footing."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "Formally, a *sequence* is a function whose domain is $\\mathbb{N}$ (Definition 2.2.1); for a real-valued sequence $f : \\mathbb{N} \\to \\mathbb{R}$, we write $x_n = f(n)$ and denote the sequence by $(x_n)$. The distance between the $n$th term and a candidate limit $x \\in \\mathbb{R}$ is $|x_n - x|$."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R1",
+    "R2"
+   ],
+   "see": "Simply getting close to $x$ infinitely often is not enough: $(b_n)$ visits arbitrarily close to $0$ (like $b_{200} = \\frac{1}{101} < 0.01$) and $(c_n)$ hits $\\frac{1}{5}$ at distance $0$ at $n = 5, 7, 9, \\dots$, yet both keep jumping far away ($b_{201} = 1$, $|c_6 - 0.2| = 0.4$). By contrast, $(a_n)$ and $(d_n)$ enter within $0.1$ of their targets (at $n = 101$ and $n = 11$) and every single term afterward stays inside.",
+   "why": "If a definition only asked for infinitely many close terms, sequences that jump back and forth forever like $(b_n)$ and $(c_n)$ would wrongly count as approaching a limit."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "For $(x_n)$ to approach $x$, there must be a cutoff position $N \\in \\mathbb{N}$ after which *all* terms ($n \\ge N$) remain within the desired closeness margin of $x$, rather than merely visiting it infinitely often."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R1",
+    "R2"
+   ],
+   "see": "Staying within one fixed margin forever is still not enough: from $n = 5$ onward, every term of $(c_n)$ stays within $0.25$ (and within $0.5$) of $0$, yet $|c_n - 0|$ stalls at $0.2$ and never drops below $0.1$. Meanwhile, $(a_n)$ and $(d_n)$ eventually stay within $0.1$, then $0.01$, and so on for any tighter margin.",
+   "why": "If we only required staying within one preset distance, a sequence stuck at distance $0.2$ from $0$ could sneak through any margin larger than $0.2$, so the requirement has to withstand arbitrarily small margins."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "The 'eventually stays inside' condition cannot be checked for just one fixed tolerance; it must hold for *every* positive tolerance $\\epsilon > 0$, no matter how small."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1",
+    "C2",
+    "C3"
+   ],
+   "we can": "Combine both requirements into a challenge-response test: an opponent picks any positive tolerance $\\epsilon > 0$, setting up a target interval $(x - \\epsilon, x + \\epsilon)$ around $x$, and we must respond with a cutoff $N \\in \\mathbb{N}$ such that every term from $N$ onward lands inside that interval. Let's test this rule on $(a_n) \\to 0$ and $(d_n) \\to 1$ with shrinking values of $\\epsilon$ ($\\frac{1}{10}, \\frac{1}{50}, \\frac{1}{100}$) to see how $N$ responds to $\\epsilon$ and whether one formula can answer every challenge at once."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": "I1",
+   "work": "Test the challenge-response game on $(a_n) = \\left(\\frac{1}{\\sqrt{n}}\\right)$ with target $x = 0$:\n\n- Challenge $\\epsilon = \\frac{1}{10}$, target interval $(-\\frac{1}{10}, \\frac{1}{10})$:\n  Need $|a_n - 0| = \\frac{1}{\\sqrt{n}} < \\frac{1}{10} \\iff \\sqrt{n} > 10 \\iff n > 10^2 = 100$.\n  At $n = 100$, $a_{100} = \\frac{1}{10}$ (on the boundary). For all $n \\ge 101$, $a_n \\in (-\\frac{1}{10}, \\frac{1}{10})$. So $N = 101$ works (at most the first $100$ terms lie outside).\n\n- Challenge $\\epsilon = \\frac{1}{50}$, target interval $(-\\frac{1}{50}, \\frac{1}{50})$:\n  Need $\\frac{1}{\\sqrt{n}} < \\frac{1}{50} \\iff n > 50^2 = 2500$.\n  So $N = 2501$ works (at most the first $2500$ terms lie outside).\n\n- Challenge $\\epsilon = \\frac{1}{100}$, target interval $(-\\frac{1}{100}, \\frac{1}{100})$:\n  Need $\\frac{1}{\\sqrt{n}} < \\frac{1}{100} \\iff n > 100^2 = 10000$.\n  So $N = 10001$ works.",
+   "why": "Working through several specific $\\epsilon$ challenges for $(a_n)$ shows how $N$ changes with $\\epsilon$ and reveals the algebra behind choosing $N$."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": "I1",
+   "work": "Test the same three challenges on $(d_n) = \\left(\\frac{n+1}{n}\\right)$ with target $x = 1$. First simplify the distance: $|d_n - 1| = \\left|\\frac{n+1}{n} - 1\\right| = \\frac{1}{n}$.\n\n- Challenge $\\epsilon = \\frac{1}{10}$, target interval $(0.9, 1.1)$:\n  Need $\\frac{1}{n} < \\frac{1}{10} \\iff n > 10$.\n  For all $n \\ge 11$, $d_n \\in (0.9, 1.1)$. So $N = 11$ works (only the first $10$ terms lie outside).\n\n- Challenge $\\epsilon = \\frac{1}{50}$, target interval $(0.98, 1.02)$:\n  Need $\\frac{1}{n} < \\frac{1}{50} \\iff n > 50$.\n  So $N = 51$ works (only the first $50$ terms lie outside).\n\n- Challenge $\\epsilon = \\frac{1}{100}$, target interval $(0.99, 1.01)$:\n  Need $\\frac{1}{n} < \\frac{1}{100} \\iff n > 100$.\n  So $N = 101$ works.",
+   "why": "Testing a second convergent sequence confirms that the same challenge-response structure works cleanly for a nonzero limit."
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "from": [
+    "R3",
+    "R4"
+   ],
+   "see": "As $\\epsilon$ shrinks ($\\frac{1}{10} \\to \\frac{1}{50} \\to \\frac{1}{100}$), the required cutoff $N$ grows ($101 \\to 2501 \\to 10001$ for $a_n$, and $11 \\to 51 \\to 101$ for $d_n$), so $N$ depends on $\\epsilon$ and must be chosen after $\\epsilon$ is given. Moreover, requiring all terms with $n \\ge N$ to satisfy $|x_n - x| < \\epsilon$ means geometrically that the open interval $(x - \\epsilon, x + \\epsilon)$ contains every term except at most the first $N - 1$ terms—a finite number.",
+   "why": "No single fixed $N$ could work for every $\\epsilon > 0$ unless the sequence actually equaled $x$ from $N$ onward, so the quantifier order must be 'for every $\\epsilon > 0$, there exists $N \\in \\mathbb{N}$'."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O4"
+   ],
+   "so": "**Definition 2.2.3 (Convergence of a Sequence):** A sequence $(x_n)$ *converges* to a real number $x$ (written $\\lim x_n = x$ or $(x_n) \\to x$) if, for every $\\epsilon > 0$, there exists $N \\in \\mathbb{N}$ such that $|x_n - x| < \\epsilon$ whenever $n \\ge N$."
+  },
+  {
+   "id": "C5",
+   "kind": "conclusion",
+   "from": [
+    "O4"
+   ],
+   "so": "**Definition 2.2.4 & Definition 2.2.3B (Topological Version):** For $x \\in \\mathbb{R}$ and $\\epsilon > 0$, define the *$\\epsilon$-neighborhood* of $x$ to be $V_\\epsilon(x) = \\{y \\in \\mathbb{R} : |y - x| < \\epsilon\\} = (x - \\epsilon, x + \\epsilon)$. Equivalently, $(x_n) \\to x$ if and only if every $\\epsilon$-neighborhood $V_\\epsilon(x)$ contains all but finitely many terms of $(x_n)$."
+  },
+  {
+   "id": "O5",
+   "kind": "observation",
+   "from": [
+    "R3",
+    "R4"
+   ],
+   "see": "We did not need a separate trick for each $\\epsilon$: the exact same inequality worked every time, producing $n > \\frac{1}{\\epsilon^2}$ for $(a_n)$ (giving $10^2 + 1, 50^2 + 1, 100^2 + 1$) and $n > \\frac{1}{\\epsilon}$ for $(d_n)$ (giving $10 + 1, 50 + 1, 100 + 1$).",
+   "why": "Once we have an explicit formula that produces a valid $N$ for an arbitrary positive number $\\epsilon$, the challenge-response game is won for all $\\epsilon > 0$ at once instead of one number at a time."
+  },
+  {
+   "id": "C6",
+   "kind": "conclusion",
+   "from": [
+    "O5"
+   ],
+   "so": "Our definition rigorously confirms both intuitive limits:\n- **$(a_n) \\to 0$:** Let $\\epsilon > 0$ be arbitrary. Choose $N \\in \\mathbb{N}$ satisfying $N > \\frac{1}{\\epsilon^2}$. Then for any $n \\ge N$, we have $n > \\frac{1}{\\epsilon^2}$, so $\\frac{1}{\\sqrt{n}} < \\epsilon$, and hence $|a_n - 0| < \\epsilon$.\n- **$(d_n) \\to 1$:** Let $\\epsilon > 0$ be arbitrary. Choose $N \\in \\mathbb{N}$ satisfying $N > \\frac{1}{\\epsilon}$. Then for any $n \\ge N$, we have $n > \\frac{1}{\\epsilon}$, so $\\frac{1}{n} < \\epsilon$, and hence $|d_n - 1| = \\left|\\frac{n+1}{n} - 1\\right| = \\frac{1}{n} < \\epsilon$."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C4",
+    "C5"
+   ],
+   "we can": "Now test whether our definition truly rules out $(b_n) \\to 0$, $(c_n) \\to 0$, and $(c_n) \\to \\frac{1}{5}$. Since convergence demands winning the game for *every* $\\epsilon > 0$, we can switch sides and play the opponent: try to pick one specific $\\epsilon > 0$ whose neighborhood $V_\\epsilon(x)$ cannot hold all terms past any cutoff $N$."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": "I2",
+   "work": "**Playing opponent against $(b_n) \\to 0$:**\n- Pick $\\epsilon = \\frac{1}{2}$, so $V_{1/2}(0) = (-\\frac{1}{2}, \\frac{1}{2})$.\n- Test candidate cutoffs $N$: if someone tries $N = 10$, then $n = 11 \\ge 10$ gives $b_{11} = 1 \\notin (-\\frac{1}{2}, \\frac{1}{2})$. If they try $N = 1000$, then $n = 1001 \\ge 1000$ gives $b_{1001} = 1 \\notin (-\\frac{1}{2}, \\frac{1}{2})$. For *any* $N \\in \\mathbb{N}$, the odd index $n = 2N + 1 \\ge N$ has $|b_{2N+1} - 0| = 1 \\ge \\frac{1}{2}$.\n\n**Playing opponent against $(c_n) \\to 0$:**\n- Try $\\epsilon = \\frac{1}{2}$: $V_{1/2}(0) = (-0.5, 0.5)$ actually succeeds at $N = 3$ (since $|c_n - 0| \\le \\frac{1}{3} < 0.5$ for all $n \\ge 3$).\n- Try $\\epsilon = \\frac{1}{4}$: $V_{1/4}(0) = (-0.25, 0.25)$ also succeeds at $N = 5$ (since $|c_n - 0| = 0.2 < 0.25$ for all $n \\ge 5$).\n- Shrink to $\\epsilon = \\frac{1}{10}$: $V_{1/10}(0) = (-0.1, 0.1)$. For every $n \\ge 5$, $|c_n - 0| = \\frac{1}{5} = 0.2 \\ge 0.1$. So if someone proposes $N = 1$, $n = 5$ fails; if they propose $N = 100$, $n = 100$ fails. For *any* $N \\in \\mathbb{N}$, taking $n = \\max(N, 5) \\ge N$ gives $|c_n - 0| = \\frac{1}{5} \\ge \\frac{1}{10}$.",
+   "why": "Trying concrete $\\epsilon$ challenges against $(b_n) \\to 0$ and $(c_n) \\to 0$ shows both that some large $\\epsilon$'s may still pass and that a single small enough $\\epsilon$ defeats every possible $N$."
+  },
+  {
+   "id": "R6",
+   "kind": "rough",
+   "from": "I2",
+   "work": "**Playing opponent against $(c_n) \\to \\frac{1}{5}$:**\n- Pick $\\epsilon = \\frac{1}{10}$, giving $V_{1/10}(\\frac{1}{5}) = (\\frac{1}{10}, \\frac{3}{10}) = (0.1, 0.3)$.\n- Check terms from $n = 5$ onward: $c_5 = 0.2 \\in (0.1, 0.3)$, $c_6 = -0.2 \\notin (0.1, 0.3)$, $c_7 = 0.2 \\in (0.1, 0.3)$, $c_8 = -0.2 \\notin (0.1, 0.3)$, and so on.\n- Test candidate cutoffs $N$: if someone tries $N = 5$, $n = 6 \\ge 5$ fails because $|c_6 - 0.2| = 0.4 \\ge 0.1$. If they try $N = 100$, $n = 100 \\ge 100$ fails because $c_{100} = -0.2$ and $|c_{100} - 0.2| = 0.4 \\ge 0.1$. For *any* $N \\in \\mathbb{N}$, picking the even index $n = 2N + 6 \\ge N$ gives $c_n = -\\frac{1}{5}$ and $|c_n - \\frac{1}{5}| = \\frac{2}{5} \\ge \\frac{1}{10}$.",
+   "why": "Even though $(c_n)$ lands directly on $\\frac{1}{5}$ infinitely many times, we want to verify that a single neighborhood around $\\frac{1}{5}$ still rules out convergence."
+  },
+  {
+   "id": "O6",
+   "kind": "observation",
+   "from": [
+    "R5",
+    "R6"
+   ],
+   "see": "Disproving $(x_n) \\to x$ does not require failing every $\\epsilon$—for example, $(c_n)$ near $0$ passes $\\epsilon = \\frac{1}{2}$ and $\\epsilon = \\frac{1}{4}$, and $(c_n)$ near $\\frac{1}{5}$ revisits $V_{1/10}(\\frac{1}{5})$ infinitely often. Finding just *one* $\\epsilon > 0$ whose neighborhood $V_\\epsilon(x)$ misses infinitely many terms destroys every candidate cutoff $N$, because past any $N$ there is always a later index $n \\ge N$ with $|x_n - x| \\ge \\epsilon$.",
+   "why": "Because convergence promises a working $N$ for every positive $\\epsilon$, exhibiting even one $\\epsilon > 0$ for which every $N$ has a counterexample term $n \\ge N$ outside $V_\\epsilon(x)$ breaks that promise completely."
+  },
+  {
+   "id": "C7",
+   "kind": "conclusion",
+   "from": [
+    "O6"
+   ],
+   "so": "The logical negation of $(x_n) \\to x$ is: there exists a single $\\epsilon > 0$ such that for every $N \\in \\mathbb{N}$, there is some $n \\ge N$ with $|x_n - x| \\ge \\epsilon$. This cleanly rules out all three false claims:\n- **$(b_n) \\not\\to 0$:** Take $\\epsilon = \\frac{1}{2}$. For any $N \\in \\mathbb{N}$, let $n = 2N + 1 \\ge N$; then $|b_n - 0| = 1 \\ge \\frac{1}{2}$.\n- **$(c_n) \\not\\to 0$:** Take $\\epsilon = \\frac{1}{10}$. For any $N \\in \\mathbb{N}$, let $n = \\max(N, 5) \\ge N$; then $|c_n - 0| = \\frac{1}{5} \\ge \\frac{1}{10}$.\n- **$(c_n) \\not\\to \\frac{1}{5}$:** Take $\\epsilon = \\frac{1}{10}$. For any $N \\in \\mathbb{N}$, let $n = 2N + 6 \\ge N$; then $|c_n - \\frac{1}{5}| = \\left|-\\frac{1}{5} - \\frac{1}{5}\\right| = \\frac{2}{5} \\ge \\frac{1}{10}$."
+  },
+  {
+   "id": "C8",
+   "kind": "conclusion",
+   "from": [
+    "O6"
+   ],
+   "so": "**Definition 2.2.9:** A sequence that does not converge to any real number is said to *diverge*. Disproving $(x_n) \\to x$ for a given $x$ reduces to producing a single $\\epsilon > 0$ that admits no valid cutoff $N \\in \\mathbb{N}$."
+  },
+  {
+   "id": "I3",
+   "kind": "idea",
+   "from": [
+    "C4",
+    "C5"
+   ],
+   "we can": "Check the last requirement of the problem: does our definition make it impossible for a sequence $(x_n)$ to converge to two distinct real numbers $x$ and $y$? Geometrically, two different numbers sit some positive distance apart, so we can try placing $\\epsilon$-neighborhoods around two concrete distinct numbers and shrinking $\\epsilon$ until the neighborhoods can no longer overlap."
+  },
+  {
+   "id": "R7",
+   "kind": "rough",
+   "from": "I3",
+   "work": "Test shrinking $\\epsilon$-neighborhoods around two concrete pairs of distinct numbers:\n\n**Pair 1: $x = 0$ and $y = 1$ (distance $|x - y| = 1$):**\n- If $\\epsilon = 0.8$: $V_{0.8}(0) = (-0.8, 0.8)$ and $V_{0.8}(1) = (0.2, 1.8)$ overlap on $(0.2, 0.8)$, so a term like $0.5$ can sit in both.\n- If $\\epsilon = 0.5 = \\frac{|0 - 1|}{2}$: $V_{0.5}(0) = (-0.5, 0.5)$ and $V_{0.5}(1) = (0.5, 1.5)$ do not overlap at all (even the midpoint $0.5$ belongs to neither open interval).\n- Suppose $(x_n) \\to 0$ gave cutoff $N_1 = 20$ for $\\epsilon = 0.5$, and $(x_n) \\to 1$ gave cutoff $N_2 = 50$ for $\\epsilon = 0.5$. Look at $n = \\max(20, 50) = 50$: the single number $x_{50}$ would have to satisfy both $x_{50} < 0.5$ and $x_{50} > 0.5$, which is impossible!\n\n**Pair 2: $x = 1$ and $y = 1.02$ (distance $|x - y| = 0.02$):**\n- Take $\\epsilon = 0.01 = \\frac{|1 - 1.02|}{2}$. Then $V_{0.01}(1) = (0.99, 1.01)$ and $V_{0.01}(1.02) = (1.01, 1.03)$ are completely disjoint.\n- If $(x_n) \\to 1$ gave $N_1 = 100$ and $(x_n) \\to 1.02$ gave $N_2 = 75$, then at $n = \\max(100, 75) = 100$, the term $x_{100}$ would satisfy $|x_{100} - 1| < 0.01$ and $|x_{100} - 1.02| < 0.01$. Adding those distances via the triangle inequality gives:\n  $$0.02 = |1 - 1.02| \\le |1 - x_{100}| + |x_{100} - 1.02| < 0.01 + 0.01 = 0.02,$$\n  a contradiction!",
+   "why": "Trying concrete pairs of close numbers shows exactly how small $\\epsilon$ needs to be to separate the two target neighborhoods and how combining the two cutoffs $N_1$ and $N_2$ traps a single term in a contradiction."
+  },
+  {
+   "id": "O7",
+   "kind": "observation",
+   "from": [
+    "R7"
+   ],
+   "see": "For any two distinct numbers $x$ and $y$, setting $\\epsilon$ to half the distance between them ($\\epsilon = \\frac{|x - y|}{2} > 0$, such as $0.5$ for $0$ and $1$, or $0.01$ for $1$ and $1.02$) makes the open intervals $V_\\epsilon(x)$ and $V_\\epsilon(y)$ completely disjoint. Once we pass $N = \\max\\{N_1, N_2\\}$, a term $x_N$ would have to lie in both neighborhoods simultaneously, forcing $|x - x_N| + |x_N - y| < |x - y|$ in violation of the triangle inequality.",
+   "why": "No single real number can simultaneously be strictly closer than half the gap to both $x$ and $y$, so no sequence tail can stay inside both neighborhoods at once."
+  },
+  {
+   "id": "C9",
+   "kind": "conclusion",
+   "from": [
+    "O7"
+   ],
+   "so": "**Theorem 2.2.7 (Uniqueness of Limits):** The limit of a sequence, when it exists, is unique.\n*Proof:* Suppose $(x_n) \\to x$ and $(x_n) \\to y$, and assume for contradiction that $x \\ne y$. Set $\\epsilon = \\frac{|x - y|}{2} > 0$. By Definition 2.2.3, there exist $N_1, N_2 \\in \\mathbb{N}$ such that $|x_n - x| < \\epsilon$ for all $n \\ge N_1$ and $|x_n - y| < \\epsilon$ for all $n \\ge N_2$. Let $N = \\max\\{N_1, N_2\\}$. Since $N \\ge N_1$ and $N \\ge N_2$, the triangle inequality yields\n$$|x - y| = |(x - x_N) + (x_N - y)| \\le |x - x_N| + |x_N - y| < \\epsilon + \\epsilon = |x - y|,$$\na contradiction. Hence $x = y$."
+  }
+ ],
+ "prompt": "L1",
+ "shape_problems": []
+}

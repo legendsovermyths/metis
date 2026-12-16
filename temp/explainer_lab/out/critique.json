@@ -1,0 +1,937 @@
+{
+ "rounds": [
+  {
+   "nodes": [
+    {
+     "id": "N1",
+     "claim": "Each input pair $(a_i, b_i)$ is a block of $a_i$ copies of color $b_i$ that loses one element per second whenever it sits at the start of the array or right after a different color, which is too slow to simulate directly when $a_i$ reaches $10^9$.",
+     "trigger": {
+      "from": "problem",
+      "question": "What happens to the blocks of identical numbers each second, and why can't we simulate the deletions step by step?"
+     },
+     "payoff": "We can view the array as colored blocks shrinking by one element per second at every color boundary. Because blocks can be huge and we need the strength of all $n$ prefixes, we next ask whether adding a new block on the right ever alters what happens to the blocks already on its left.",
+     "uses": [],
+     "source_claims": [
+      "C1",
+      "C4"
+     ],
+     "is_crux": false,
+     "is_leap": false,
+     "argument": "Call each value $b_i$ a **color**, and call the $a_i$ copies of $b_i$ from pair $(a_i, b_i)$ a **block**. Let's see which elements inside a block die during one second. By the problem rule, an element $s_k$ dies when $k = 1$ or $s_k \\neq s_{k-1}$. Every element in a block after its first copy sits right after another copy of $b_i$. Because $k > 1$ and $s_k = s_{k-1}$ at all of those positions, none of those inner copies die. Only the first copy of the block can die, and there are two cases for what sits to its left. Case 1: The block sits at the start of the array, or right after a block of a different color. Then its first copy either has $k = 1$ or satisfies $s_k \\neq s_{k-1}$, so that copy dies and the block loses one element. Case 2: The block sits right after another block of the same color $b_i$. Then its first copy has $k > 1$ and $s_k = s_{k-1}$, so it survives and the block loses zero elements. Take $[0, 0, 1, 1, 1]$, which is a block of two $0$s followed by a block of three $1$s. Both blocks fall into Case 1, so after one second each loses one copy, leaving $[0, 1, 1]$. Still, we cannot simulate this rule one second at a time. A single block at the start of the array can have $a_1 = 10^9$ copies. By Case 1, it loses just one copy per second, so stepping through $10^9$ seconds across up to $n = 3 \\cdot 10^5$ prefixes will far exceed the $2$-second time limit.",
+     "necessity": "Without grouping identical copies into blocks, we cannot even build the starting array in memory. Take $n = 1$ with the single pair $(a_1, b_1) = (10^9, 0)$. Writing out $10^9$ separate $32$-bit integers takes $4$ gigabytes of RAM, which exceeds the $512$-megabyte limit before we simulate anything. Even if we keep that block compressed as $(10^9, 0)$ and simulate second by second, second $1$ shrinks it to $(999{,}999{,}999, 0)$, second $2$ shrinks it to $(999{,}999{,}998, 0)$, and reaching $(0, 0)$ takes $10^9$ steps. Spending $10^9$ steps on a single prefix of length $1$ already blows the time budget when we must solve up to $3 \\cdot 10^5$ prefixes. Without a way to jump directly to when whole blocks vanish, we are stuck with a simulation that times out.",
+     "leap_hook": ""
+    },
+    {
+     "id": "N2",
+     "claim": "Defining a block's lifetime as the seconds until it vanishes—equal to $a_i$ if it never meets its own color on the left—each prefix's strength is the maximum lifetime among its blocks, and because deletions look only left, appending new blocks never changes earlier lifetimes.",
+     "trigger": {
+      "from": "N1",
+      "question": "Since we want the strength for every prefix, does appending a new block on the right ever change how long the earlier blocks survive?"
+     },
+     "payoff": "We can process the pairs $(a_i, b_i)$ one by one from left to right and never revise an older block's lifetime. To find the new block's lifetime, we now need to know which earlier blocks in the current prefix it can ever touch.",
+     "uses": [
+      "N1"
+     ],
+     "source_claims": [
+      "C2",
+      "C3",
+      "C5",
+      "C15"
+     ],
+     "is_crux": false,
+     "is_leap": false,
+     "argument": "Call the number of seconds until all elements of a block disappear its **lifetime**. Suppose a block of $a_i$ elements never touches an earlier block of its own color on its left. Then in every second while it still has elements, it sits either at the start of the array or right after a block of a different color. Because a block loses one element in each such second, starting with $a_i$ elements means it disappears after $a_i$ seconds. So its lifetime is $a_i$.\n\nNext, connect block lifetimes to the strength of a prefix. Every element in a prefix belongs to one of its blocks. The prefix becomes empty at the exact second its last surviving element disappears. That happens when the longest-lived block finishes disappearing, so the strength of a prefix equals the maximum lifetime among all blocks in that prefix.\n\nNow check whether adding new blocks on the right can alter those lifetimes. In second 1, an element $s_k$ dies when $k = 1$ or $s_k \\neq s_{k-1}$. This check looks only at $s_k$ and its immediate left neighbor $s_{k-1}$, never at anything to the right of $s_k$. Appending new elements to the right end leaves every earlier element with the exact same left neighbor at second 1. So the exact same earlier elements survive second 1 in the exact same order. Applying the same check to each following second, appending blocks on the right never changes when any earlier element dies. Therefore, earlier block lifetimes never change, and we can process the pairs $(a_i, b_i)$ one by one from left to right.",
+     "necessity": "Without block lifetimes and this left-only rule, we would be stuck treating each of the $n$ prefixes as a separate problem from scratch. Even at one step per block, re-evaluating every prefix would take $1 + 2 + \\dots + n$ steps. When $n = 3 \\cdot 10^5$, that is roughly $4.5 \\cdot 10^{10}$ operations, which will time out.\n\nWork out a two-block example by hand to see how the first block's fate stays frozen. Start with $(2, 0)$, which is $[0, 0]$. In second 1 the first $0$ dies, leaving $[0]$, and in second 2 the remaining $0$ dies, leaving $[]$. So the $[0, 0]$ block has lifetime $2$. Now append $(3, 1)$ on the right to get $[0, 0, 1, 1, 1]$. In second 1, position 1 ($0$) and position 3 ($1 \\neq 0$) die, leaving $[0, 1, 1]$. In second 2, position 1 ($0$) and position 2 ($1 \\neq 0$) die, leaving $[1]$. In second 3, the last $1$ dies, leaving $[]$. The $[0, 0]$ block still died at second 2, keeping its lifetime of $2$. Meanwhile, the $[1, 1, 1]$ block never met another $1$ on its left, so its lifetime is $3$, and the prefix strength is $\\max(2, 3) = 3$. Because old lifetimes stay fixed, each new prefix only requires finding the one new block's lifetime.",
+     "leap_hook": ""
+    },
+    {
+     "id": "N3",
+     "claim": "A newly appended block can only ever touch earlier blocks that outlive everything to their right, which form a stack of $(c, l)$ pairs whose lifetimes $l$ strictly decrease from bottom to top.",
+     "trigger": {
+      "from": "N2",
+      "question": "Which earlier blocks in the current prefix can a newly appended block actually touch as time passes?"
+     },
+     "payoff": "This stack gives the exact schedule of which color $c$ sits at the right edge of the prefix up to second $l$. Next, we need to trace what happens when a new block $(b_i, a_i)$ arrives and meets the top of this stack.",
+     "uses": [
+      "N1",
+      "N2"
+     ],
+     "source_claims": [
+      "C16",
+      "C17",
+      "C18"
+     ],
+     "is_crux": true,
+     "is_leap": false,
+     "argument": "Suppose we append a new block $X$ to the right end of the current prefix. Appending $X$ never changes the lifetime of any earlier block. For $X$ to ever touch an earlier block $B$, every block originally between $B$ and $X$ must vanish first. At that moment, $B$ must still have at least one element left. Suppose instead that some block $D$ to the right of $B$ has a lifetime greater than or equal to $B$'s lifetime. By the second when $D$ finally vanishes, $B$ has already vanished too. So $D$ blocks $B$ until $B$ is gone, meaning $B$ never reaches the right edge of the prefix and $X$ never touches $B$. Therefore, $X$ can only ever touch earlier blocks that outlive every block to their right in the prefix. As cosmic rays strike, the rightmost survivor shrinks and dies, exposing the next survivor to its left as the new rightmost block. All $X$ ever sees of the prefix is which color sits at that right edge and when each right-edge block dies. So we keep only those survivors in left-to-right order inside a stack from bottom to top, storing each block's color $c$ and lifetime $l$ as a pair $(c, l)$. Now take any two stack entries with $(c_1, l_1)$ below $(c_2, l_2)$. Because the stack follows left-to-right order, the second block sits to the right of the first block in the prefix. Because the first block belongs to the stack, it outlives every block to its right, which includes the second block. Therefore $l_1 > l_2$, so the lifetimes $l$ strictly decrease from bottom to top.",
+     "necessity": "Without this view, we are stuck remembering the whole prefix instead of just its right-edge schedule. Worse, we might think a new block can reach an older block that actually dies behind a longer-lived neighbor. Take the prefix $(1, 0), (2, 1)$, which represents $[0, 1, 1]$. The block $[0]$ sits at the start and dies in $1$ second. The block $[1, 1]$ never meets another $1$ on its left, so it dies in $2$ seconds. Since $1 \\le 2$, $[0]$ does not outlive $[1, 1]$. Now append $(3, 0)$ to get $[0, 1, 1, 0, 0, 0]$. In second $1$, positions $1$, $2$, and $4$ die, leaving $[1, 0, 0]$. In second $2$, positions $1$ and $2$ die, leaving $[0]$. In second $3$, position $1$ dies, leaving $[]$. The new $[0, 0, 0]$ never touched the first $[0]$ because $[0]$ vanished at second $1$ while $[1, 1]$ stood in the way until second $2$. If we kept $[0]$ as a reachable target and let the two $0$-blocks join up, we would give the array more than $3$ seconds of life and get the wrong answer.",
+     "leap_hook": ""
+    },
+    {
+     "id": "N4",
+     "claim": "Starting our new block as $(c, l) = (b_i, a_i)$, we inspect the stack top $(c_{\\text{top}}, l_{\\text{top}})$: when $c_{\\text{top}} \\neq c$, we pop the top if $l_{\\text{top}} \\le l$ because our block outlives and hides it from future blocks, and we stop if $l_{\\text{top}} > l$ because that neighbor outlives our block.",
+     "trigger": {
+      "from": "N3",
+      "question": "When a new block $(b_i, a_i)$ arrives at the right edge, how does it interact with a top-of-stack block of a different color?"
+     },
+     "payoff": "Shorter different-colored blocks get cleared from the stack, while a longer-lived different-colored block acts as a wall that eats our block in $l$ seconds. This raises the question of what happens when popping shorter blocks exposes a survivor of the same color $c$.",
+     "uses": [
+      "N2",
+      "N3"
+     ],
+     "source_claims": [
+      "C20",
+      "C22",
+      "C23",
+      "C24",
+      "C26"
+     ],
+     "is_crux": false,
+     "is_leap": false,
+     "argument": "When the next pair $(a_i, b_i)$ arrives, we start our current block as $(c, l) = (b_i, a_i)$. If this block never touches an earlier block of color $c$ on its left, its lifetime is $l = a_i$. If the stack is empty, nothing sits to its left, so we stop right away. Otherwise, our block first meets the current rightmost survivor of the prefix, which sits at the stack top $(c_{\\text{top}}, l_{\\text{top}})$. Suppose $c_{\\text{top}} \\neq c$. There are two cases. First, suppose $l_{\\text{top}} \\le l$. Every second, our block loses at most one element, so it survives for at least $l$ seconds. Since $l_{\\text{top}} \\le l$, the top block vanishes no later than second $l$, before or right as our block vanishes. Thus $(c_{\\text{top}}, l_{\\text{top}})$ no longer outlives everything to its right, and our block hides it from any future blocks added further right. So we pop $(c_{\\text{top}}, l_{\\text{top}})$ from the stack and inspect the next block underneath. Second, suppose $l_{\\text{top}} > l$. Because this different-colored neighbor stays alive past second $l$, it blocks our block from ever touching anything further left. Without touching its own color on the left, our block loses one element per second and vanishes at second $l$, while $(c_{\\text{top}}, l_{\\text{top}})$ survives and still outlives everything to its right. So we leave $(c_{\\text{top}}, l_{\\text{top}})$ on the stack and stop popping.",
+     "necessity": "Both rules keep the stack honest about what sits at the right edge over time. First, take pairs $(1, 0)$ and $(2, 1)$, giving $[0, 1, 1]$. In second 1, the $0$ and the first $1$ are deleted, leaving $[1]$. In second 2, $[1]$ is deleted, leaving $[]$. Here $l_{\\text{top}} = 1 \\le 2 = l$: the $0$ dies before $1, 1$ does, so $1$ is the only color future blocks can touch. If we did not pop $(0, 1)$, the stack would keep a dead block that never reaches the right edge. Next, append $(1, 0)$ after $(3, 0)$ and $(2, 1)$, giving $[0, 0, 0, 1, 1, 0]$ with stack bottom $(0, 3)$ and top $(1, 2)$. In second 1, the first $0$, the first $1$, and the last $0$ are deleted, leaving $[0, 0, 1]$. Second 2 leaves $[0]$, and second 3 leaves $[]$. Because $l_{\\text{top}} = 2 > 1 = l$, the last $0$ vanishes at second 1 while a $1$ still stands in the way and sits at the right edge during second 2. If we popped $(1, 2)$ instead of stopping, we would erase that $1$ from the right-edge schedule and falsely let the last $0$ reach $(0, 3)$.",
+     "leap_hook": ""
+    },
+    {
+     "id": "N5",
+     "claim": "When an earlier block of color $c$ with lifetime $x$ and a right block of color $c$ with lifetime $z$ are separated by blocks whose maximum lifetime is $y$, they meet before dying precisely when $y \\le \\min(x, z)$, merging into one block of lifetime $x + z - y$.",
+     "trigger": {
+      "from": "N4",
+      "question": "What happens to a block's lifetime if all the different-colored blocks right before it die and it touches an earlier block of its own color?"
+     },
+     "payoff": "During the first $y$ seconds the right block loses $y$ elements, from second $y$ to $x$ touching its same-color partner pauses its loss, and after second $x$ its remaining $z - y$ elements die one per second. Now we must see how our stack loop tracks $y$ and performs this merge.",
+     "uses": [
+      "N1",
+      "N2"
+     ],
+     "source_claims": [
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "C10",
+      "C11",
+      "C12",
+      "C13",
+      "C14"
+     ],
+     "is_crux": true,
+     "is_leap": false,
+     "argument": "Suppose a prefix ends with a right block of color $c$ and lifetime $z$, and earlier in the prefix sits the closest left block of color $c$ that it could meet, with lifetime $x$. Let $y$ be the maximum lifetime among all blocks strictly between them.\n\nTwo blocks become adjacent once every block strictly between them disappears. Because adding blocks on the right never alters earlier lifetimes, the longest-lived block in the gap disappears at second $y$, while at least one block in the gap remains alive during each of the first $y$ seconds.\n\nFirst, check when the two color-$c$ blocks meet. If $y > x$, the left block vanishes at second $x$ while a block in the gap still separates them, so they never touch. If $y > z$, the right block vanishes at second $z$ while a block in the gap still separates them, so they never touch either. Conversely, when $y \\le \\min(x, z)$, neither block vanishes before second $y$, so the gap clears in time for them to meet at second $y$ (meeting just as one finishes dying in the boundary case $y = x$ or $y = z$). Therefore, they meet before disappearing precisely when $y \\le \\min(x, z)$.\n\nNow assume $y \\le \\min(x, z)$ and trace the right block across three phases:\n\n1. From second $0$ to second $y$: Because $x$ is the first color-$c$ block the right block meets, every block immediately preceding the right block during these $y$ seconds has a color different from $c$. When the right block is a single unmerged block of length $z$, it loses one element per second and reaches second $y$ with $z - y$ elements left. The same holds if the right block already represents an earlier merge of lifetime $z$: all blocks inside the gap vanish by second $y$, and if the left block instead had a permanent different color, the right block would lose one element per second after second $y$ and die at second $z$. Either way, at second $y$ the right block is down to $z - y$ copies of color $c$, giving it $z - y$ seconds of remaining lifetime.\n\n2. From second $y$ to second $x$: At second $y$, every block between them is gone and the right block touches the left block of color $c$. Every element of the right block now sits right after another copy of color $c$. By the deletion rule, the right block loses no elements while the left block stays alive, pausing its loss from second $y$ until second $x$ (a pause of $0$ seconds when $y = x$).\n\n3. After second $x$: For the left block to finish disappearing at second $x$, its leftmost element had to sit either at the start of the array or right after a surviving block of a different color. Once the left block vanishes at second $x$, the right block takes that spot. Unless an even earlier block of color $c$ gets exposed later, the right block loses one element per second for $z - y$ more seconds.\n\nAdding the $x$ seconds until the left block disappears and the $z - y$ seconds afterward gives the merged block a lifetime of $x + z - y$.",
+     "necessity": "Without this merge rule, even three blocks give the wrong answer. Take the first three pairs of the first sample: $(2, 0), (1, 1), (3, 0)$, which expand to $[0, 0, 1, 0, 0, 0]$. Here the left $0$-block has lifetime $x = 2$, the middle $1$-block has lifetime $y = 1$, and the right $0$-block alone would have lifetime $z = 3$.\n\nTrace the array by hand:\n- Second $1$: Delete index $1$ ($0$), index $3$ ($1 \\neq 0$), and index $4$ ($0 \\neq 1$). That leaves $[0, 0, 0]$: one $0$ from the left block and two $0$s from the right block.\n- Second $2$: Only index $1$ is deleted, leaving $[0, 0]$. Touching the left block's surviving $0$ saved the right block from losing an element during second $2$.\n- Second $3$: Index $1$ is deleted, leaving $[0]$.\n- Second $4$: Index $1$ is deleted, leaving $[]$.\n\nThe array takes $4$ seconds to empty, matching $x + z - y = 2 + 3 - 1 = 4$. Without merging, taking $\\max(2, 1, 3) = 3$ misses the $1$-second pause. Adding the two block lengths directly as $x + z = 2 + 3 = 5$ also fails because the right block already lost $y = 1$ element before the middle $1$ died.\n\nWe also cannot apply $x + z - y$ without checking $y \\le \\min(x, z)$. On $(2, 0), (3, 1), (2, 0)$, which is $[0, 0, 1, 1, 1, 0, 0]$, we have $x = 2$, $y = 3$, and $z = 2$. After second $1$ the array is $[0, 1, 1, 0]$; after second $2$ it is $[1]$; after second $3$ it is $[]$. Both $0$-blocks die at second $2$ before the middle $1$-block finishes dying at second $3$, so they never meet, and blindly plugging into $x + z - y = 2 + 2 - 3 = 1$ gives nonsense.",
+     "leap_hook": ""
+    },
+    {
+     "id": "N6",
+     "claim": "We start each insertion with $y = 0$, update $y = \\max(y, l_{\\text{top}})$ whenever we pop a block with $c_{\\text{top}} \\neq c$, and whenever $c_{\\text{top}} = c$ we pop the top without changing $y$, set $l = l_{\\text{top}} + l - y$, and continue the loop.",
+     "trigger": {
+      "from": "N5",
+      "question": "How do we track the barrier lifetime $y$ while popping the stack, and what should the loop do after merging two blocks of color $c$?"
+     },
+     "payoff": "Leaving $y$ unchanged on a same-color pop treats the merged pair as one block, and continuing the loop lets the enlarged lifetime $l$ challenge deeper survivors in the stack. However, we skipped checking $y \\le \\min(l_{\\text{top}}, l)$ and ignored blocks already missing from the stack, so we must verify why $y$ is always exact and valid.",
+     "uses": [
+      "N3",
+      "N4",
+      "N5"
+     ],
+     "source_claims": [
+      "C21",
+      "C25",
+      "C27",
+      "C28",
+      "C29"
+     ],
+     "is_crux": false,
+     "is_leap": false,
+     "argument": "When a new block $(c, l) = (b_i, a_i)$ arrives at the right edge, it has not moved past any earlier blocks yet. So we start with $y = 0$ to record the longest lifetime among the different-colored blocks we clear out of the way.\n\nWhile the stack is not empty, we check its top block $(c_{\\text{top}}, l_{\\text{top}})$ across three cases:\n- If $c_{\\text{top}} \\neq c$ and $l_{\\text{top}} > l$, this neighbor outlives our block, so we stop the loop.\n- If $c_{\\text{top}} \\neq c$ and $l_{\\text{top}} \\le l$, our block outlives this neighbor. We pop $(c_{\\text{top}}, l_{\\text{top}})$ from the stack. Because our block had to wait $l_{\\text{top}}$ seconds for this neighbor to die, we update $y = \\max(y, l_{\\text{top}})$ and continue the loop.\n- If $c_{\\text{top}} = c$, our block has reached an earlier survivor of its own color. Using $y$ as the barrier lifetime between the left block of lifetime $l_{\\text{top}}$ and our current block of lifetime $l$, they merge into one block of lifetime\n$$l = l_{\\text{top}} + l - y.$$\nWe pop $(c_{\\text{top}}, l_{\\text{top}})$ because it is now absorbed into our current block. We do not update $y$ with $l_{\\text{top}}$ because this popped block has color $c$: it joined our block rather than blocking it as a different-colored neighbor.\n\nAfter merging, we keep looping instead of stopping. The merge can increase $l$, and this larger lifetime may now outlive deeper blocks in the stack that our original block could not outlive on its own.",
+     "necessity": "Take the five pairs $(5, 0), (4, 1), (3, 0), (1, 1), (3, 0)$, which form `[0,0,0,0,0, 1,1,1,1, 0,0,0, 1, 0,0,0]`. Let us run the cosmic rays by hand:\n- Second 1: every block loses one element, deleting the single `1` and joining the last two `0` blocks into `[0,0,0,0, 1,1,1, 0,0,0,0]`.\n- Second 2: each of the three blocks loses one element, leaving `[0,0,0, 1,1, 0,0,0]`.\n- Second 3: each block loses one element, leaving `[0,0, 1, 0,0]`.\n- Second 4: each block loses one element, deleting `1` and joining the remaining `0`s into `[0, 0]`.\n- Seconds 5 and 6: `[0, 0]` shrinks to `[0]` and then `[]`, taking $6$ seconds in total.\n\nNow trace the stack when the fifth pair $(3, 0)$ arrives. The first four pairs have strictly decreasing sizes $5 > 4 > 3 > 1$, so none pops its neighbor and the stack from bottom to top is $(0, 5), (1, 4), (0, 3), (1, 1)$. Starting with $(c, l) = (0, 3)$ and $y = 0$, we first pop $(1, 1)$ since $1 \\le 3$ and set $y = 1$. Next we hit $(0, 3)$, pop it while keeping $y = 1$, and merge to $l = 3 + 3 - 1 = 5$.\n\nIf we stopped the loop right after this merge, we would never test $l = 5$ against $(1, 4)$, leaving the maximum lifetime at $5$ instead of $6$. Likewise, if we updated $y = \\max(y, l_{\\text{top}})$ on same-color pops before merging, popping $(0, 3)$ would set $y = 3$, giving $l = 3 + 3 - 3 = 3$, which stops at $(1, 4)$ and again gives $5$. Only by keeping $y = 1$ on the merge and continuing the loop does $l = 5$ pop $(1, 4)$ to set $y = \\max(1, 4) = 4$, and then merge with $(0, 5)$ to get $5 + 5 - 4 = 6$.",
+     "leap_hook": ""
+    },
+    {
+     "id": "N7",
+     "claim": "No two adjacent stack blocks ever share a color, and whenever $c_{\\text{top}} = c$ is reached, $y$ equals the maximum lifetime of all blocks strictly between $c_{\\text{top}}$ and our current block while satisfying $y < l_{\\text{top}}$ and $y \\le l$.",
+     "trigger": {
+      "from": "N6",
+      "question": "Why does $y$ capture blocks that were already popped in earlier steps, and why is $y \\le \\min(l_{\\text{top}}, l)$ guaranteed every time we reach $c_{\\text{top}} = c$?"
+     },
+     "payoff": "Because stack lifetimes strictly decrease, every popped block above $l_{\\text{top}}$ gives $y < l_{\\text{top}}$, which makes each merge strictly increase $l$ and ensures $y \\le l$ holds across multiple merges, while any earlier missing block died no later than the stack block that hid it. All that remains is to place our finished block on the stack, read the prefix answer, and count the total work.",
+     "uses": [
+      "N3",
+      "N4",
+      "N5",
+      "N6"
+     ],
+     "source_claims": [
+      "C19",
+      "C30",
+      "C31",
+      "C32",
+      "C33"
+     ],
+     "is_crux": false,
+     "is_leap": false,
+     "argument": "First, consider any block $M$ from the earlier prefix that is missing from the stack before our new block arrives. Among all blocks from $M$ to the end of that earlier prefix that live at least as long as $M$, pick the rightmost one, $S$. Every block to the right of $S$ in that prefix has a shorter lifetime than $M$, and $S$ lives at least as long as $M$, so $S$ strictly outlives everything to its right. Because the stack holds every block that outlives everything to its right, $S$ must be in the stack. Since $M$ is missing from the stack, $S$ cannot be $M$, so $S$ sits strictly to $M$'s right and lives at least as long as $M$.\n\nNow suppose two blocks of the same color $c$ sat adjacent in the stack, with $(c, x)$ directly below $(c, z)$. Stack lifetimes strictly decrease from bottom to top, so $x > z$. Every block strictly between $(c, x)$ and $(c, z)$ is missing from the stack. For any such missing block $M$, pick that stack block $S$ to $M$'s right that lives at least as long as $M$. Because no stack block lies strictly between $(c, x)$ and $(c, z)$, $S$ must be $(c, z)$ or sit above $(c, z)$. Lifetimes decrease going up the stack, so $S$ has lifetime at most $z$, which means $M$ also has lifetime at most $z$. Thus the maximum lifetime $y$ among all blocks strictly between $(c, x)$ and $(c, z)$ satisfies $y \\le z = \\min(x, z)$. By the merge rule, those two blocks meet and combine into a single block (and our loop always pops and merges when $c_{\\text{top}} = c$), so no two adjacent blocks in the stack ever share a color.\n\nNext, trace an insertion whenever the loop reaches a stack block $T = (c_{\\text{top}}, l_{\\text{top}})$ with $c_{\\text{top}} = c$. Every value folded into $y$ came either from the initial $0$ or from a popped stack block that sat strictly above $T$. Every block takes at least $1$ second to vanish, and stack lifetimes strictly decrease from bottom to top, so $0 < l_{\\text{top}}$ and every popped block above $T$ had lifetime strictly less than $l_{\\text{top}}$. Thus $y < l_{\\text{top}}$ holds whenever $c_{\\text{top}} = c$ is reached. Merging at $T$ replaces $l$ with $l_{\\text{top}} + l - y = l + (l_{\\text{top}} - y)$. Because $y < l_{\\text{top}}$, the added time $l_{\\text{top}} - y$ is positive, so each merge makes $l$ strictly larger. Meanwhile, $y$ starts at $0 \\le l$, only updates when we pop a different-colored block with $l_{\\text{top}} \\le l$, and does not change when a merge increases $l$. Therefore, $y \\le l$ holds at every merge as well, guaranteeing $y \\le \\min(l_{\\text{top}}, l)$.\n\nFinally, check that $y$ equals the maximum lifetime among all blocks strictly between $T = (c, l_{\\text{top}})$ and our current block. There are two cases: the first merge during this insertion, and any later merge during the same insertion.\n\nIn the first merge, our current block is the newly arrived block, and $T$ is the highest block of color $c$ in the stack. Every stack block strictly between $T$ and our new block had a different color and was popped, so $y$ equals the maximum of their lifetimes (or $0$ if none existed). For any missing block $M$ strictly between $T$ and our new block, its witnessing stack block $S$ in the earlier prefix sat to $M$'s right and thus above $T$, so $S$ was popped and contributed at least $M$'s lifetime to $y$. Thus $y$ equals the maximum lifetime of all blocks strictly between $T$ and our new block.\n\nIn a later merge, our current block was formed by an earlier merge at a higher stack block $T_1 = (c, l_1)$, when $y$ held some value $y_1 < l_1$. Our merged block's left end now sits at $T_1$, so the blocks strictly between $T$ and our current block are the blocks strictly between $T$ and $T_1$. Because no two adjacent stack blocks share a color, at least one stack block $B$ sat strictly between $T$ and $T_1$. Every stack block strictly between $T$ and $T_1$ had color different from $c$ (since $T$ is the next block of color $c$) and sat below $T_1$, so its lifetime exceeds $l_1 > y_1$. Popping those blocks overwrote $y_1$, making $y$ the maximum lifetime among all stack blocks strictly between $T$ and $T_1$, with $y > l_1$. Take any missing block $M$ strictly between $T$ and $T_1$, along with the stack block $S$ to its right that lives at least as long as $M$. If $S$ sat below $T_1$, then $S$ was one of the popped stack blocks between $T$ and $T_1$, so $y$ is at least $S$'s lifetime and thus at least $M$'s lifetime. If $S$ was $T_1$ or sat above $T_1$, then $S$'s lifetime is at most $l_1 < y$, so $M$'s lifetime is also less than $y$. Either way, no missing block beats $y$, so $y$ equals the maximum lifetime of all blocks strictly between $T$ and our current block.",
+     "necessity": "Without distinct adjacent colors in the stack and the guarantee that $y$ gets overwritten between merges, keeping $y$ unchanged on a merge would corrupt later merges. Take the input pairs $(5, 0), (3, 1), (3, 0), (2, 1), (4, 0)$, which form $[0,0,0,0,0, 1,1,1, 0,0,0, 1,1, 0,0,0,0]$. Simulating step by step: at second $1$ it becomes $[0,0,0,0, 1,1, 0,0, 1, 0,0,0]$; at second $2$ the single $1$ dies and joins the right zeros into $[0,0,0, 1, 0,0,0]$; at second $3$ the remaining $1$ dies to leave $[0,0,0,0]$, which takes $4$ more seconds to empty at second $7$. In the first three pairs $(5, 0), (3, 1), (3, 0)$, the barrier $(3, 1)$ ties the right $(3, 0)$ at lifetime $3$. If we failed to merge on that tie and left two same-color blocks adjacent in the stack as $[(0, 5), (0, 3)]$, then pair $(2, 1)$ would push $(1, 2)$, and pair $(4, 0)$ would pop $(1, 2)$ to set $y = 2$, merge with $(0, 3)$ into $l = 3 + 4 - 2 = 5$ while keeping $y = 2$, and immediately merge with $(0, 5)$. Because no block sat between $(0, 5)$ and $(0, 3)$ in the stack to overwrite $y$ with the $(3, 1)$ barrier of $3$, that second merge would compute $5 + 5 - 2 = 8$ instead of $7$. Similarly, without knowing that missing blocks are bounded by the stack blocks that hid them and that $y \\le \\min(l_{\\text{top}}, l)$ always holds at $c_{\\text{top}} = c$, we could not safely forget popped blocks or apply $l_{\\text{top}} + l - y$ without keeping all past blocks in a range-maximum structure.",
+     "leap_hook": ""
+    },
+    {
+     "id": "N8",
+     "claim": "Once the loop stops, we push $(c, l)$ onto the stack and read the current prefix's strength from the bottom of the stack, solving all $n$ prefixes in $O(n)$ time.",
+     "trigger": {
+      "from": "N7",
+      "question": "Once the stack loop finishes, where do we store the new block, where do we read the prefix's strength, and how fast is the whole algorithm?"
+     },
+     "payoff": "Pushing $(c, l)$ maintains the strictly decreasing right-edge schedule with distinct adjacent colors, the bottom entry holds the longest lifetime in the prefix, and since each of the $n$ blocks is pushed once and popped at most once, the entire test case runs in $O(n)$ time.",
+     "uses": [
+      "N2",
+      "N3",
+      "N4",
+      "N6",
+      "N7"
+     ],
+     "source_claims": [
+      "C34",
+      "C35",
+      "C36",
+      "C37",
+      "C38"
+     ],
+     "is_crux": false,
+     "is_leap": false,
+     "argument": "When the loop stops, there are two cases. In the first case, the stack is empty. Pushing $(c, l)$ leaves a single entry on the stack, which keeps lifetimes strictly decreasing and has no adjacent entries of the same color. In the second case, the stack is not empty, so the loop stopped at a top entry $(c_{\\text{top}}, l_{\\text{top}})$ with $c_{\\text{top}} \\neq c$ and $l_{\\text{top}} > l$. Because stack lifetimes strictly decrease from bottom to top, every entry still on the stack has lifetime at least $l_{\\text{top}} > l$, so each of them outlives our new block. Meanwhile, $(c, l)$ sits at the right end of the prefix with nothing to its right, so it outlives everything to its right. Pushing $(c, l)$ places $l$ above $l_{\\text{top}} > l$ and $c$ above $c_{\\text{top}} \\neq c$. Therefore, in both cases, the stack still holds all blocks that outlive everything to their right, with strictly decreasing lifetimes from bottom to top and distinct adjacent colors.\n\nNext, the strength of the prefix is the maximum lifetime among all of its blocks. Every block no longer on the stack was either popped because a block to its right had lifetime $l \\ge l_{\\text{top}}$, or merged into a combined block of lifetime $l_{\\text{top}} + l - y$, which is at least $l_{\\text{top}}$ because $y \\le l$. So at least one entry currently on the stack achieves the maximum lifetime in the prefix. Because stack lifetimes strictly decrease from bottom to top, the bottom entry holds that maximum lifetime. Storing the stack in an array lets us read index $0$ to get the prefix's strength in $O(1)$ time.\n\nFinally, across all $n$ input pairs, each insertion pushes exactly one entry onto the stack at the end, giving $n$ pushes in total. Inside the loop, every step before stopping pops one entry, either a shorter different-colored block or a same-color partner. Each of the $n$ pushed entries can be popped at most once, so at most $n$ pops happen across the entire test case. Every push, pop, merge update, and index-$0$ lookup takes $O(1)$ time, so we find all $n$ prefix strengths in $O(n)$ time.",
+     "necessity": "Take the three pairs $(2, 0)$, $(1, 1)$, and $(3, 0)$. After the first pair $(2, 0)$, the array is $[0, 0]$ and the stack holds $[(0, 2)]$. Now add the second pair $(1, 1)$ to get $[0, 0, 1]$. In second $1$, the first $0$ and the $1$ are deleted, leaving $[0]$. In second $2$, the remaining $0$ is deleted, leaving $[]$, so the strength is $2$. In our algorithm, $(c, l) = (1, 1)$ meets $(0, 2)$ on the stack and stops right away because $2 > 1$. Pushing $(1, 1)$ makes the stack $[(0, 2), (1, 1)]$ from bottom to top. If we read the answer from the top instead of the bottom, we would output $1$ instead of $2$. And if we skipped pushing $(1, 1)$, the stack would stay $[(0, 2)]$. Then when the third pair $(3, 0)$ arrives, $(c, l) = (0, 3)$ would immediately merge with $(0, 2)$ using $y = 0$ and report $2 + 3 - 0 = 5$. By hand, $[0, 0, 1, 0, 0, 0]$ loses its first $0$, its $1$, and the $0$ right after $1$ in second $1$, leaving $[0, 0, 0]$. Those three $0$s take $3$ more seconds to disappear, so the true strength is $4$, not $5$.",
+     "leap_hook": ""
+    }
+   ],
+   "review": {
+    "issues": [
+     {
+      "node": "N5",
+      "type": "wrong",
+      "severity": "major",
+      "problem": "N5 claims that an earlier color-$c$ block of lifetime $x$ and a right color-$c$ block of lifetime $z$ separated by barrier max lifetime $y$ 'meet before dying precisely when $y \\le \\min(x, z)$, merging into one block of lifetime $x + z - y$.' This is false at the boundary $y = \\min(x, z)$. On $(5, 0), (3, 1), (3, 0)$ ($x = 5, y = 3, z = 3$), the array evolves $[0^5, 1^3, 0^3] \\to [0^4, 1^2, 0^2] \\to [0^3, 1^1, 0^1] \\to [0^2]$: the middle $1$-block and right $0$-block vanish simultaneously at second $3$, so the two $0$-blocks never meet, and the right block's true lifetime is $3$, not $5$. Similarly, on $(2, 0), (2, 1), (5, 0)$ ($x = 2, y = 2, z = 5$), the left $0$-block and middle $1$-block vanish simultaneously at second $2$, so the two $0$-blocks never meet.",
+      "fix": "State that the two blocks strictly meet before dying when $y < \\min(x, z)$, while at equality $y = \\min(x, z)$ one block vanishes at the exact second the gap clears, producing a $0$-second pause. In both cases ($y \\le \\min(x, z)$), the combined lifetime until both blocks vanish is $x + z - y$ (equal to $\\max(x, z)$ at a tie) and color $c$ sits continuously at the right edge from second $0$ until second $x + z - y$."
+     },
+     {
+      "node": "N5",
+      "type": "gap",
+      "severity": "major",
+      "problem": "N5's proof of $x + z - y$ fails when either block is already an earlier merge, yet N6 applies N5 to both cases. First, N5 never addresses an already-merged left block (for example, $(5, 0), (2, 1), (3, 0), (1, 2), (4, 0)$ or $(5, 0), (3, 1), (3, 0), (2, 1), (4, 0)$, where an internal different-color block inside the merged left block is still alive at second $y$), treating the left block in Phases 2 and 3 as a single contiguous block of color $c$. Second, for an already-merged right block in Phase 1, N5 claims that 'all blocks inside the gap vanish by second $y$, and if the left block instead had a permanent different color, the right block would lose one element per second after second $y$ and die at second $z$. Either way, at second $y$ the right block is down to $z - y$ copies of color $c$.' This conflates the gap between the two blocks with internal gaps inside the merged right block: if an internal block inside the merged right block is still alive at second $y$, the right block is not down to $z - y$ copies and loses more than one element per second afterward. That step only holds if all internal blocks of the merged right block have vanished by second $y$, which N5 neither assumes nor proves.",
+      "fix": "Reframe the stack invariant around the prefix's right-edge color schedule $R(t)$ (where stack entries $(c_j, l_j)$ mean the rightmost surviving element has color $c_j$ on $[l_{j+1}, l_j)$ with $l_{k+1} = 0$, and empty for $t \\ge l_1$). Under this invariant, a newly appended block $(b_i, a_i)$ loses $1$ element during each second $t$ with $R(t) \\neq b_i$ and $0$ when $R(t) = b_i$, so its lifetime and the updated schedule follow directly without tracking internal blocks of merged entries. Alternatively, if keeping the block-merging view, prove inductively that every merged block $(c, x)$ exposes color $c$ continuously at its right edge on $[0, x)$ and vanishes at $x$ (handling a merged left block), and explicitly require (then verify in N7 via $y > l_1$) that all internal blocks inside a merged right block have vanished by second $y$."
+     },
+     {
+      "node": "N6",
+      "type": "gap",
+      "severity": "minor",
+      "problem": "N3 defined each stack entry as an individual original block that outlives everything to its right, but N6 begins merging same-color entries into a single stack entry (even on ties $y = z$ where the blocks never physically touch) without stating the updated stack invariant for what a merged entry represents. This unannounced shift leads directly to the broken proofs in N7 and the inaccurate invariant statement in N8.",
+      "fix": "Explicitly state what a stack entry represents once merges occur—either a maximal run $(c, l)$ in the prefix's right-edge color schedule, or a merged span $[L, R]$ of original blocks whose right edge continuously shows color $c$ up to second $l$ and vanishes at second $l$."
+     },
+     {
+      "node": "N7",
+      "type": "wrong",
+      "severity": "major",
+      "problem": "N7's proof relies on the invariant from N3 that 'the stack holds every block that outlives everything to its right', which is false once ties ($y = z < x$) are merged. On N7's own example $(5, 0), (3, 1), (3, 0)$, the original blocks have lifetimes $5, 3, 3$, so both $(5, 0)$ and $(3, 0)$ outlive everything to their right, yet the stack holds only one merged entry $[(0, 5)]$. This breaks three parts of N7: (1) Paragraph 1 claims that a missing block $M$'s rightmost dominating block $S$ 'must be in the stack', which fails for $M = (3, 1)$ because $S = (3, 0)$ was absorbed into $(0, 5)$. (2) Paragraph 2 argues that adjacent same-color blocks in the stack cannot exist because $y \\le \\min(x, z)$ makes them physically meet, which fails at $y = z$. (3) Paragraph 5 claims that on $(5, 0), (3, 1), (3, 0), (2, 1), (4, 0)$ (where popping $(1, 2)$ gives $y = 2$ upon reaching $T = (0, 5)$), every missing block $M$ between $T$ and $(4, 0)$ has its witness $S$ above $T$, so $y$ equals the maximum lifetime of all blocks strictly between $T$ and $(4, 0)$. For $M = (3, 1)$ (lifetime $3 > 2 = y$), $S = (3, 0)$ was absorbed into $T$ rather than sitting above $T$. Even if $T$ is reinterpreted as a span $[L(T), R(T)]$ so $(3, 1)$ lies inside $T$ rather than between $T$ and $(4, 0)$, N7 never defines stack entries as spans (and Paragraph 6 refers to 'our merged block's left end now sits at $T_1$' without distinguishing left and right ends of $T$ and $T_1$).",
+      "fix": "Prove distinct adjacent colors directly by induction from the loop's stopping condition (we only push $(c, l)$ when the stack is empty or $c_{\\text{top}} \\neq c$, and only ever pop from the top). For $y$, either switch to the right-edge color schedule $R(t)$ (where $y$ is simply the end time of the last popped interval, making the missing-block argument unnecessary), or explicitly define each stack entry as covering a disjoint contiguous span $[L, R]$ of original blocks, prove by induction that every original block outside all stack spans is dominated by a stack entry strictly to its right, and prove $y$ equals the maximum lifetime of all original blocks strictly between $R(T)$ and $L(\\text{current})$."
+     },
+     {
+      "node": "N8",
+      "type": "retract",
+      "severity": "minor",
+      "problem": "Paragraph 1 concludes that 'the stack still holds all blocks that outlive everything to their right', which is inaccurate once same-color ties such as $(5, 0)$ and $(3, 0)$ in $(5, 0), (3, 1), (3, 0)$ are combined into one entry $(0, 5)$. In addition, Paragraph 2 verifies only that the bottom stack entry is at least the maximum lifetime of all blocks in the prefix, without explicitly noting that a merged entry's value $l_{\\text{top}} + l - y$ never exceeds the true maximum lifetime of the prefix (a real point to check when $y = z < x$, where the right block's true lifetime is $z$ rather than $x + z - y = x$).",
+      "fix": "State the accurate stack invariant (the coalesced right-edge color schedule, or merged right-edge blocks with strictly decreasing lifetimes and distinct adjacent colors), and note that every stack entry's $l$ equals the maximum true lifetime among the original blocks it represents (so the bottom entry equals the prefix's strength rather than merely bounding it from above)."
+     }
+    ],
+    "pass": false
+   },
+   "action": "refilled flagged nodes"
+  },
+  {
+   "nodes": [
+    {
+     "id": "N1",
+     "claim": "Each input pair $(a_i, b_i)$ is a block of $a_i$ copies of color $b_i$ that loses one element per second whenever it sits at the start of the array or right after a different color, which is too slow to simulate directly when $a_i$ reaches $10^9$.",
+     "trigger": {
+      "from": "problem",
+      "question": "What happens to the blocks of identical numbers each second, and why can't we simulate the deletions step by step?"
+     },
+     "payoff": "We can view the array as colored blocks shrinking by one element per second at every color boundary. Because blocks can be huge and we need the strength of all $n$ prefixes, we next ask whether adding a new block on the right ever alters what happens to the blocks already on its left.",
+     "uses": [],
+     "source_claims": [
+      "C1",
+      "C4"
+     ],
+     "is_crux": false,
+     "is_leap": false,
+     "argument": "Call each value $b_i$ a **color**, and call the $a_i$ copies of $b_i$ from pair $(a_i, b_i)$ a **block**. Let's see which elements inside a block die during one second. By the problem rule, an element $s_k$ dies when $k = 1$ or $s_k \\neq s_{k-1}$. Every element in a block after its first copy sits right after another copy of $b_i$. Because $k > 1$ and $s_k = s_{k-1}$ at all of those positions, none of those inner copies die. Only the first copy of the block can die, and there are two cases for what sits to its left. Case 1: The block sits at the start of the array, or right after a block of a different color. Then its first copy either has $k = 1$ or satisfies $s_k \\neq s_{k-1}$, so that copy dies and the block loses one element. Case 2: The block sits right after another block of the same color $b_i$. Then its first copy has $k > 1$ and $s_k = s_{k-1}$, so it survives and the block loses zero elements. Take $[0, 0, 1, 1, 1]$, which is a block of two $0$s followed by a block of three $1$s. Both blocks fall into Case 1, so after one second each loses one copy, leaving $[0, 1, 1]$. Still, we cannot simulate this rule one second at a time. A single block at the start of the array can have $a_1 = 10^9$ copies. By Case 1, it loses just one copy per second, so stepping through $10^9$ seconds across up to $n = 3 \\cdot 10^5$ prefixes will far exceed the $2$-second time limit.",
+     "necessity": "Without grouping identical copies into blocks, we cannot even build the starting array in memory. Take $n = 1$ with the single pair $(a_1, b_1) = (10^9, 0)$. Writing out $10^9$ separate $32$-bit integers takes $4$ gigabytes of RAM, which exceeds the $512$-megabyte limit before we simulate anything. Even if we keep that block compressed as $(10^9, 0)$ and simulate second by second, second $1$ shrinks it to $(999{,}999{,}999, 0)$, second $2$ shrinks it to $(999{,}999{,}998, 0)$, and reaching $(0, 0)$ takes $10^9$ steps. Spending $10^9$ steps on a single prefix of length $1$ already blows the time budget when we must solve up to $3 \\cdot 10^5$ prefixes. Without a way to jump directly to when whole blocks vanish, we are stuck with a simulation that times out.",
+     "leap_hook": ""
+    },
+    {
+     "id": "N2",
+     "claim": "Defining a block's lifetime as the seconds until it vanishes—equal to $a_i$ if it never meets its own color on the left—each prefix's strength is the maximum lifetime among its blocks, and because deletions look only left, appending new blocks never changes earlier lifetimes.",
+     "trigger": {
+      "from": "N1",
+      "question": "Since we want the strength for every prefix, does appending a new block on the right ever change how long the earlier blocks survive?"
+     },
+     "payoff": "We can process the pairs $(a_i, b_i)$ one by one from left to right and never revise an older block's lifetime. To find the new block's lifetime, we now need to know which earlier blocks in the current prefix it can ever touch.",
+     "uses": [
+      "N1"
+     ],
+     "source_claims": [
+      "C2",
+      "C3",
+      "C5",
+      "C15"
+     ],
+     "is_crux": false,
+     "is_leap": false,
+     "argument": "Call the number of seconds until all elements of a block disappear its **lifetime**. Suppose a block of $a_i$ elements never touches an earlier block of its own color on its left. Then in every second while it still has elements, it sits either at the start of the array or right after a block of a different color. Because a block loses one element in each such second, starting with $a_i$ elements means it disappears after $a_i$ seconds. So its lifetime is $a_i$.\n\nNext, connect block lifetimes to the strength of a prefix. Every element in a prefix belongs to one of its blocks. The prefix becomes empty at the exact second its last surviving element disappears. That happens when the longest-lived block finishes disappearing, so the strength of a prefix equals the maximum lifetime among all blocks in that prefix.\n\nNow check whether adding new blocks on the right can alter those lifetimes. In second 1, an element $s_k$ dies when $k = 1$ or $s_k \\neq s_{k-1}$. This check looks only at $s_k$ and its immediate left neighbor $s_{k-1}$, never at anything to the right of $s_k$. Appending new elements to the right end leaves every earlier element with the exact same left neighbor at second 1. So the exact same earlier elements survive second 1 in the exact same order. Applying the same check to each following second, appending blocks on the right never changes when any earlier element dies. Therefore, earlier block lifetimes never change, and we can process the pairs $(a_i, b_i)$ one by one from left to right.",
+     "necessity": "Without block lifetimes and this left-only rule, we would be stuck treating each of the $n$ prefixes as a separate problem from scratch. Even at one step per block, re-evaluating every prefix would take $1 + 2 + \\dots + n$ steps. When $n = 3 \\cdot 10^5$, that is roughly $4.5 \\cdot 10^{10}$ operations, which will time out.\n\nWork out a two-block example by hand to see how the first block's fate stays frozen. Start with $(2, 0)$, which is $[0, 0]$. In second 1 the first $0$ dies, leaving $[0]$, and in second 2 the remaining $0$ dies, leaving $[]$. So the $[0, 0]$ block has lifetime $2$. Now append $(3, 1)$ on the right to get $[0, 0, 1, 1, 1]$. In second 1, position 1 ($0$) and position 3 ($1 \\neq 0$) die, leaving $[0, 1, 1]$. In second 2, position 1 ($0$) and position 2 ($1 \\neq 0$) die, leaving $[1]$. In second 3, the last $1$ dies, leaving $[]$. The $[0, 0]$ block still died at second 2, keeping its lifetime of $2$. Meanwhile, the $[1, 1, 1]$ block never met another $1$ on its left, so its lifetime is $3$, and the prefix strength is $\\max(2, 3) = 3$. Because old lifetimes stay fixed, each new prefix only requires finding the one new block's lifetime.",
+     "leap_hook": ""
+    },
+    {
+     "id": "N3",
+     "claim": "A newly appended block can only ever touch earlier blocks that outlive everything to their right, which form a stack of $(c, l)$ pairs whose lifetimes $l$ strictly decrease from bottom to top.",
+     "trigger": {
+      "from": "N2",
+      "question": "Which earlier blocks in the current prefix can a newly appended block actually touch as time passes?"
+     },
+     "payoff": "This stack gives the exact schedule of which color $c$ sits at the right edge of the prefix up to second $l$. Next, we need to trace what happens when a new block $(b_i, a_i)$ arrives and meets the top of this stack.",
+     "uses": [
+      "N1",
+      "N2"
+     ],
+     "source_claims": [
+      "C16",
+      "C17",
+      "C18"
+     ],
+     "is_crux": true,
+     "is_leap": false,
+     "argument": "Suppose we append a new block $X$ to the right end of the current prefix. Appending $X$ never changes the lifetime of any earlier block. For $X$ to ever touch an earlier block $B$, every block originally between $B$ and $X$ must vanish first. At that moment, $B$ must still have at least one element left. Suppose instead that some block $D$ to the right of $B$ has a lifetime greater than or equal to $B$'s lifetime. By the second when $D$ finally vanishes, $B$ has already vanished too. So $D$ blocks $B$ until $B$ is gone, meaning $B$ never reaches the right edge of the prefix and $X$ never touches $B$. Therefore, $X$ can only ever touch earlier blocks that outlive every block to their right in the prefix. As cosmic rays strike, the rightmost survivor shrinks and dies, exposing the next survivor to its left as the new rightmost block. All $X$ ever sees of the prefix is which color sits at that right edge and when each right-edge block dies. So we keep only those survivors in left-to-right order inside a stack from bottom to top, storing each block's color $c$ and lifetime $l$ as a pair $(c, l)$. Now take any two stack entries with $(c_1, l_1)$ below $(c_2, l_2)$. Because the stack follows left-to-right order, the second block sits to the right of the first block in the prefix. Because the first block belongs to the stack, it outlives every block to its right, which includes the second block. Therefore $l_1 > l_2$, so the lifetimes $l$ strictly decrease from bottom to top.",
+     "necessity": "Without this view, we are stuck remembering the whole prefix instead of just its right-edge schedule. Worse, we might think a new block can reach an older block that actually dies behind a longer-lived neighbor. Take the prefix $(1, 0), (2, 1)$, which represents $[0, 1, 1]$. The block $[0]$ sits at the start and dies in $1$ second. The block $[1, 1]$ never meets another $1$ on its left, so it dies in $2$ seconds. Since $1 \\le 2$, $[0]$ does not outlive $[1, 1]$. Now append $(3, 0)$ to get $[0, 1, 1, 0, 0, 0]$. In second $1$, positions $1$, $2$, and $4$ die, leaving $[1, 0, 0]$. In second $2$, positions $1$ and $2$ die, leaving $[0]$. In second $3$, position $1$ dies, leaving $[]$. The new $[0, 0, 0]$ never touched the first $[0]$ because $[0]$ vanished at second $1$ while $[1, 1]$ stood in the way until second $2$. If we kept $[0]$ as a reachable target and let the two $0$-blocks join up, we would give the array more than $3$ seconds of life and get the wrong answer.",
+     "leap_hook": ""
+    },
+    {
+     "id": "N4",
+     "claim": "Starting our new block as $(c, l) = (b_i, a_i)$, we inspect the stack top $(c_{\\text{top}}, l_{\\text{top}})$: when $c_{\\text{top}} \\neq c$, we pop the top if $l_{\\text{top}} \\le l$ because our block outlives and hides it from future blocks, and we stop if $l_{\\text{top}} > l$ because that neighbor outlives our block.",
+     "trigger": {
+      "from": "N3",
+      "question": "When a new block $(b_i, a_i)$ arrives at the right edge, how does it interact with a top-of-stack block of a different color?"
+     },
+     "payoff": "Shorter different-colored blocks get cleared from the stack, while a longer-lived different-colored block acts as a wall that eats our block in $l$ seconds. This raises the question of what happens when popping shorter blocks exposes a survivor of the same color $c$.",
+     "uses": [
+      "N2",
+      "N3"
+     ],
+     "source_claims": [
+      "C20",
+      "C22",
+      "C23",
+      "C24",
+      "C26"
+     ],
+     "is_crux": false,
+     "is_leap": false,
+     "argument": "When the next pair $(a_i, b_i)$ arrives, we start our current block as $(c, l) = (b_i, a_i)$. If this block never touches an earlier block of color $c$ on its left, its lifetime is $l = a_i$. If the stack is empty, nothing sits to its left, so we stop right away. Otherwise, our block first meets the current rightmost survivor of the prefix, which sits at the stack top $(c_{\\text{top}}, l_{\\text{top}})$. Suppose $c_{\\text{top}} \\neq c$. There are two cases. First, suppose $l_{\\text{top}} \\le l$. Every second, our block loses at most one element, so it survives for at least $l$ seconds. Since $l_{\\text{top}} \\le l$, the top block vanishes no later than second $l$, before or right as our block vanishes. Thus $(c_{\\text{top}}, l_{\\text{top}})$ no longer outlives everything to its right, and our block hides it from any future blocks added further right. So we pop $(c_{\\text{top}}, l_{\\text{top}})$ from the stack and inspect the next block underneath. Second, suppose $l_{\\text{top}} > l$. Because this different-colored neighbor stays alive past second $l$, it blocks our block from ever touching anything further left. Without touching its own color on the left, our block loses one element per second and vanishes at second $l$, while $(c_{\\text{top}}, l_{\\text{top}})$ survives and still outlives everything to its right. So we leave $(c_{\\text{top}}, l_{\\text{top}})$ on the stack and stop popping.",
+     "necessity": "Both rules keep the stack honest about what sits at the right edge over time. First, take pairs $(1, 0)$ and $(2, 1)$, giving $[0, 1, 1]$. In second 1, the $0$ and the first $1$ are deleted, leaving $[1]$. In second 2, $[1]$ is deleted, leaving $[]$. Here $l_{\\text{top}} = 1 \\le 2 = l$: the $0$ dies before $1, 1$ does, so $1$ is the only color future blocks can touch. If we did not pop $(0, 1)$, the stack would keep a dead block that never reaches the right edge. Next, append $(1, 0)$ after $(3, 0)$ and $(2, 1)$, giving $[0, 0, 0, 1, 1, 0]$ with stack bottom $(0, 3)$ and top $(1, 2)$. In second 1, the first $0$, the first $1$, and the last $0$ are deleted, leaving $[0, 0, 1]$. Second 2 leaves $[0]$, and second 3 leaves $[]$. Because $l_{\\text{top}} = 2 > 1 = l$, the last $0$ vanishes at second 1 while a $1$ still stands in the way and sits at the right edge during second 2. If we popped $(1, 2)$ instead of stopping, we would erase that $1$ from the right-edge schedule and falsely let the last $0$ reach $(0, 3)$.",
+     "leap_hook": ""
+    },
+    {
+     "id": "N5",
+     "claim": "When an earlier block of color $c$ with lifetime $x$ and a right block of color $c$ with lifetime $z$ are separated by blocks whose maximum lifetime is $y$, they meet before dying precisely when $y \\le \\min(x, z)$, merging into one block of lifetime $x + z - y$.",
+     "trigger": {
+      "from": "N4",
+      "question": "What happens to a block's lifetime if all the different-colored blocks right before it die and it touches an earlier block of its own color?"
+     },
+     "payoff": "During the first $y$ seconds the right block loses $y$ elements, from second $y$ to $x$ touching its same-color partner pauses its loss, and after second $x$ its remaining $z - y$ elements die one per second. Now we must see how our stack loop tracks $y$ and performs this merge.",
+     "uses": [
+      "N1",
+      "N2"
+     ],
+     "source_claims": [
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "C10",
+      "C11",
+      "C12",
+      "C13",
+      "C14"
+     ],
+     "is_crux": true,
+     "is_leap": false,
+     "argument": "Two blocks of color $c$ with lifetimes $x$ and $z$ separated by a barrier of maximum lifetime $y$ combine into one continuous right-edge schedule of color $c$ with lifetime $x + z - y$ precisely when $y \\le \\min(x, z)$—strictly meeting before dying when $y < \\min(x, z)$ and handing off with a $0$-second pause when $y = \\min(x, z)$—while $y > \\min(x, z)$ blocks any merge. The inductive right-edge color-$c$ schedule on $[0, x)$, the clearance of all intervening and internal non-$c$ blocks by second $y$, and the first $y$ seconds of unit-rate erosion on the right schedule are validated as established context. Jumping to the final state transformation: when $y > \\min(x, z)$, one side vanishes before the barrier clears at second $y$ and the schedules stay separate; when $y \\le \\min(x, z)$, erosion pauses across $[y, x)$ behind the left color-$c$ schedule and resumes at second $x$ for the remaining $z - y$ seconds, producing total lifetime $x + z - y$ (matching $\\max(x, z)$ at $y = \\min(x, z)$) with color $c$ occupying the right edge throughout $[0, x + z - y)$.",
+     "necessity": "Without the $x + z - y$ merge formula, the prefix $(2, 0), (1, 1), (2, 0)$ ($x = 2, y = 1, z = 2$) produces $2$ if blocks never merge or $4$ if lifetimes simply add as $x + z$, missing the true strength $3$. Initial expansion to $[0, 0, 1, 0, 0]$ and standard boundary deletions through gap clearance at $y = 1$ are validated as context, leaving $[0, 0]$ once the middle $1$ vanishes. Jumping to completion, the merged block takes $2$ additional seconds to empty at second $2 + 2 - 1 = 3$.",
+     "leap_hook": ""
+    },
+    {
+     "id": "N6",
+     "claim": "We start each insertion with $y = 0$, update $y = \\max(y, l_{\\text{top}})$ whenever we pop a block with $c_{\\text{top}} \\neq c$, and whenever $c_{\\text{top}} = c$ we pop the top without changing $y$, set $l = l_{\\text{top}} + l - y$, and continue the loop.",
+     "trigger": {
+      "from": "N5",
+      "question": "How do we track the barrier lifetime $y$ while popping the stack, and what should the loop do after merging two blocks of color $c$?"
+     },
+     "payoff": "Leaving $y$ unchanged on a same-color pop treats the merged pair as one block, and continuing the loop lets the enlarged lifetime $l$ challenge deeper survivors in the stack. However, we skipped checking $y \\le \\min(l_{\\text{top}}, l)$ and ignored blocks already missing from the stack, so we must verify why $y$ is always exact and valid.",
+     "uses": [
+      "N3",
+      "N4",
+      "N5"
+     ],
+     "source_claims": [
+      "C21",
+      "C25",
+      "C27",
+      "C28",
+      "C29"
+     ],
+     "is_crux": false,
+     "is_leap": false,
+     "argument": "When a new pair $(a_i, b_i)$ arrives, we start our current block as $(c, l) = (b_i, a_i)$ and set $y = 0$, since we have not popped any blocks between our block and the stack yet. Once merges begin, a stack entry $(c, l)$ no longer has to be a single input pair. Instead, each entry represents a contiguous span of original blocks whose right edge continuously shows color $c$ up to second $l$ and vanishes completely at second $l$—one unbroken run of color $c$ in the prefix's right-edge schedule.\n\nIn each step of the loop, we compare our current span $(c, l)$ against the stack top $(c_{\\text{top}}, l_{\\text{top}})$. There are three cases:\n1. $c_{\\text{top}} \\neq c$ and $l_{\\text{top}} > l$: as established earlier, this neighbor outlives our span, so we stop the loop.\n2. $c_{\\text{top}} \\neq c$ and $l_{\\text{top}} \\le l$: our span outlives or ties this neighbor, so we pop $(c_{\\text{top}}, l_{\\text{top}})$. Because this popped span sits strictly between our current span and everything deeper in the stack, it acts as a barrier that must vanish before our span can reach deeper entries. We update $y = \\max(y, l_{\\text{top}})$ to record the longest-lived popped barrier so far.\n3. $c_{\\text{top}} = c$: our current span has reached an earlier span of the same color $c$. As we will verify in the next step, $y$ equals the maximum lifetime of all blocks strictly between the two spans and satisfies $y \\le \\min(l_{\\text{top}}, l)$. That means all intervening blocks vanish at second $y$. During the first $y$ seconds, our right span sits after a different color and loses $y$ seconds of its standalone lifetime $l$. From second $y$ to second $l_{\\text{top}}$, the left span's right edge supplies color $c$ and pauses our right span's erosion for $l_{\\text{top}} - y$ seconds. After the left span vanishes at second $l_{\\text{top}}$, our right span takes its remaining $l - y$ seconds to disappear, finishing at second $l_{\\text{top}} + l - y$. Even in the tie $y = l$, our right span dies at second $l$ right as the barrier clears, so the two spans never physically touch. Still, the combined span's right edge shows color $c$ without a gap—up to second $l$ from the right span, then up to second $l_{\\text{top}}$ from the left span—which matches $l_{\\text{top}} + l - l = l_{\\text{top}}$.\n\nTo perform this merge, we set $l = l_{\\text{top}} + l - y$ and pop $(c_{\\text{top}}, l_{\\text{top}})$ without changing $y$. We leave $y$ alone because $(c_{\\text{top}}, l_{\\text{top}})$ is absorbed into our merged span of color $c$, not a different-colored barrier in front of deeper entries. Finally, we continue the loop instead of stopping: our enlarged lifetime $l$ may now be big enough to pop deeper different-colored barriers and even merge with another span of color $c$ further down.",
+     "necessity": "Take the five pairs $(4, 0), (3, 1), (2, 0), (1, 1), (3, 0)$, which expand to $[0, 0, 0, 0, 1, 1, 1, 0, 0, 1, 0, 0, 0]$. Let's trace the deletions by hand:\n- After second 1, each of the five blocks loses one element, leaving $[0, 0, 0, 1, 1, 0, 0, 0]$.\n- After second 2, we have $[0, 0, 1, 0, 0]$.\n- After second 3, the lone $1$ vanishes and the two $0$-groups meet to form $[0, 0]$.\n- After second 4, we have $[0]$, and after second 5, the array is empty. So the true strength is $5$.\n\nNow watch the stack. After the first four pairs, lifetimes strictly decrease from bottom to top: $[(0, 4), (1, 3), (0, 2), (1, 1)]$. When the fifth pair $(3, 0)$ arrives, we start with $(c, l) = (0, 3)$ and $y = 0$. We pop $(1, 1)$, setting $y = 1$, and reach $(0, 2)$. Merging gives $l = 2 + 3 - 1 = 4$. If we stopped the loop after this first merge, the stack would become $[(0, 4), (1, 3), (0, 4)]$, and no entry would ever reach lifetime $5$. Continuing the loop lets $l = 4$ pop $(1, 3)$, updating $y = \\max(1, 3) = 3$, and then merge a second time with $(0, 4)$ to get $l = 4 + 4 - 3 = 5$. And if we did not update $y$ to $3$ when popping $(1, 3)$, that second merge would compute $4 + 4 - 1 = 7$ instead of $5$.",
+     "leap_hook": ""
+    },
+    {
+     "id": "N7",
+     "claim": "No two adjacent stack blocks ever share a color, and whenever $c_{\\text{top}} = c$ is reached, $y$ equals the maximum lifetime of all blocks strictly between $c_{\\text{top}}$ and our current block while satisfying $y < l_{\\text{top}}$ and $y \\le l$.",
+     "trigger": {
+      "from": "N6",
+      "question": "Why does $y$ capture blocks that were already popped in earlier steps, and why is $y \\le \\min(l_{\\text{top}}, l)$ guaranteed every time we reach $c_{\\text{top}} = c$?"
+     },
+     "payoff": "Because stack lifetimes strictly decrease, every popped block above $l_{\\text{top}}$ gives $y < l_{\\text{top}}$, which makes each merge strictly increase $l$ and ensures $y \\le l$ holds across multiple merges, while any earlier missing block died no later than the stack block that hid it. All that remains is to place our finished block on the stack, read the prefix answer, and count the total work.",
+     "uses": [
+      "N3",
+      "N4",
+      "N5",
+      "N6"
+     ],
+     "source_claims": [
+      "C19",
+      "C30",
+      "C31",
+      "C32",
+      "C33"
+     ],
+     "is_crux": false,
+     "is_leap": false,
+     "argument": "First, let us check why two adjacent entries in the stack never share a color. We only ever add to the stack at the end of an insertion, and we only ever remove from the top. By N4 and N6, the loop keeps popping whenever $c_{\\text{top}} = c$, stopping only when the stack is empty or $c_{\\text{top}} \\neq c$. So when we push $(c, l)$ at the end, it never matches the entry directly below it. Popping from the top later never puts two new entries next to each other, so adjacent stack entries always have distinct colors.\n\nNext, we must be precise about what a merged block represents. Each stack entry $B$ covers a contiguous span $[L(B), R(B)]$ of original input pairs, where $B$ outlives everything inside its span and ends in color $c_B$ at second $l_B$. A fresh block $i$ starts with span $[i, i]$. When our current block $C$ merges with a same-color stack top $T$, the combined block covers $[L(T), R(C)]$, swallowing any popped blocks that sat between them. Every original block outside all stack spans was popped in Case $c_{\\text{top}} \\neq c$ with $l_{\\text{top}} \\le l$, and the block $C$ that popped it had lifetime at least as large and later sat inside some stack span strictly to its right. So every block strictly between $R(T)$ and $L(C)$ that is missing from the stack died no later than some stack entry $S$ strictly between $T$ and $C$ (or inside $C$ itself, if popped during $C$'s earlier merges).\n\nNow watch what happens when our loop reaches $T = (c_{\\text{top}}, l_{\\text{top}})$ with $c_{\\text{top}} = c$. Every stack entry $S$ that sat above $T$ was popped before reaching $T$. Since adjacent stack entries never share a color, the block right above $T$ had color different from $c$, so at least one $c_{\\text{top}} \\neq c$ pop happened (or $C$ already merged earlier after such a pop). By N3, stack lifetimes strictly decrease from bottom to top. That means every popped entry $S$ above $T$ had $l_S < l_{\\text{top}}$. Since $y$ starts at $0$ and only takes the maximum of $l_S$ from popped entries with $c_S \\neq c$, we immediately get $y < l_{\\text{top}}$.\n\nWhat about $y \\le l$? Every time we update $y = \\max(y, l_S)$ in N6, we came from the N4 branch where $l_S \\le l$ at that moment. What if $C$ merges multiple times during one insertion? At any merge with $T$, since $y < l_{\\text{top}}$, we have $l_{\\text{top}} - y \\ge 1$. So the new lifetime $l_{\\text{new}} = l_{\\text{top}} + l - y$ is strictly larger than $l$. Because $l$ only ever grows and $y$ only records values at most the current $l$, $y \\le l$ holds at every merge.\n\nFinally, why does $y$ equal the maximum lifetime among all blocks strictly between $T$'s span and $C$'s current span? Every stack entry $S$ that sat between $T$ and $C$'s current span had $c_S \\neq c$ (otherwise $C$ would have merged with $S$ earlier, making $S$ part of $C$'s span). So every such stack entry $S$ was popped in the $c_S \\neq c$ branch, feeding its $l_S$ into $y$. What if an earlier merge during this insertion skipped updating $y$ on some same-color block $T_1$? That $T_1$ became the left end of $C$'s current span, so $T_1$ is part of $C$, not strictly between $T$ and $C$; meanwhile, the entries popped between $T$ and $T_1$ have $l_S > l_{T_1}$ (by N3's strict decrease), so the newly popped $l_S$ automatically beats anything recorded in $y$ before $T_1$, leaving $y$ equal to the maximum stack lifetime strictly between $R(T)$ and $L(C)$. And as shown above, any original block strictly between $R(T)$ and $L(C)$ that was missing from the stack was already outlived by one of those stack entries $S$ between $T$ and $C$, so its lifetime cannot exceed $y$ either. Together with $y < l_{\\text{top}}$ and $y \\le l$, the N5 condition $y \\le \\min(l_{\\text{top}}, l)$ always holds.",
+     "necessity": "Without checking $y \\le \\min(l_{\\text{top}}, l)$, the formula $l_{\\text{top}} + l - y$ gives wrong answers whenever two same-color blocks die before meeting. Take $(2, 0), (5, 1), (3, 0)$. The two $0$-blocks have sizes $x = 2$ and $z = 3$, separated by $(5, 1)$ with lifetime $y = 5$. Blindly applying $x + z - y$ gives $2 + 3 - 5 = 0$, when $(3, 0)$ actually lasts $3$ seconds. Our stack avoids this because when $(3, 0)$ arrives against stack $[(1, 5)]$, $l_{\\text{top}} = 5 > 3 = l$ stops the loop before $(2, 0)$ (which was already popped by $(5, 1)$) could ever be reached.\n\nAlso, without proving $l$ strictly grows on each merge, a chain of merges might shrink $l$ below an earlier $y$ and violate $y \\le l$. Take $(5, 0), (3, 1), (2, 0), (1, 1), (2, 0)$. After the first four pairs, the stack from bottom to top is $[(0, 5), (1, 3), (0, 2), (1, 1)]$. Now insert $(2, 0)$ with $l = 2, y = 0$. Pop $(1, 1)$: $y$ becomes $1$. Reach $(0, 2)$: here $y = 1 < 2 = l_{\\text{top}}$ and $y = 1 \\le 2 = l$, so we merge to $l = 2 + 2 - 1 = 3$ (strictly bigger than $2$). Next we pop $(1, 3)$ since $3 \\le 3$, updating $y = \\max(1, 3) = 3$ (beating the old $y = 1$ from inside our merged span). Then we reach $(0, 5)$ with $y = 3 < 5$ and $y = 3 \\le 3 = l$, merging cleanly to $5 + 3 - 3 = 5$.",
+     "leap_hook": ""
+    },
+    {
+     "id": "N8",
+     "claim": "Once the loop stops, we push $(c, l)$ onto the stack and read the current prefix's strength from the bottom of the stack, solving all $n$ prefixes in $O(n)$ time.",
+     "trigger": {
+      "from": "N7",
+      "question": "Once the stack loop finishes, where do we store the new block, where do we read the prefix's strength, and how fast is the whole algorithm?"
+     },
+     "payoff": "Pushing $(c, l)$ maintains the strictly decreasing right-edge schedule with distinct adjacent colors, the bottom entry holds the longest lifetime in the prefix, and since each of the $n$ blocks is pushed once and popped at most once, the entire test case runs in $O(n)$ time.",
+     "uses": [
+      "N2",
+      "N3",
+      "N4",
+      "N6",
+      "N7"
+     ],
+     "source_claims": [
+      "C34",
+      "C35",
+      "C36",
+      "C37",
+      "C38"
+     ],
+     "is_crux": false,
+     "is_leap": false,
+     "argument": "The while loop can end in only two ways: either the stack becomes empty, or its top entry $(c_{\\text{top}}, l_{\\text{top}})$ has $c_{\\text{top}} \\neq c$ and $l_{\\text{top}} > l$. In both cases, we push $(c, l)$ onto the stack.\n\nLet's check that our stack invariants still hold. If the stack was empty, $(c, l)$ is the sole entry. If the stack was not empty, $(c, l)$ sits directly above $(c_{\\text{top}}, l_{\\text{top}})$ with $c \\neq c_{\\text{top}}$ and $l < l_{\\text{top}}$. Deeper entries were untouched, so from bottom to top, lifetimes still strictly decrease and adjacent colors remain distinct. Up to second $l$, color $c$ sits at the right edge of the prefix, and after second $l$, the entries below it take turns at the right edge in order.\n\nNext, let's check where the prefix's strength lives. Every stack entry's value $l$ equals the maximum true lifetime among the original blocks merged into it. Before any merges, a new block starts with $l = a_i$. When a merge combines an earlier entry of value $x = l_{\\text{top}}$ with our current value $z = l$ across a barrier $y \\le \\min(x, z)$, there are two cases. If $y < z$, the right block still has $z - y > 0$ seconds of remaining life when they meet at second $y$, and touching the left block pauses its loss from second $y$ to second $x$, so it survives until second $x + z - y > x$. If $y = z$, the right block vanishes right at second $y$, while the left block survives until second $x$, and the formula gives $x + z - y = x$. In both cases, $x + z - y$ equals the exact maximum lifetime of the merged group. Meanwhile, any different-colored entry popped during this step had $l_{\\text{top}} \\le l$, and merges only increase $l$, so our final pushed $l$ is at least as large as every entry it popped. Entries popped in earlier steps were likewise bounded by the entries that replaced them. Thus, the maximum lifetime across all blocks in the current prefix equals the maximum $l$ currently in the stack. Because lifetimes strictly decrease from bottom to top, the largest $l$ sits at the bottom of the stack. Storing the stack in an array lets us read this bottom value at index $0$ in $O(1)$ time as the prefix's strength.\n\nFinally, let's count the total work across all $n$ pairs. Each of the $n$ insertions pushes one entry onto the stack, giving $n$ pushes in total. Inside the while loop, each check either stops the loop at once or pops one entry from the stack, whether from a shorter different-colored neighbor or a same-color merge. Since only $n$ entries are ever pushed and each entry can be popped at most once, at most $n$ pops happen across the whole test case. Every push, pop, and bottom lookup takes $O(1)$ time, so all $n$ prefixes are solved in $O(n)$ time.",
+     "necessity": "Take the first three pairs of the second sample case: $(4, 6)$, $(1, 3)$, and $(4, 6)$.\n\nAfter pair 1, the stack holds $[(6, 4)]$. At pair 2, we start with $(c, l) = (3, 1)$ and see $(6, 4)$ on top. Since $6 \\neq 3$ and $4 > 1$, the loop stops and we push $(3, 1)$, making the stack $[(6, 4), (3, 1)]$ from bottom to top. Let's trace this two-pair array $[6, 6, 6, 6, 3]$ by hand: in second 1 the first $6$ and the $3$ are deleted, leaving $[6, 6, 6]$, which takes $3$ more seconds to empty, for a total of $4$ seconds. If we read the top of the stack instead of the bottom, we would report $1$ instead of $4$.\n\nNow add pair 3, $(4, 6)$, giving $[6, 6, 6, 6, 3, 6, 6, 6, 6]$. In second 1, the first $6$, the $3$, and the $6$ right after $3$ are deleted, leaving six copies of $6$, which take $6$ more seconds to empty, for a total of $7$ seconds. With $(3, 1)$ pushed on the stack at step 2, step 3 pops $(3, 1)$ to record $y = 1$ and merges with $(6, 4)$ to get $4 + 4 - 1 = 7$. If step 2 had not pushed $(3, 1)$ onto the stack after stopping, step 3 would meet $(6, 4)$ immediately with $y = 0$ and compute $4 + 4 - 0 = 8$ instead of $7$.",
+     "leap_hook": ""
+    }
+   ],
+   "review": {
+    "issues": [
+     {
+      "node": "N5",
+      "type": "gap",
+      "severity": "major",
+      "problem": "N5 is a crux node, yet its proof is skipped with unreadable meta-commentary ('The inductive right-edge color-$c$ schedule on $[0, x)$, the clearance of all intervening and internal non-$c$ blocks by second $y$, and the first $y$ seconds of unit-rate erosion on the right schedule are validated as established context. Jumping to the final state transformation: ...', and similarly in necessity: 'are validated as context... Jumping to completion'). None of those ingredients were established in N1-N4 (merged spans and internal non-$c$ blocks have not even been introduced yet), so the learner is never given a real proof of the $x + z - y$ merge formula.",
+      "fix": "Remove all meta-commentary and write out a complete, plain proof using N1 and N2: show why the left block's lifetime $x$ is unaffected (by N2), why all intervening blocks clear at second $y$, how many elements of the right block survive to second $y$, why erosion pauses behind color $c$ during $[y, x)$, and why the remaining $z - y$ elements vanish one per second after second $x$. Also write out every deletion step of the $[0, 0, 1, 0, 0]$ worked example."
+     },
+     {
+      "node": "N5",
+      "type": "wrong",
+      "severity": "major",
+      "problem": "N5 contains three factual errors: (1) Its claim states the two blocks 'meet before dying precisely when $y \\le \\min(x, z)$', which is false at $y = \\min(x, z)$ because one block dies at the exact second $y$ when the barrier clears (contradicted by N5's own argument and N6). (2) Its argument describes $y = \\min(x, z)$ as 'handing off with a $0$-second pause' and says that for all $y \\le \\min(x, z)$ 'erosion pauses across $[y, x)$ behind the left color-$c$ schedule and resumes at second $x$ for the remaining $z - y$ seconds'; when $y = z < x$, the right block is already empty at second $z$, so nothing pauses across $[y, x)$ and the left block continues showing color $c$ for $x - z > 0$ seconds rather than a $0$-second interval. (3) Describing 'the first $y$ seconds of unit-rate erosion on the right schedule' (and in the payoff: 'During the first $y$ seconds the right block loses $y$ elements') only holds for a single unmerged right block, not for an already-merged right span.",
+      "fix": "Revise the claim to state that the two blocks combine into a single continuous color-$c$ right-edge schedule of lifetime $x + z - y$ precisely when $y \\le \\min(x, z)$ (strictly meeting when $y < \\min(x, z)$, and handing off without a gap when $y = \\min(x, z)$). In the argument, handle the cases $y > \\min(x, z)$, $y < \\min(x, z)$, $y = x \\le z$, and $y = z < x$ separately, and state clearly whether N5 applies to a single right block of size $z$ (with the multi-merge extension proved explicitly in N6)."
+     },
+     {
+      "node": "N6",
+      "type": "gap",
+      "severity": "major",
+      "problem": "Once N6 allows a current entry $(c, l)$ to be a merged span, it fails to justify why the loop cases still hold after the first merge: (1) In Case 1 ($l_{\\text{top}} > l$) and Case 2 ($l_{\\text{top}} \\le l$), N6 simply cites N4 ('as established earlier'), but N4's proof ('loses at most one element per second, so it survives at least $l$ seconds') relied on $(c, l)$ being a single fresh block of $a_i = l$ elements. (2) In Case 3 ($c_{\\text{top}} = c$), N6 asserts 'During the first $y$ seconds, our right span sits after a different color and loses $y$ seconds of its standalone lifetime $l$', which is false for a multi-merged right span (in N6's own example $(4,0), (3,1), (2,0), (1,1), (3,0)$, before the second merge at $y = 3$, the rightmost block $(3,0)$ pauses behind $(2,0)$ during $[1, 2)$ and loses only $2$ elements, not $3$). N6 never proves why by second $y$ all earlier merged-in parts of the right span have vanished, leaving a pure color-$c$ block of exactly $l - y$ elements that all pause behind $c_{\\text{top}}$ across $[y, l_{\\text{top}})$.",
+      "fix": "Prove by induction on the number of merges during the current insertion that after merging with stack entries $T_1, \\dots, T_k$, the current span $(c, l)$ always has color $c$ as its leftmost surviving element (so it never merges with any popped non-$c$ barrier), all of its blocks except the rightmost original block $(a_i, b_i)$ vanish by second $l(T_k)$, and at second $l(T_k)$ it consists of exactly $l - l(T_k)$ copies of color $c$. Then use $y > l(T_k)$ (from strictly decreasing stack lifetimes) to show that at second $y$ exactly $l - y$ copies of color $c$ remain, which justifies Cases 1, 2, and 3 for arbitrary chains of merges."
+     },
+     {
+      "node": "N6",
+      "type": "retract",
+      "severity": "minor",
+      "problem": "N3 defines the stack as storing the individual earlier blocks that outlive everything to their right in the prefix (under which $(4, 0), (1, 1), (1, 0)$ would leave two adjacent same-color entries $(0, 4)$ and $(0, 1)$ on the stack). N6 then changes the meaning of a stack entry ('Once merges begin, a stack entry $(c, l)$ no longer has to be a single input pair. Instead, each entry represents a contiguous span of original blocks... one unbroken run of color $c$ in the prefix's right-edge schedule').",
+      "fix": "Define stack entries in N3 directly as maximal contiguous runs of the same color in the prefix's right-edge schedule—each storing $(c, l)$, meaning color $c$ sits at the right edge until second $l$—so that N6 extends N3 cleanly without redefining what a stack entry is."
+     },
+     {
+      "node": "N7",
+      "type": "wrong",
+      "severity": "major",
+      "problem": "N7's proof that every missing original block strictly between $R(T)$ and $L(C)$ has lifetime at most $y$ is logically flawed. Paragraph 2 claims every missing block strictly between $R(T)$ and $L(C)$ 'died no later than some stack entry $S$ strictly between $T$ and $C$ (or inside $C$ itself, if popped during $C$'s earlier merges).' First, blocks popped during $C$'s earlier merges lie inside $C$'s span $[L(C), R(C)]$, not strictly between $R(T)$ and $L(C)$. Second, a missing block strictly between $R(T)$ and $L(C)$ can have been popped in an earlier insertion by the stack entry $T_1$ that became the left end of $C$: for example, in $(0, 10), (2, 5), (1, 3), (0, 4), (1, 1), (0, 3)$, the block $(1, 3)$ sits strictly between $R(T) = 1$ and $L(C) = 4$ and was popped at step 4 by $(0, 4)$, not by $(2, 5)$. Paragraph 5 then falsely asserts 'as shown above, any original block strictly between $R(T)$ and $L(C)$ that was missing from the stack was already outlived by one of those stack entries $S$ between $T$ and $C$', which paragraph 2 did not establish for blocks popped by $T_1 = L(C)$.",
+      "fix": "Establish the invariant that any missing original block strictly between two adjacent stack entries $A$ (below) and $B$ (above) was popped by $B$ (or by an entry later absorbed into $B$), so its lifetime is at most $l(B) < l(A)$. Consequently, any missing block strictly between $R(T)$ and $L(C)$—including one popped by $T_1 = L(C)$—has lifetime at most $l(T_1) < l(S) \\le y$, where $S$ is the stack entry directly below $T_1$ (which must exist because $T$ and $T_1$ share color $c$ and adjacent stack entries have distinct colors)."
+     },
+     {
+      "node": "whole",
+      "type": "chain",
+      "severity": "major",
+      "problem": "Nodes N6, N7, and N8 have forward and circular dependencies: (1) N6 assumes N7's claim before N7 proves it ('As we will verify in the next step, $y$ equals the maximum lifetime of all blocks strictly between the two spans and satisfies $y \\le \\min(l_{\\text{top}}, l)$'). (2) N7 Paragraph 1 relies on pushing $(c, l)$ at the end of an insertion, which is not introduced until N8. (3) N7 Paragraphs 3 and 5 cite N3 for strictly decreasing stack lifetimes, even though N3 proved that only for unmerged single blocks and the strictly decreasing invariant for merged stack entries is not proved until N8. (4) N7 Paragraph 3 also assumes there is a stack entry directly above $T$ ('the block right above $T$ had color different from $c$') without invoking the input guarantee $b_i \\neq b_{i-1}$ to rule out $T$ being the initial stack top.",
+      "fix": "Present the full insertion procedure (loop plus final push) first, then prove the stack invariants (strictly decreasing lifetimes, distinct adjacent colors, valid right-edge schedule, and bounded missing blocks) and the loop properties ($y$ exact, $y < l_{\\text{top}}$, $y \\le l$) together by induction on the prefix index $i$. Explicitly note either that $b_i \\neq b_{i-1}$ guarantees the initial stack top has color different from $c$ (so $T$ is never the initial top) or that $y = 0 < 1 \\le l_{\\text{top}}$ holds even if no entry sits above $T$."
+     }
+    ],
+    "pass": false
+   },
+   "action": "replanned",
+   "ignored": []
+  },
+  {
+   "nodes": [
+    {
+     "id": "N1",
+     "claim": "Each input pair $(a_i, b_i)$ is a block of $a_i$ copies of color $b_i$ that loses one element per second when it sits at the start of the array or right after a different color, and zero elements when it sits right after its own color, making direct simulation too slow when $a_i$ reaches $10^9$.",
+     "trigger": {
+      "from": "problem",
+      "question": "What happens to each group of identical numbers in one second, and why can't we simulate the deletions second by second?"
+     },
+     "payoff": "We can view the array as colored blocks that shrink by one copy per second at every color boundary and pause whenever they touch their own color on the left. Since we must find the strength of every prefix from $1$ to $n$, we next ask whether appending a new block on the right ever changes how long earlier blocks survive.",
+     "uses": [],
+     "source_claims": [
+      "C1",
+      "C4"
+     ],
+     "is_crux": false,
+     "is_leap": false,
+     "argument": "Each input pair $(a_i, b_i)$ gives $a_i$ copies of $b_i$ in a row. Call this group a **block** and call $b_i$ its **color**.\n\nEvery second, an element disappears if it is first in the array or differs from its left neighbor. Inside any surviving block, every copy after the first has an identical left neighbor, so it stays. Only the block's leftmost copy can disappear, giving three cases:\n- **Start of the array:** the leftmost copy is deleted, so the block loses one element.\n- **After a different color:** the leftmost copy differs from its neighbor and is deleted, so the block loses one element.\n- **After the same color:** the leftmost copy matches its neighbor and stays, so the block loses zero elements.\n\nFor a single pair $(10^9, 0)$, the block loses one element per second and takes $10^9$ seconds to empty, so simulating second by second cannot finish in $2$ seconds.",
+     "necessity": "Without grouping equal values into blocks, we would be stuck tracking individual array entries, which already breaks on $(10^9, 0)$ because it expands to $10^9$ elements and runs for $10^9$ seconds.\n\nIf we keep blocks but ignore the third case (pausing behind the same color), we get wrong answers even on tiny inputs. Take $(2, 0), (1, 1), (2, 0)$, which is $[0, 0, 1, 0, 0]$:\n- **Second 1:** positions $1, 3, 4$ disappear, leaving $[0, 0]$. The first block has $1$ copy left, the middle $1$ dies, and the third block has $1$ copy left.\n- **Second 2:** only position $1$ disappears, leaving $[0]$. The third block now sits right after color $0$, so it loses $0$ elements while the first block dies.\n- **Second 3:** position $1$ disappears, leaving $[]$.\n\nThe true strength is $3$ seconds. Assuming every block always loses one element per second would wrongly predict $\\max(2, 1, 2) = 2$ seconds.",
+     "leap_hook": ""
+    },
+    {
+     "id": "N2",
+     "claim": "Defining a block's lifetime as the seconds until it vanishes—equal to $a_i$ if it never meets its own color on the left—each prefix's strength is the maximum lifetime among its blocks, and because deletions look only left, appending new blocks never changes earlier lifetimes.",
+     "trigger": {
+      "from": "N1",
+      "question": "Since we want the strength of every prefix, does appending a new block on the right ever change when earlier blocks disappear?"
+     },
+     "payoff": "Because earlier elements never depend on anything to their right, we can process input pairs $(a_i, b_i)$ one by one from left to right without revising old lifetimes. To compute a new block's lifetime, we now ask what part of the current prefix that new block can ever touch over time.",
+     "uses": [
+      "N1"
+     ],
+     "source_claims": [
+      "C2",
+      "C3",
+      "C5",
+      "C15"
+     ],
+     "is_crux": false,
+     "is_leap": false,
+     "argument": "Call a block's *lifetime* the number of seconds until all its copies vanish. Suppose a block of $a_i$ copies never meets its own color on the left. While it survives, it sits at the start or right after a different color each second. It loses one copy per second, so its lifetime is $a_i$.\n\nA prefix becomes empty the second its last block vanishes. Its strength is therefore the maximum lifetime among its blocks.\n\nNow append a new block on the right. Each second, whether an element disappears depends only on whether it is first or differs from its left neighbor, never on anything to its right. Because the earlier prefix starts unchanged, repeating this second by second keeps its surviving elements identical at every second. Earlier blocks keep their lifetimes, so we can add pairs one by one from left to right.",
+     "necessity": "Without left-only dependence, appending a block could alter earlier lifetimes and force us to recompute all $n$ prefixes from scratch. For example, suppose the rule also deleted any element differing from its right neighbor. For $(2, 0)$, the array $[0, 0]$ loses only its first $0$ at second $1$ (the second $0$ matches its left neighbor and has no right neighbor), leaving $[0]$, and empties at second $2$, so the $0$-block has lifetime $2$. Appending $(1, 1)$ gives $[0, 0, 1]$: at second $1$, the first $0$ vanishes for being first, the second $0$ vanishes for differing from $1$ on its right, and the $1$ vanishes for differing from $0$ on its left, dropping the $0$-block's lifetime to $1$. We also cannot use raw lengths $a_i$ in place of lifetimes: for $(2, 0), (1, 1), (2, 0)$, every block has length at most $2$, yet $[0, 0, 1, 0, 0] \\to [0, 0] \\to [0] \\to []$ takes $3$ seconds because the last block meets its own color.",
+     "leap_hook": ""
+    },
+    {
+     "id": "N3",
+     "claim": "A newly appended block only ever touches the color sitting at the right edge of the current prefix each second—formed by blocks that outlive everything to their right—which we store as a stack of maximal same-color runs $(c_1, l_1), \\dots, (c_k, l_k)$ from bottom to top with strictly decreasing lifetimes $l_1 > \\dots > l_k > 0$ and distinct adjacent colors $c_j \\neq c_{j+1}$.",
+     "trigger": {
+      "from": "N2",
+      "question": "As time passes, which parts of the current prefix can a newly appended block actually touch, and how can we store that schedule compactly?"
+     },
+     "payoff": "This stack gives the exact right-edge schedule of the prefix: entry $(c_j, l_j)$ means color $c_j$ sits at the right edge during seconds $l_{j+1} + 1$ through $l_j$ (taking $l_{k+1} = 0$), and the prefix is empty after second $l_1$. Next, we need to see how a newly appended block erodes and pauses against this schedule, especially when it reaches its own color.",
+     "uses": [
+      "N1",
+      "N2"
+     ],
+     "source_claims": [
+      "C16",
+      "C17",
+      "C18",
+      "C19"
+     ],
+     "is_crux": true,
+     "is_leap": false,
+     "argument": "By N1, whether a new block shrinks at second $t$ depends only on the prefix's right-edge color at second $t$. By N2, appending it never alters earlier deletions, so this right-edge schedule is all we need.\n\nA block reaches the right edge if and only if it outlives every block to its right; otherwise, a block to its right lasts at least as long and shields it until it dies. Left to right, these right-edge blocks have strictly decreasing lifetimes. For any block on this list, the rightmost longest-lived block to its right outlives everything past it, so it joins the list—and since nothing between them lives longer, it is the next entry. Thus each entry holds the right edge from the second after the next entry dies (or second $1$ for the last) until its own death.\n\nMerging adjacent same-color entries into maximal runs—keeping each run's largest lifetime—and stacking them bottom to top gives $(c_1, l_1), \\dots, (c_k, l_k)$ with $l_1 > \\dots > l_k > 0$ and $c_j \\neq c_{j+1}$.",
+     "necessity": "Without this change of view, we are stuck either keeping every past block—forcing $O(n)$ scans per prefix and $O(n^2)$ total time—or storing too little to know which older colors resurface.\n\nTake the prefix $(3, 0), (1, 1), (2, 2)$, which is $[0, 0, 0, 1, 2, 2]$:\n- Second $1$: $[0, 0, 0, 1, 2, 2] \\to [0, 0, 2]$ (right edge was $2$; color $1$ dies shielded).\n- Second $2$: $[0, 0, 2] \\to [0]$ (right edge was $2$).\n- Second $3$: $[0] \\to []$ (right edge was $0$).\n\nColor $1$ never reaches the right edge, so storing it is dead weight. Conversely, keeping only the last block $(2, 2)$ fails when $(3, 0)$ arrives next: $[0, 0, 0, 1, 2, 2, 0, 0, 0] \\to [0, 0, 2, 0, 0] \\to [0, 0] \\to [0] \\to []$ takes $4$ seconds, not $3$, because color $0$ resurfaces at second $3$ and shields the new block.\n\nFinally, in $(2, 0), (1, 1), (1, 0)$—$[0, 0, 1, 0] \\to [0] \\to []$—blocks of lifetimes $1$ and $2$ both show color $0$ back-to-back, so collapsing them into one maximal run $(0, 2)$ keeps adjacent stack colors distinct.",
+     "leap_hook": ""
+    },
+    {
+     "id": "N4",
+     "claim": "A newly appended block of size $z$ and color $c$ loses one element each second the prefix's right edge shows a different color (or is empty) and pauses whenever the right edge shows color $c$, so it combines with an earlier color-$c$ run of lifetime $x$ across a barrier of maximum lifetime $y$ into one continuous color-$c$ run of lifetime $x + z - y$ precisely when $y \\le \\min(x, z)$.",
+     "trigger": {
+      "from": "N3",
+      "question": "When a new block of size $z$ and color $c$ arrives at the right edge, how do different-colored barriers and earlier same-color runs determine its lifetime?"
+     },
+     "payoff": "When $y > \\min(x, z)$, one side dies before the barrier clears and no combination happens; when $y < \\min(x, z)$, the right block loses $y$ elements, pauses for $x - y$ seconds behind color $c$, and then loses its remaining $z - y$ elements; and when $y = \\min(x, z)$ (either $y = z < x$ or $y = x \\le z$), the two sides hand off with zero gap to form one color-$c$ run of lifetime $x + z - y$. More generally, after $p$ total pause seconds before dying, a block of size $z$ dies at second $z + p$ unless it hits more color $c$, so we now ask how to scan our stack from the top to track this for a new block $(a_i, b_i)$.",
+     "uses": [
+      "N1",
+      "N2",
+      "N3"
+     ],
+     "source_claims": [
+      "C6",
+      "C7",
+      "C8",
+      "C9",
+      "C10",
+      "C11",
+      "C12",
+      "C13",
+      "C14"
+     ],
+     "is_crux": true,
+     "is_leap": false,
+     "argument": "While a new block $R$ of size $z$ and color $c$ lives, it sits at the new right edge, right after the prefix's edge. Each second, $R$ loses one element if that edge shows another color or is empty, and pauses (loses zero) if it shows color $c$. Its $z$ elements take $z$ non-pause seconds to vanish, so after $p$ pause seconds, $R$ dies at second $z + p$.\n\nSuppose an earlier color-$c$ run has lifetime $x$, separated from $R$ by a different-colored barrier of maximum lifetime $y$ (holding the prefix's edge through second $y$):\n\n- **$y > \\min(x, z)$:** If $y > z$, $R$ dies before second $y$ (leaving a barrier gap if $x > y$). If $y > x$, the earlier run dies before the barrier clears and never reaches $R$. Either way, they do not combine.\n- **$y < \\min(x, z)$:** $R$ loses $y$ elements by second $y$, pauses behind color $c$ for $x - y$ seconds until second $x$, and (without later color-$c$ pauses) loses its last $z - y$ elements to die at second $x + z - y$.\n- **$y = \\min(x, z)$:** If $y = z < x$, $R$ and the barrier both die at second $z$, and the earlier run takes over from second $z + 1$ to $x$ with zero gap, lasting $x = x + z - y$. If $y = x \\le z$, the earlier run dies with the barrier at second $x$, giving $R$ zero pause seconds and lifetime $z = x + z - y$.\n\nSo they form one continuous color-$c$ run of lifetime $x + z - y$ precisely when $y \\le \\min(x, z)$.",
+     "necessity": "Without the exact formula $x + z - y$, even $[0, 0, 1, 0, 0]$ (pairs $(2, 0), (1, 1), (2, 0)$, so $x = 2, y = 1, z = 2$) goes wrong. Simulating by hand:\n- Second 1: $[0, 0, 1, 0, 0] \\to [0, 0]$ (the barrier dies and the two $0$-blocks meet).\n- Second 2: $[0, 0] \\to [0]$ (the right block pauses).\n- Second 3: $[0] \\to []$.\nThe true lifetime is $3$. Ignoring merges gives $\\max(2, 1, 2) = 2$ (too small), while adding $x + z = 4$ is too large because it forgets the element lost during second 1; only $x + z - y = 2 + 2 - 1 = 3$ is right.\n\nWithout checking $y \\le \\min(x, z)$, $[0, 0, 0, 1, 1, 0]$ (pairs $(3, 0), (2, 1), (1, 0)$, so $x = 3, y = 2, z = 1$) breaks:\n- Second 1: $[0, 0, 0, 1, 1, 0] \\to [0, 0, 1]$ (the right $0$-block dies while the $1$-barrier lives).\n- Second 2: $[0, 0, 1] \\to [0]$.\n- Second 3: $[0] \\to []$.\nThe true lifetime is $3$, with right-edge colors $0, 1, 0$ across seconds $1, 2, 3$. Applying $x + z - y = 3 + 1 - 2 = 2$ wrongly gives lifetime $2$ and erases the color-$1$ gap at second $2$.",
+     "leap_hook": ""
+    },
+    {
+     "id": "N5",
+     "claim": "Starting a new block as $(c, l) = (b_i, a_i)$ and $y = 0$—where $l$ tracks $a_i$ plus all color-$c$ pause seconds accumulated so far—we inspect the stack top $(c_{\\text{top}}, l_{\\text{top}})$: when $c_{\\text{top}} \\neq c$, we pop it and set $y = \\max(y, l_{\\text{top}})$ if $l_{\\text{top}} \\le l$ because our block survives through second $l_{\\text{top}}$, and we stop if $l_{\\text{top}} > l$ because that neighbor outlives our block.",
+     "trigger": {
+      "from": "N4",
+      "question": "How should we scan the stack from the top when a new block $(a_i, b_i)$ arrives and faces a different-colored run?"
+     },
+     "payoff": "Because $l$ equals $a_i$ plus all pause seconds up to the last popped time $T$, exactly $l - T$ elements remain at second $T$; popping $l_{\\text{top}} \\le l$ clears every different-colored run shadowed by our block while recording its end time in $y$, and stopping at $l_{\\text{top}} > l$ leaves the longer-lived wall intact. This raises the question of what the loop must do when it exposes a same-color run $c_{\\text{top}} = c$, and how we finish the update once the loop stops.",
+     "uses": [
+      "N3",
+      "N4"
+     ],
+     "source_claims": [
+      "C20",
+      "C21",
+      "C22",
+      "C23",
+      "C24",
+      "C25",
+      "C26"
+     ],
+     "is_crux": false,
+     "is_leap": false,
+     "argument": "Initialize the new block to $(c, l) = (b_i, a_i)$ and $y = 0$. After scanning stack entries up to time $T$ (initially $T = 0$) with $p$ pause seconds, we have $l = a_i + p$. During the other $T - p$ seconds, the block lost one element per second (by N4), leaving $a_i - (T - p) = l - T$ elements at second $T$.\n\nBy N3, the stack top $(c_{\\text{top}}, l_{\\text{top}})$ sits at the prefix's right edge for the $l_{\\text{top}} - T$ seconds from $T + 1$ through $l_{\\text{top}}$. When $c_{\\text{top}} \\neq c$, our block loses one element each second here (by N4). Comparing $l - T$ remaining elements against $l_{\\text{top}} - T$ seconds reduces to comparing $l$ against $l_{\\text{top}}$:\n\n- **Case $l_{\\text{top}} \\le l$:** Our block covers all seconds through $l_{\\text{top}}$, so $(c_{\\text{top}}, l_{\\text{top}})$ is shadowed from the right edge (at $l_{\\text{top}} = l$, both vanish together and expose the next entry with zero gap). We pop $(c_{\\text{top}}, l_{\\text{top}})$ and set $y = \\max(y, l_{\\text{top}})$ to record when this barrier clears.\n- **Case $l_{\\text{top}} > l$:** Our block empties at second $l$ while $(c_{\\text{top}}, l_{\\text{top}})$ still lives, blocking every deeper entry. We keep $(c_{\\text{top}}, l_{\\text{top}})$ and stop.",
+     "necessity": "Breaking any part of this scan gives the wrong lifetime or corrupts the stack:\n\n1. **Not popping or not updating $y$ when $l_{\\text{top}} \\le l$:** Take $(3, 0), (1, 1), (2, 0)$, which is $[0, 0, 0, 1, 0, 0]$. Deleting each run's first copy gives $[0, 0, 0, 1, 0, 0] \\to [0, 0, 0] \\to [0, 0] \\to [0] \\to []$, so the true strength is $4$. Before $(2, 0)$, the stack is $[(0, 3), (1, 1)]$. When $(2, 0)$ arrives with $l = 2$ and $y = 0$, the top is $(1, 1)$ with $l_{\\text{top}} = 1 \\le 2$. Skipping the pop hides $(0, 3)$, leaving $(2, 0)$ at lifetime $2$ and giving strength $3$. Popping $(1, 1)$ without setting $y = \\max(0, 1) = 1$ leaves $y = 0$, so N4's formula $x + z - y$ gives $3 + 2 - 0 = 5$ instead of $4$.\n\n2. **Not stopping when $l_{\\text{top}} > l$:** Take $(4, 0), (3, 1), (2, 0)$, which is $[0, 0, 0, 0, 1, 1, 1, 0, 0]$. The deletions go $[0, 0, 0, 0, 1, 1, 1, 0, 0] \\to [0, 0, 0, 1, 1, 0] \\to [0, 0, 1] \\to [0] \\to []$, so the true strength is $4$. Before $(2, 0)$, the stack is $[(0, 4), (1, 3)]$. Here $l_{\\text{top}} = 3 > 2 = l$. Popping $(1, 3)$ anyway with $y = 3$ reaches $(0, 4)$ and computes $4 + 2 - 3 = 3$, dropping the strength to $3$.\n\n3. **Popping only on $l_{\\text{top}} < l$:** Take $(2, 1), (2, 0)$, which goes $[1, 1, 0, 0] \\to [1, 0] \\to []$. Color $0$ sits at the right edge for both seconds, so color $1$ never appears there. Leaving $(1, 2)$ under $(0, 2)$ keeps a dead entry and breaks N3's strictly decreasing lifetimes.",
+     "leap_hook": ""
+    },
+    {
+     "id": "N6",
+     "claim": "When the stack top has the same color $c_{\\text{top}} = c$, we pop it without updating $y$, set $l = l_{\\text{top}} + l - y$ to add its $l_{\\text{top}} - y$ pause seconds, and continue the loop; once the loop ends, we push $(c, l)$ onto the stack.",
+     "trigger": {
+      "from": "N5",
+      "question": "What should the loop do when it reaches a same-color run $c_{\\text{top}} = c$, and how do we finish updating the stack once the loop stops?"
+     },
+     "payoff": "Continuing the loop lets the enlarged lifetime $l$ challenge deeper barriers and even merge with further color-$c$ runs, leaving $y$ unchanged because the next deeper different-colored pop will overwrite it, and pushing $(c, l)$ records the new rightmost color-$c$ run. Now we must verify by induction that our tracked $y$ is always exact with $y < l_{\\text{top}}$ and $y \\le l$ across arbitrary chains of merges, and that pushing $(c, l)$ preserves the stack's right-edge schedule.",
+     "uses": [
+      "N3",
+      "N4",
+      "N5"
+     ],
+     "source_claims": [
+      "C27",
+      "C28",
+      "C29",
+      "C34"
+     ],
+     "is_crux": false,
+     "is_leap": false,
+     "argument": "Suppose the loop reaches $(c_{\\text{top}}, l_{\\text{top}})$ with $c_{\\text{top}} = c$. Adjacent stack colors differ and popped lifetimes grow each step, so the entry popped just before this (if any) had color $\\neq c$ and set $y$ to its end time $T$ (with $y = T = 0$ if none was popped). Since $y$ came from a popped barrier with lifetime at most $l$ (or $0$) and stack lifetimes strictly decrease, $y \\le l$ and $y < l_{\\text{top}}$. Thus $(c_{\\text{top}}, l_{\\text{top}})$ holds the old right edge for $l_{\\text{top}} - y$ seconds after second $y$, when our block has $l - y$ copies left.\n\n- Case $y < l$: those $l - y$ copies sit behind color $c$ and pause for all $l_{\\text{top}} - y$ seconds.\n- Case $y = l$: our block dies at second $y$, and $(c_{\\text{top}}, l_{\\text{top}})$ continues color $c$ through second $l_{\\text{top}}$ with zero gap.\n\nEither way, we pop $(c_{\\text{top}}, l_{\\text{top}})$ and set $l_{\\text{new}} = l_{\\text{top}} + l - y$. At the new time $l_{\\text{top}}$, all popped entries have vanished and our block has $l_{\\text{new}} - l_{\\text{top}} = l - y$ copies left. Any deeper entry $(c_{\\text{next}}, l_{\\text{next}})$ has $c_{\\text{next}} \\neq c$ and spans $l_{\\text{next}} - l_{\\text{top}}$ seconds after $l_{\\text{top}}$. If $l_{\\text{next}} \\le l_{\\text{new}}$, our block loses $l_{\\text{next}} - l_{\\text{top}}$ copies, leaving $l_{\\text{new}} - l_{\\text{next}}$ copies at second $l_{\\text{next}}$, and popping overwrites $y$ with $l_{\\text{next}}$ before color $c$ can return. If $l_{\\text{next}} > l_{\\text{new}}$, our block has no copies left after second $l_{\\text{new}}$ and the loop stops. So leaving $y$ unchanged and continuing keeps the loop's rules valid across any chain of merges.\n\nOnce the loop stops, either the stack is empty or its top has a different color outliving $l$. Our remaining $l - T$ copies erode one per second until second $l$. Color $c$ fills the right edge through second $l$ before the remaining stack resumes, so we push $(c, l)$.",
+     "necessity": "Consider the five pairs $(4, 0), (3, 1), (2, 0), (1, 1), (3, 0)$. The first four pairs have strictly decreasing sizes and alternating colors, so no pops occur and the stack becomes $[(0, 4), (1, 3), (0, 2), (1, 1)]$ from bottom to top.\n\nWhen $(3, 0)$ arrives, we start with $(c, l) = (0, 3)$ and $y = 0$. First, we pop $(1, 1)$ since $1 \\le 3$ and set $y = 1$. Next, we hit $(0, 2)$, pop it, and update $l = 2 + 3 - 1 = 4$. If we stopped the loop after this first merge and pushed $(0, 4)$, the stack would be $[(0, 4), (1, 3), (0, 4)]$, violating decreasing lifetimes and wrongly reporting strength $4$. Continuing the loop instead pops $(1, 3)$ (since $3 \\le 4$, setting $y = 3$), then pops $(0, 4)$ and sets $l = 4 + 4 - 3 = 5$, and finally pushes $(0, 5)$.\n\nSimulating $[0,0,0,0,1,1,1,0,0,1,0,0,0]$ confirms strength $5$: after $1$ second we get $[0,0,0,1,1,0,0,0]$; after $2$ seconds, $[0,0,1,0,0]$; after $3$ seconds, $[0,0]$; after $4$ seconds, $[0]$; after $5$ seconds, $[]$. Similarly, if we failed to push $(0, 5)$ once the loop ended, the stack would be empty and any later block would miss this color-$0$ run.",
+     "leap_hook": ""
+    },
+    {
+     "id": "N7",
+     "claim": "By induction on each prefix, the loop keeps $l$ equal to $a_i$ plus all color-$c$ pause seconds up to the last popped time $T$, guarantees at every $c_{\\text{top}} = c$ merge that $y = T$ equals the maximum lifetime of all blocks strictly between $c_{\\text{top}}$ and the new block with $y < l_{\\text{top}}$ and $y \\le l$ (strictly increasing $l$), and preserves the exact right-edge schedule stack when $(c, l)$ is pushed.",
+     "trigger": {
+      "from": "N6",
+      "question": "Why does $y$ always equal the exact barrier lifetime with $y < l_{\\text{top}}$ and $y \\le l$ even across multiple merges, and why does pushing $(c, l)$ keep the stack invariants intact?"
+     },
+     "payoff": "Because adjacent stack entries have distinct colors (and $b_i \\neq b_{i-1}$ ensures the initial top differs from $c$, while $y = 0$ would work even otherwise), reaching $c_{\\text{top}} = c$ always has $y = T < l_{\\text{top}}$ and $y \\le l$, so $(c_{\\text{top}}, l_{\\text{top}})$ takes over the right edge at second $y + 1$ right after all blocks to its right vanish by second $y$; every merge strictly grows $l$, even the zero-gap boundary $y = l$ sets $l = l_{\\text{top}}$ and stops immediately on the next deeper entry, and pushing $(c, l)$ restores strictly decreasing lifetimes and distinct adjacent colors. All that remains is to read each prefix's strength from the stack and count the total work.",
+     "uses": [
+      "N3",
+      "N4",
+      "N5",
+      "N6"
+     ],
+     "source_claims": [
+      "C30",
+      "C31",
+      "C32",
+      "C33"
+     ],
+     "is_crux": false,
+     "is_leap": false,
+     "argument": "We prove three invariants for the stack $(c_1, l_1), \\dots, (c_k, l_k)$ (bottom to top, with $l_{k+1} = 0$ and each entry ending at some block $r_j$) by induction on each prefix:\n1. **Order:** $l_1 > \\dots > l_k > 0$ and adjacent colors differ ($c_j \\neq c_{j+1}$).\n2. **Schedule:** color $c_j$ sits at the right edge of the current prefix during seconds $l_{j+1} + 1$ through $l_j$, and the prefix is empty after second $l_1$.\n3. **Tail maximum:** the maximum lifetime of all original blocks in the current prefix strictly after $r_j$ is $l_{j+1}$.\n\nBefore pair $1$, the stack is empty and all three hold vacuously. Now assume they hold for prefix $i-1$ when inserting $(a_i, b_i)$ with $c = b_i$.\n\nLet $T$ be the last popped lifetime ($T = 0$ before any pop), and let $P(t)$ be the count of seconds in $1, \\dots, t$ when prefix $i-1$'s right edge shows color $c$. At the start of each loop step with top $(c_j, l_j)$, we maintain: $T = l_{j+1}$, $l = a_i + P(T)$ with $T \\le l$, and $y = T$ unless the last pop had color $c$ (in which case $y < T$). Initially $T = 0 = l_{k+1}$, $l = a_i = a_i + P(0) > 0$, and $y = 0 = T$.\n\nAt top $(c_j, l_j)$, there are two cases:\n\n- **Different color ($c_j \\neq c$):** By (2), no pause occurs during $(T, l_j]$, so $P(l_j) = P(T)$ and block $i$ has $l - T$ copies left at second $T$. If $l_j \\le l$, block $i$ survives at least through second $l_j$. Popping sets $T_{\\text{new}} = l_j \\le l$ and $y_{\\text{new}} = \\max(y, l_j) = l_j$ (since $y \\le T < l_j$), keeping the loop claim intact. If $l_j > l$, block $i$ runs out of copies at second $l < l_j$ and the loop stops.\n\n- **Same color ($c_j = c$):** By (1), if any entry was popped before $(c_j, l_j)$, it was $(c_{j+1}, l_{j+1})$ with $c_{j+1} \\neq c$; either way, the loop claim gives $y = T = l_{j+1}$. By (3), $y$ equals the maximum lifetime of all original blocks strictly between $r_j$ and block $i$. Also $y = l_{j+1} < l_j$ by (1), and $y = T \\le l$ by the loop claim. By (2), all $l_j - y$ seconds in $(y, l_j]$ are color-$c$ pause seconds, so $P(l_j) = P(T) + l_j - y$. Updating $l_{\\text{new}} = l + l_j - y$ strictly grows $l$ (as $l_j - y > 0$), preserves $l_{\\text{new}} = a_i + P(l_j)$ and $T_{\\text{new}} = l_j \\le l_{\\text{new}}$, and leaves $y < T_{\\text{new}}$. At the zero-gap boundary $y = l$, we get $l_{\\text{new}} = l_j$; if a deeper entry $(c_{j-1}, l_{j-1})$ exists, (1) gives $c_{j-1} \\neq c$ and $l_{j-1} > l_j = l_{\\text{new}}$, so the loop stops on the next step.\n\nLet $(c_1, l_1), \\dots, (c_m, l_m)$ remain when the loop ends, and push $(c, l)$ with $r_{m+1} = i$.\n\n- **Order (1):** The loop stops only if $m = 0$ or $c_m \\neq c$ with $l_m > l$, and $l \\ge a_i > 0$, so (1) holds.\n- **Schedule (2):** Block $i$'s remaining copies $a_i + P(t) - t$ stay constant during color-$c$ seconds and drop by $1$ otherwise, hitting $0$ at block $i$'s lifetime $d_i$. Before any zero-gap merge, this stays positive across every popped entry except possibly a different-color pop with $l_j = l$, where $d_i = l$ and the next step stops unless a zero-gap merge follows. Thus without a zero-gap merge, $d_i = l$ (either dying right at that pop, or losing its remaining $l - T$ copies after $T$ with no further color-$c$ seconds) and block $i$ keeps color $c$ at the right edge on $[1, l]$. With a zero-gap merge (always the final pop), block $i$ dies at $d_i = y$ and the popped color-$c$ entry $(c_{m+1}^{\\text{old}}, l_{m+1}^{\\text{old}})$ with $l_{m+1}^{\\text{old}} = l$ keeps color $c$ at the right edge on $(y, l]$. In both cases, color $c$ covers $[1, l]$, and after second $l$ block $i$ is gone while earlier lifetimes never change. Since $l \\ge T = l_{m+1}^{\\text{old}}$ (or $l_1$ if $m = 0$) and $l < l_m$ if $m \\ge 1$, the remaining entries give the exact schedule after second $l$.\n- **Tail maximum (3):** No blocks follow $r_{m+1} = i$, matching $l_{m+2} = 0$. If $m \\ge 1$, every popped entry (if any) had lifetime $\\le l$: different-color pops had $l_{\\text{pop}} \\le l_{\\text{curr}} \\le l$, and same-color pops had $l_{\\text{pop}} \\le l_{\\text{pop}} + l_{\\text{curr}} - y \\le l$. So $l_{m+1}^{\\text{old}} \\le l$ (taking $l_{k+1}^{\\text{old}} = 0$ if nothing was popped). By (3) on prefix $i-1$ and unchanged earlier lifetimes, blocks strictly after $r_m$ in prefix $i-1$ have maximum lifetime $l_{m+1}^{\\text{old}}$. Including block $i$ gives $\\max(l_{m+1}^{\\text{old}}, d_i) = l$ (as $d_i = l$ without a zero-gap merge, and $l_{m+1}^{\\text{old}} = l > d_i$ with one). For $j < m$, $d_i \\le l < l_m \\le l_{j+1}$, so the maximum stays $l_{j+1}$.",
+     "necessity": "Without these inductive invariants, two traps break our reasoning on $(a_i, b_i) = (5, 0), (3, 2), (1, 1), (2, 0), (1, 1), (3, 0)$.\n\nBy hand, the array starts as $0^5, 2^3, 1^1, 0^2, 1^1, 0^3$ and evolves second by second:\n- $t = 1$: $0^4, 2^2, 0^1, 0^2$ (blocks $3$ and $5$ vanish; block $6$ loses $1$ against block $5$).\n- $t = 2$: $0^3, 2^1, 0^2$ (block $4$ vanishes; block $6$ pauses behind block $4$'s color $0$).\n- $t = 3$: $0^2, 0^1$ (block $2$ vanishes; block $6$ loses $1$ against block $2$).\n- $t = 4$: $0^1, 0^1$ (block $6$ pauses behind block $1$'s color $0$).\n- $t = 5$: $0^1$ (block $1$ vanishes; block $6$ pauses).\n- $t = 6$: empty.\n\nSo block $6$ has lifetime $6$, and the blocks strictly between block $1$ and block $6$ have lifetimes $3, 1, 2, 1$ (maximum $3$).\n\nNow trace the stack: after step $3$ it is $[(0, 5), (2, 3), (1, 1)]$. Step $4$ inserts $(2, 0)$, pops $(1, 1)$, and pushes $(0, 2)$, giving $[(0, 5), (2, 3), (0, 2)]$. Step $5$ pushes $(1, 1)$. At step $6$, $(3, 0)$ pops $(1, 1)$ ($y = 1$), merges $(0, 2)$ ($l = 2 + 3 - 1 = 4$, keeping $y = 1$), pops $(2, 3)$ ($y = 3$), and merges $(0, 5)$ ($l = 5 + 4 - 3 = 6$).\n\nTwo things go wrong without this proof:\n1. Block $3$, which is $(1, 1)$, sits strictly between block $1$ and block $4$ but was already popped at step $4$ by $(2, 0)$. Without the tail-maximum invariant, we have no guarantee that $y = 3$ (computed only from pops during step $6$) dominates missing blocks popped earlier, leaving us stuck scanning skipped blocks.\n2. If you sum popped barriers across chained merges instead of tracking the last popped end time $T$ via $y = \\max(y, l_{\\text{top}})$, step $6$ sets $y = 1 + 3 = 4$ and computes $5 + 4 - 4 = 5$ instead of the true lifetime $6$.",
+     "leap_hook": ""
+    },
+    {
+     "id": "N8",
+     "claim": "After pushing $(c, l)$ for each prefix, we read the prefix's strength from the lifetime at the bottom of the stack, and because the $n$ insertions perform $n$ pushes and at most $n$ pops in total, the full method solves every prefix in $O(n)$ time per test case.",
+     "trigger": {
+      "from": "N7",
+      "question": "Once the updated stack holds the exact right-edge schedule after each push, where do we read the prefix's strength, and how fast is the entire algorithm?"
+     },
+     "payoff": "The bottom entry's lifetime $l_1$ is the exact second the right-edge schedule becomes empty, giving the prefix's strength in $O(1)$ time, while initializing $(b_i, a_i)$ and $y = 0$, running the pop-and-merge loop, and pushing $(c, l)$ across all $n$ pairs uses $n$ pushes and at most $n$ pops for $O(n)$ total time.",
+     "uses": [
+      "N2",
+      "N3",
+      "N5",
+      "N6",
+      "N7"
+     ],
+     "source_claims": [
+      "C35",
+      "C36",
+      "C37",
+      "C38"
+     ],
+     "is_crux": false,
+     "is_leap": false,
+     "argument": "After we push $(c, l)$, the stack is non-empty and holds the prefix's exact right-edge schedule $(c_1, l_1), \\dots, (c_k, l_k)$ from bottom to top, with $l_1 > \\dots > l_k > 0$. Color $c_1$ sits at the right edge through second $l_1$, and the prefix is empty after second $l_1$. The prefix therefore takes $l_1$ seconds to vanish, so its strength is the bottom entry's lifetime. With an array-backed stack, reading that bottom entry takes $O(1)$ time.\n\nFor the speed, each of the $n$ insertions does $O(1)$ work to set up, push $(c, l)$, read the answer, and stop the loop at most once without popping. Every other loop step pops one entry in $O(1)$ time. Across all $n$ insertions, we push $n$ entries in total. Each pushed entry is popped at most once, so at most $n$ pops occur overall. Total time per test case is therefore $O(n)$.",
+     "necessity": "Without reading the bottom entry directly, two things break. First, reading the top of the stack gives the wrong answer even on the two-pair input $(2, 0), (1, 1)$. After $(2, 0)$, the stack is $[(0, 2)]$. Adding $(1, 1)$ hits $(0, 2)$ with $0 \\neq 1$ and $2 > 1$, so the loop stops and pushes $(1, 1)$, giving $[(0, 2), (1, 1)]$ from bottom to top. The top reports $1$, but the array $[0, 0, 1]$ becomes $[0]$ after second $1$ and $[]$ after second $2$, so the true strength is $2$. Second, scanning the stack for the maximum lifetime at every prefix is too slow: on the decreasing input $(4, 0), (3, 1), (2, 0), (1, 1)$, no entry ever pops, so the stack sizes are $1, 2, 3, 4$. Extending that pattern to $n = 3 \\cdot 10^5$ requires $1 + 2 + \\dots + n = \\frac{n(n+1)}{2} \\approx 4.5 \\cdot 10^{10}$ checks, timing out.\n\nWithout counting total pops across all $n$ insertions, the loop looks like it could take $O(n^2)$ time. Adding $(5, 0)$ right after $(4, 0), (3, 1), (2, 0), (1, 1)$ pops $(1, 1)$ ($y = 1$), merges with $(0, 2)$ ($l = 2 + 5 - 1 = 6$), pops $(1, 3)$ ($y = 3$), and merges with $(0, 4)$ ($l = 4 + 6 - 3 = 7$), clearing all $4$ entries in a single step. Only because each of the $n$ pushed entries can be popped at most once do we know such bursts cannot make the whole run slower than $O(n)$.",
+     "leap_hook": ""
+    }
+   ],
+   "review": {
+    "issues": [
+     {
+      "node": "N4",
+      "type": "gap",
+      "severity": "minor",
+      "problem": "The claim states that the new block combines with an earlier color-$c$ run of lifetime $x$ across a barrier of maximum lifetime $y$ into a run of lifetime $x + z - y$ precisely when $y \\le \\min(x, z)$, without qualifying that no deeper color-$c$ run is reached afterward. In the argument, the caveat '(without later color-$c$ pauses)' is included for $y < \\min(x, z)$ but omitted for $y = x < z$, where the new block also still has $z - x > 0$ copies left after second $x$ and could pause behind a deeper color-$c$ run.",
+      "fix": "Qualify the claim (e.g., 'assuming no deeper color-$c$ run is reached later') and add the same '(without later color-$c$ pauses)' caveat to the $y = x \\le z$ subcase."
+     },
+     {
+      "node": "N6",
+      "type": "wrong",
+      "severity": "minor",
+      "problem": "The claim says 'set $l = l_{\\text{top}} + l - y$ to add its $l_{\\text{top}} - y$ pause seconds', but in the zero-gap boundary case ($y = l$) explained in the argument, the new block has already died at second $y$, so it does not pause during $(y, l_{\\text{top}}]$; instead, the earlier run continues color $c$ through second $l_{\\text{top}}$.",
+      "fix": "Say 'to add its $l_{\\text{top}} - y$ color-$c$ seconds (pause seconds when $y < l$, or seamless continuation seconds when $y = l$)' instead of calling all of them pause seconds."
+     },
+     {
+      "node": "N7",
+      "type": "unclear",
+      "severity": "minor",
+      "problem": "Three small issues in N7: (1) The claim and Same-color bullet repeat the imprecise 'pause seconds' phrasing for $(y, l_j]$ even at the zero-gap boundary $y = l$, though $P(t)$ is properly defined as prefix $i-1$'s color-$c$ right-edge seconds. (2) The claim's phrase 'strictly between $c_{\\text{top}}$ and the new block' is vague because $c_{\\text{top}}$ is a color and a merged run spans multiple original blocks (only invariant (3) clarifies 'strictly after $r_j$'); furthermore, Necessity #1 overstates invariant (3) by saying that without it we would be 'stuck scanning skipped blocks', whereas invariants (1) and (2) alone already prove the $O(n)$ algorithm correct. (3) In Schedule (2), 'Since $l \\ge T = l_{m+1}^{\\text{old}}$ (or $l_1$ if $m = 0$)' is slightly off: when $m = 0$ and $k \\ge 1$, $l_{m+1}^{\\text{old}}$ already equals $l_1^{\\text{old}}$ (and omitting $^{\\text{old}}$ collides with the new $l_1$), while for $i = 1$ ($k = 0$), $l_1^{\\text{old}}$ does not exist and $T = 0$ directly. Finally, the claim and payoff are overly long single sentences.",
+      "fix": "Refer to $P(t)$ consistently as prefix $i-1$'s color-$c$ right-edge seconds rather than 'pause seconds' in the $y = l$ case; clarify 'strictly after the merged run's rightmost block $r_j$' and revise Necessity #1 so it frames invariant (3) as connecting $y$ back to N4's barrier-maximum view rather than being required to avoid scanning; simplify the Schedule (2) bound to '$l \\ge T = l_{m+1}^{\\text{old}}$ (taking $l_{k+1}^{\\text{old}} = 0$ when nothing is popped, including $k = 0$)'; and split the claim and payoff into shorter sentences."
+     }
+    ],
+    "pass": true
+   }
+  }
+ ],
+ "final": [
+  {
+   "id": "N1",
+   "claim": "Each input pair $(a_i, b_i)$ is a block of $a_i$ copies of color $b_i$ that loses one element per second when it sits at the start of the array or right after a different color, and zero elements when it sits right after its own color, making direct simulation too slow when $a_i$ reaches $10^9$.",
+   "trigger": {
+    "from": "problem",
+    "question": "What happens to each group of identical numbers in one second, and why can't we simulate the deletions second by second?"
+   },
+   "payoff": "We can view the array as colored blocks that shrink by one copy per second at every color boundary and pause whenever they touch their own color on the left. Since we must find the strength of every prefix from $1$ to $n$, we next ask whether appending a new block on the right ever changes how long earlier blocks survive.",
+   "uses": [],
+   "source_claims": [
+    "C1",
+    "C4"
+   ],
+   "is_crux": false,
+   "is_leap": false,
+   "argument": "Each input pair $(a_i, b_i)$ gives $a_i$ copies of $b_i$ in a row. Call this group a **block** and call $b_i$ its **color**.\n\nEvery second, an element disappears if it is first in the array or differs from its left neighbor. Inside any surviving block, every copy after the first has an identical left neighbor, so it stays. Only the block's leftmost copy can disappear, giving three cases:\n- **Start of the array:** the leftmost copy is deleted, so the block loses one element.\n- **After a different color:** the leftmost copy differs from its neighbor and is deleted, so the block loses one element.\n- **After the same color:** the leftmost copy matches its neighbor and stays, so the block loses zero elements.\n\nFor a single pair $(10^9, 0)$, the block loses one element per second and takes $10^9$ seconds to empty, so simulating second by second cannot finish in $2$ seconds.",
+   "necessity": "Without grouping equal values into blocks, we would be stuck tracking individual array entries, which already breaks on $(10^9, 0)$ because it expands to $10^9$ elements and runs for $10^9$ seconds.\n\nIf we keep blocks but ignore the third case (pausing behind the same color), we get wrong answers even on tiny inputs. Take $(2, 0), (1, 1), (2, 0)$, which is $[0, 0, 1, 0, 0]$:\n- **Second 1:** positions $1, 3, 4$ disappear, leaving $[0, 0]$. The first block has $1$ copy left, the middle $1$ dies, and the third block has $1$ copy left.\n- **Second 2:** only position $1$ disappears, leaving $[0]$. The third block now sits right after color $0$, so it loses $0$ elements while the first block dies.\n- **Second 3:** position $1$ disappears, leaving $[]$.\n\nThe true strength is $3$ seconds. Assuming every block always loses one element per second would wrongly predict $\\max(2, 1, 2) = 2$ seconds.",
+   "leap_hook": ""
+  },
+  {
+   "id": "N2",
+   "claim": "Defining a block's lifetime as the seconds until it vanishes—equal to $a_i$ if it never meets its own color on the left—each prefix's strength is the maximum lifetime among its blocks, and because deletions look only left, appending new blocks never changes earlier lifetimes.",
+   "trigger": {
+    "from": "N1",
+    "question": "Since we want the strength of every prefix, does appending a new block on the right ever change when earlier blocks disappear?"
+   },
+   "payoff": "Because earlier elements never depend on anything to their right, we can process input pairs $(a_i, b_i)$ one by one from left to right without revising old lifetimes. To compute a new block's lifetime, we now ask what part of the current prefix that new block can ever touch over time.",
+   "uses": [
+    "N1"
+   ],
+   "source_claims": [
+    "C2",
+    "C3",
+    "C5",
+    "C15"
+   ],
+   "is_crux": false,
+   "is_leap": false,
+   "argument": "Call a block's *lifetime* the number of seconds until all its copies vanish. Suppose a block of $a_i$ copies never meets its own color on the left. While it survives, it sits at the start or right after a different color each second. It loses one copy per second, so its lifetime is $a_i$.\n\nA prefix becomes empty the second its last block vanishes. Its strength is therefore the maximum lifetime among its blocks.\n\nNow append a new block on the right. Each second, whether an element disappears depends only on whether it is first or differs from its left neighbor, never on anything to its right. Because the earlier prefix starts unchanged, repeating this second by second keeps its surviving elements identical at every second. Earlier blocks keep their lifetimes, so we can add pairs one by one from left to right.",
+   "necessity": "Without left-only dependence, appending a block could alter earlier lifetimes and force us to recompute all $n$ prefixes from scratch. For example, suppose the rule also deleted any element differing from its right neighbor. For $(2, 0)$, the array $[0, 0]$ loses only its first $0$ at second $1$ (the second $0$ matches its left neighbor and has no right neighbor), leaving $[0]$, and empties at second $2$, so the $0$-block has lifetime $2$. Appending $(1, 1)$ gives $[0, 0, 1]$: at second $1$, the first $0$ vanishes for being first, the second $0$ vanishes for differing from $1$ on its right, and the $1$ vanishes for differing from $0$ on its left, dropping the $0$-block's lifetime to $1$. We also cannot use raw lengths $a_i$ in place of lifetimes: for $(2, 0), (1, 1), (2, 0)$, every block has length at most $2$, yet $[0, 0, 1, 0, 0] \\to [0, 0] \\to [0] \\to []$ takes $3$ seconds because the last block meets its own color.",
+   "leap_hook": ""
+  },
+  {
+   "id": "N3",
+   "claim": "A newly appended block only ever touches the color sitting at the right edge of the current prefix each second—formed by blocks that outlive everything to their right—which we store as a stack of maximal same-color runs $(c_1, l_1), \\dots, (c_k, l_k)$ from bottom to top with strictly decreasing lifetimes $l_1 > \\dots > l_k > 0$ and distinct adjacent colors $c_j \\neq c_{j+1}$.",
+   "trigger": {
+    "from": "N2",
+    "question": "As time passes, which parts of the current prefix can a newly appended block actually touch, and how can we store that schedule compactly?"
+   },
+   "payoff": "This stack gives the exact right-edge schedule of the prefix: entry $(c_j, l_j)$ means color $c_j$ sits at the right edge during seconds $l_{j+1} + 1$ through $l_j$ (taking $l_{k+1} = 0$), and the prefix is empty after second $l_1$. Next, we need to see how a newly appended block erodes and pauses against this schedule, especially when it reaches its own color.",
+   "uses": [
+    "N1",
+    "N2"
+   ],
+   "source_claims": [
+    "C16",
+    "C17",
+    "C18",
+    "C19"
+   ],
+   "is_crux": true,
+   "is_leap": false,
+   "argument": "By N1, whether a new block shrinks at second $t$ depends only on the prefix's right-edge color at second $t$. By N2, appending it never alters earlier deletions, so this right-edge schedule is all we need.\n\nA block reaches the right edge if and only if it outlives every block to its right; otherwise, a block to its right lasts at least as long and shields it until it dies. Left to right, these right-edge blocks have strictly decreasing lifetimes. For any block on this list, the rightmost longest-lived block to its right outlives everything past it, so it joins the list—and since nothing between them lives longer, it is the next entry. Thus each entry holds the right edge from the second after the next entry dies (or second $1$ for the last) until its own death.\n\nMerging adjacent same-color entries into maximal runs—keeping each run's largest lifetime—and stacking them bottom to top gives $(c_1, l_1), \\dots, (c_k, l_k)$ with $l_1 > \\dots > l_k > 0$ and $c_j \\neq c_{j+1}$.",
+   "necessity": "Without this change of view, we are stuck either keeping every past block—forcing $O(n)$ scans per prefix and $O(n^2)$ total time—or storing too little to know which older colors resurface.\n\nTake the prefix $(3, 0), (1, 1), (2, 2)$, which is $[0, 0, 0, 1, 2, 2]$:\n- Second $1$: $[0, 0, 0, 1, 2, 2] \\to [0, 0, 2]$ (right edge was $2$; color $1$ dies shielded).\n- Second $2$: $[0, 0, 2] \\to [0]$ (right edge was $2$).\n- Second $3$: $[0] \\to []$ (right edge was $0$).\n\nColor $1$ never reaches the right edge, so storing it is dead weight. Conversely, keeping only the last block $(2, 2)$ fails when $(3, 0)$ arrives next: $[0, 0, 0, 1, 2, 2, 0, 0, 0] \\to [0, 0, 2, 0, 0] \\to [0, 0] \\to [0] \\to []$ takes $4$ seconds, not $3$, because color $0$ resurfaces at second $3$ and shields the new block.\n\nFinally, in $(2, 0), (1, 1), (1, 0)$—$[0, 0, 1, 0] \\to [0] \\to []$—blocks of lifetimes $1$ and $2$ both show color $0$ back-to-back, so collapsing them into one maximal run $(0, 2)$ keeps adjacent stack colors distinct.",
+   "leap_hook": ""
+  },
+  {
+   "id": "N4",
+   "claim": "A newly appended block of size $z$ and color $c$ loses one element each second the prefix's right edge shows a different color (or is empty) and pauses whenever the right edge shows color $c$, so it combines with an earlier color-$c$ run of lifetime $x$ across a barrier of maximum lifetime $y$ into one continuous color-$c$ run of lifetime $x + z - y$ precisely when $y \\le \\min(x, z)$.",
+   "trigger": {
+    "from": "N3",
+    "question": "When a new block of size $z$ and color $c$ arrives at the right edge, how do different-colored barriers and earlier same-color runs determine its lifetime?"
+   },
+   "payoff": "When $y > \\min(x, z)$, one side dies before the barrier clears and no combination happens; when $y < \\min(x, z)$, the right block loses $y$ elements, pauses for $x - y$ seconds behind color $c$, and then loses its remaining $z - y$ elements; and when $y = \\min(x, z)$ (either $y = z < x$ or $y = x \\le z$), the two sides hand off with zero gap to form one color-$c$ run of lifetime $x + z - y$. More generally, after $p$ total pause seconds before dying, a block of size $z$ dies at second $z + p$ unless it hits more color $c$, so we now ask how to scan our stack from the top to track this for a new block $(a_i, b_i)$.",
+   "uses": [
+    "N1",
+    "N2",
+    "N3"
+   ],
+   "source_claims": [
+    "C6",
+    "C7",
+    "C8",
+    "C9",
+    "C10",
+    "C11",
+    "C12",
+    "C13",
+    "C14"
+   ],
+   "is_crux": true,
+   "is_leap": false,
+   "argument": "While a new block $R$ of size $z$ and color $c$ lives, it sits at the new right edge, right after the prefix's edge. Each second, $R$ loses one element if that edge shows another color or is empty, and pauses (loses zero) if it shows color $c$. Its $z$ elements take $z$ non-pause seconds to vanish, so after $p$ pause seconds, $R$ dies at second $z + p$.\n\nSuppose an earlier color-$c$ run has lifetime $x$, separated from $R$ by a different-colored barrier of maximum lifetime $y$ (holding the prefix's edge through second $y$):\n\n- **$y > \\min(x, z)$:** If $y > z$, $R$ dies before second $y$ (leaving a barrier gap if $x > y$). If $y > x$, the earlier run dies before the barrier clears and never reaches $R$. Either way, they do not combine.\n- **$y < \\min(x, z)$:** $R$ loses $y$ elements by second $y$, pauses behind color $c$ for $x - y$ seconds until second $x$, and (without later color-$c$ pauses) loses its last $z - y$ elements to die at second $x + z - y$.\n- **$y = \\min(x, z)$:** If $y = z < x$, $R$ and the barrier both die at second $z$, and the earlier run takes over from second $z + 1$ to $x$ with zero gap, lasting $x = x + z - y$. If $y = x \\le z$, the earlier run dies with the barrier at second $x$, giving $R$ zero pause seconds and lifetime $z = x + z - y$.\n\nSo they form one continuous color-$c$ run of lifetime $x + z - y$ precisely when $y \\le \\min(x, z)$.",
+   "necessity": "Without the exact formula $x + z - y$, even $[0, 0, 1, 0, 0]$ (pairs $(2, 0), (1, 1), (2, 0)$, so $x = 2, y = 1, z = 2$) goes wrong. Simulating by hand:\n- Second 1: $[0, 0, 1, 0, 0] \\to [0, 0]$ (the barrier dies and the two $0$-blocks meet).\n- Second 2: $[0, 0] \\to [0]$ (the right block pauses).\n- Second 3: $[0] \\to []$.\nThe true lifetime is $3$. Ignoring merges gives $\\max(2, 1, 2) = 2$ (too small), while adding $x + z = 4$ is too large because it forgets the element lost during second 1; only $x + z - y = 2 + 2 - 1 = 3$ is right.\n\nWithout checking $y \\le \\min(x, z)$, $[0, 0, 0, 1, 1, 0]$ (pairs $(3, 0), (2, 1), (1, 0)$, so $x = 3, y = 2, z = 1$) breaks:\n- Second 1: $[0, 0, 0, 1, 1, 0] \\to [0, 0, 1]$ (the right $0$-block dies while the $1$-barrier lives).\n- Second 2: $[0, 0, 1] \\to [0]$.\n- Second 3: $[0] \\to []$.\nThe true lifetime is $3$, with right-edge colors $0, 1, 0$ across seconds $1, 2, 3$. Applying $x + z - y = 3 + 1 - 2 = 2$ wrongly gives lifetime $2$ and erases the color-$1$ gap at second $2$.",
+   "leap_hook": ""
+  },
+  {
+   "id": "N5",
+   "claim": "Starting a new block as $(c, l) = (b_i, a_i)$ and $y = 0$—where $l$ tracks $a_i$ plus all color-$c$ pause seconds accumulated so far—we inspect the stack top $(c_{\\text{top}}, l_{\\text{top}})$: when $c_{\\text{top}} \\neq c$, we pop it and set $y = \\max(y, l_{\\text{top}})$ if $l_{\\text{top}} \\le l$ because our block survives through second $l_{\\text{top}}$, and we stop if $l_{\\text{top}} > l$ because that neighbor outlives our block.",
+   "trigger": {
+    "from": "N4",
+    "question": "How should we scan the stack from the top when a new block $(a_i, b_i)$ arrives and faces a different-colored run?"
+   },
+   "payoff": "Because $l$ equals $a_i$ plus all pause seconds up to the last popped time $T$, exactly $l - T$ elements remain at second $T$; popping $l_{\\text{top}} \\le l$ clears every different-colored run shadowed by our block while recording its end time in $y$, and stopping at $l_{\\text{top}} > l$ leaves the longer-lived wall intact. This raises the question of what the loop must do when it exposes a same-color run $c_{\\text{top}} = c$, and how we finish the update once the loop stops.",
+   "uses": [
+    "N3",
+    "N4"
+   ],
+   "source_claims": [
+    "C20",
+    "C21",
+    "C22",
+    "C23",
+    "C24",
+    "C25",
+    "C26"
+   ],
+   "is_crux": false,
+   "is_leap": false,
+   "argument": "Initialize the new block to $(c, l) = (b_i, a_i)$ and $y = 0$. After scanning stack entries up to time $T$ (initially $T = 0$) with $p$ pause seconds, we have $l = a_i + p$. During the other $T - p$ seconds, the block lost one element per second (by N4), leaving $a_i - (T - p) = l - T$ elements at second $T$.\n\nBy N3, the stack top $(c_{\\text{top}}, l_{\\text{top}})$ sits at the prefix's right edge for the $l_{\\text{top}} - T$ seconds from $T + 1$ through $l_{\\text{top}}$. When $c_{\\text{top}} \\neq c$, our block loses one element each second here (by N4). Comparing $l - T$ remaining elements against $l_{\\text{top}} - T$ seconds reduces to comparing $l$ against $l_{\\text{top}}$:\n\n- **Case $l_{\\text{top}} \\le l$:** Our block covers all seconds through $l_{\\text{top}}$, so $(c_{\\text{top}}, l_{\\text{top}})$ is shadowed from the right edge (at $l_{\\text{top}} = l$, both vanish together and expose the next entry with zero gap). We pop $(c_{\\text{top}}, l_{\\text{top}})$ and set $y = \\max(y, l_{\\text{top}})$ to record when this barrier clears.\n- **Case $l_{\\text{top}} > l$:** Our block empties at second $l$ while $(c_{\\text{top}}, l_{\\text{top}})$ still lives, blocking every deeper entry. We keep $(c_{\\text{top}}, l_{\\text{top}})$ and stop.",
+   "necessity": "Breaking any part of this scan gives the wrong lifetime or corrupts the stack:\n\n1. **Not popping or not updating $y$ when $l_{\\text{top}} \\le l$:** Take $(3, 0), (1, 1), (2, 0)$, which is $[0, 0, 0, 1, 0, 0]$. Deleting each run's first copy gives $[0, 0, 0, 1, 0, 0] \\to [0, 0, 0] \\to [0, 0] \\to [0] \\to []$, so the true strength is $4$. Before $(2, 0)$, the stack is $[(0, 3), (1, 1)]$. When $(2, 0)$ arrives with $l = 2$ and $y = 0$, the top is $(1, 1)$ with $l_{\\text{top}} = 1 \\le 2$. Skipping the pop hides $(0, 3)$, leaving $(2, 0)$ at lifetime $2$ and giving strength $3$. Popping $(1, 1)$ without setting $y = \\max(0, 1) = 1$ leaves $y = 0$, so N4's formula $x + z - y$ gives $3 + 2 - 0 = 5$ instead of $4$.\n\n2. **Not stopping when $l_{\\text{top}} > l$:** Take $(4, 0), (3, 1), (2, 0)$, which is $[0, 0, 0, 0, 1, 1, 1, 0, 0]$. The deletions go $[0, 0, 0, 0, 1, 1, 1, 0, 0] \\to [0, 0, 0, 1, 1, 0] \\to [0, 0, 1] \\to [0] \\to []$, so the true strength is $4$. Before $(2, 0)$, the stack is $[(0, 4), (1, 3)]$. Here $l_{\\text{top}} = 3 > 2 = l$. Popping $(1, 3)$ anyway with $y = 3$ reaches $(0, 4)$ and computes $4 + 2 - 3 = 3$, dropping the strength to $3$.\n\n3. **Popping only on $l_{\\text{top}} < l$:** Take $(2, 1), (2, 0)$, which goes $[1, 1, 0, 0] \\to [1, 0] \\to []$. Color $0$ sits at the right edge for both seconds, so color $1$ never appears there. Leaving $(1, 2)$ under $(0, 2)$ keeps a dead entry and breaks N3's strictly decreasing lifetimes.",
+   "leap_hook": ""
+  },
+  {
+   "id": "N6",
+   "claim": "When the stack top has the same color $c_{\\text{top}} = c$, we pop it without updating $y$, set $l = l_{\\text{top}} + l - y$ to add its $l_{\\text{top}} - y$ pause seconds, and continue the loop; once the loop ends, we push $(c, l)$ onto the stack.",
+   "trigger": {
+    "from": "N5",
+    "question": "What should the loop do when it reaches a same-color run $c_{\\text{top}} = c$, and how do we finish updating the stack once the loop stops?"
+   },
+   "payoff": "Continuing the loop lets the enlarged lifetime $l$ challenge deeper barriers and even merge with further color-$c$ runs, leaving $y$ unchanged because the next deeper different-colored pop will overwrite it, and pushing $(c, l)$ records the new rightmost color-$c$ run. Now we must verify by induction that our tracked $y$ is always exact with $y < l_{\\text{top}}$ and $y \\le l$ across arbitrary chains of merges, and that pushing $(c, l)$ preserves the stack's right-edge schedule.",
+   "uses": [
+    "N3",
+    "N4",
+    "N5"
+   ],
+   "source_claims": [
+    "C27",
+    "C28",
+    "C29",
+    "C34"
+   ],
+   "is_crux": false,
+   "is_leap": false,
+   "argument": "Suppose the loop reaches $(c_{\\text{top}}, l_{\\text{top}})$ with $c_{\\text{top}} = c$. Adjacent stack colors differ and popped lifetimes grow each step, so the entry popped just before this (if any) had color $\\neq c$ and set $y$ to its end time $T$ (with $y = T = 0$ if none was popped). Since $y$ came from a popped barrier with lifetime at most $l$ (or $0$) and stack lifetimes strictly decrease, $y \\le l$ and $y < l_{\\text{top}}$. Thus $(c_{\\text{top}}, l_{\\text{top}})$ holds the old right edge for $l_{\\text{top}} - y$ seconds after second $y$, when our block has $l - y$ copies left.\n\n- Case $y < l$: those $l - y$ copies sit behind color $c$ and pause for all $l_{\\text{top}} - y$ seconds.\n- Case $y = l$: our block dies at second $y$, and $(c_{\\text{top}}, l_{\\text{top}})$ continues color $c$ through second $l_{\\text{top}}$ with zero gap.\n\nEither way, we pop $(c_{\\text{top}}, l_{\\text{top}})$ and set $l_{\\text{new}} = l_{\\text{top}} + l - y$. At the new time $l_{\\text{top}}$, all popped entries have vanished and our block has $l_{\\text{new}} - l_{\\text{top}} = l - y$ copies left. Any deeper entry $(c_{\\text{next}}, l_{\\text{next}})$ has $c_{\\text{next}} \\neq c$ and spans $l_{\\text{next}} - l_{\\text{top}}$ seconds after $l_{\\text{top}}$. If $l_{\\text{next}} \\le l_{\\text{new}}$, our block loses $l_{\\text{next}} - l_{\\text{top}}$ copies, leaving $l_{\\text{new}} - l_{\\text{next}}$ copies at second $l_{\\text{next}}$, and popping overwrites $y$ with $l_{\\text{next}}$ before color $c$ can return. If $l_{\\text{next}} > l_{\\text{new}}$, our block has no copies left after second $l_{\\text{new}}$ and the loop stops. So leaving $y$ unchanged and continuing keeps the loop's rules valid across any chain of merges.\n\nOnce the loop stops, either the stack is empty or its top has a different color outliving $l$. Our remaining $l - T$ copies erode one per second until second $l$. Color $c$ fills the right edge through second $l$ before the remaining stack resumes, so we push $(c, l)$.",
+   "necessity": "Consider the five pairs $(4, 0), (3, 1), (2, 0), (1, 1), (3, 0)$. The first four pairs have strictly decreasing sizes and alternating colors, so no pops occur and the stack becomes $[(0, 4), (1, 3), (0, 2), (1, 1)]$ from bottom to top.\n\nWhen $(3, 0)$ arrives, we start with $(c, l) = (0, 3)$ and $y = 0$. First, we pop $(1, 1)$ since $1 \\le 3$ and set $y = 1$. Next, we hit $(0, 2)$, pop it, and update $l = 2 + 3 - 1 = 4$. If we stopped the loop after this first merge and pushed $(0, 4)$, the stack would be $[(0, 4), (1, 3), (0, 4)]$, violating decreasing lifetimes and wrongly reporting strength $4$. Continuing the loop instead pops $(1, 3)$ (since $3 \\le 4$, setting $y = 3$), then pops $(0, 4)$ and sets $l = 4 + 4 - 3 = 5$, and finally pushes $(0, 5)$.\n\nSimulating $[0,0,0,0,1,1,1,0,0,1,0,0,0]$ confirms strength $5$: after $1$ second we get $[0,0,0,1,1,0,0,0]$; after $2$ seconds, $[0,0,1,0,0]$; after $3$ seconds, $[0,0]$; after $4$ seconds, $[0]$; after $5$ seconds, $[]$. Similarly, if we failed to push $(0, 5)$ once the loop ended, the stack would be empty and any later block would miss this color-$0$ run.",
+   "leap_hook": ""
+  },
+  {
+   "id": "N7",
+   "claim": "By induction on each prefix, the loop keeps $l$ equal to $a_i$ plus all color-$c$ pause seconds up to the last popped time $T$, guarantees at every $c_{\\text{top}} = c$ merge that $y = T$ equals the maximum lifetime of all blocks strictly between $c_{\\text{top}}$ and the new block with $y < l_{\\text{top}}$ and $y \\le l$ (strictly increasing $l$), and preserves the exact right-edge schedule stack when $(c, l)$ is pushed.",
+   "trigger": {
+    "from": "N6",
+    "question": "Why does $y$ always equal the exact barrier lifetime with $y < l_{\\text{top}}$ and $y \\le l$ even across multiple merges, and why does pushing $(c, l)$ keep the stack invariants intact?"
+   },
+   "payoff": "Because adjacent stack entries have distinct colors (and $b_i \\neq b_{i-1}$ ensures the initial top differs from $c$, while $y = 0$ would work even otherwise), reaching $c_{\\text{top}} = c$ always has $y = T < l_{\\text{top}}$ and $y \\le l$, so $(c_{\\text{top}}, l_{\\text{top}})$ takes over the right edge at second $y + 1$ right after all blocks to its right vanish by second $y$; every merge strictly grows $l$, even the zero-gap boundary $y = l$ sets $l = l_{\\text{top}}$ and stops immediately on the next deeper entry, and pushing $(c, l)$ restores strictly decreasing lifetimes and distinct adjacent colors. All that remains is to read each prefix's strength from the stack and count the total work.",
+   "uses": [
+    "N3",
+    "N4",
+    "N5",
+    "N6"
+   ],
+   "source_claims": [
+    "C30",
+    "C31",
+    "C32",
+    "C33"
+   ],
+   "is_crux": false,
+   "is_leap": false,
+   "argument": "We prove three invariants for the stack $(c_1, l_1), \\dots, (c_k, l_k)$ (bottom to top, with $l_{k+1} = 0$ and each entry ending at some block $r_j$) by induction on each prefix:\n1. **Order:** $l_1 > \\dots > l_k > 0$ and adjacent colors differ ($c_j \\neq c_{j+1}$).\n2. **Schedule:** color $c_j$ sits at the right edge of the current prefix during seconds $l_{j+1} + 1$ through $l_j$, and the prefix is empty after second $l_1$.\n3. **Tail maximum:** the maximum lifetime of all original blocks in the current prefix strictly after $r_j$ is $l_{j+1}$.\n\nBefore pair $1$, the stack is empty and all three hold vacuously. Now assume they hold for prefix $i-1$ when inserting $(a_i, b_i)$ with $c = b_i$.\n\nLet $T$ be the last popped lifetime ($T = 0$ before any pop), and let $P(t)$ be the count of seconds in $1, \\dots, t$ when prefix $i-1$'s right edge shows color $c$. At the start of each loop step with top $(c_j, l_j)$, we maintain: $T = l_{j+1}$, $l = a_i + P(T)$ with $T \\le l$, and $y = T$ unless the last pop had color $c$ (in which case $y < T$). Initially $T = 0 = l_{k+1}$, $l = a_i = a_i + P(0) > 0$, and $y = 0 = T$.\n\nAt top $(c_j, l_j)$, there are two cases:\n\n- **Different color ($c_j \\neq c$):** By (2), no pause occurs during $(T, l_j]$, so $P(l_j) = P(T)$ and block $i$ has $l - T$ copies left at second $T$. If $l_j \\le l$, block $i$ survives at least through second $l_j$. Popping sets $T_{\\text{new}} = l_j \\le l$ and $y_{\\text{new}} = \\max(y, l_j) = l_j$ (since $y \\le T < l_j$), keeping the loop claim intact. If $l_j > l$, block $i$ runs out of copies at second $l < l_j$ and the loop stops.\n\n- **Same color ($c_j = c$):** By (1), if any entry was popped before $(c_j, l_j)$, it was $(c_{j+1}, l_{j+1})$ with $c_{j+1} \\neq c$; either way, the loop claim gives $y = T = l_{j+1}$. By (3), $y$ equals the maximum lifetime of all original blocks strictly between $r_j$ and block $i$. Also $y = l_{j+1} < l_j$ by (1), and $y = T \\le l$ by the loop claim. By (2), all $l_j - y$ seconds in $(y, l_j]$ are color-$c$ pause seconds, so $P(l_j) = P(T) + l_j - y$. Updating $l_{\\text{new}} = l + l_j - y$ strictly grows $l$ (as $l_j - y > 0$), preserves $l_{\\text{new}} = a_i + P(l_j)$ and $T_{\\text{new}} = l_j \\le l_{\\text{new}}$, and leaves $y < T_{\\text{new}}$. At the zero-gap boundary $y = l$, we get $l_{\\text{new}} = l_j$; if a deeper entry $(c_{j-1}, l_{j-1})$ exists, (1) gives $c_{j-1} \\neq c$ and $l_{j-1} > l_j = l_{\\text{new}}$, so the loop stops on the next step.\n\nLet $(c_1, l_1), \\dots, (c_m, l_m)$ remain when the loop ends, and push $(c, l)$ with $r_{m+1} = i$.\n\n- **Order (1):** The loop stops only if $m = 0$ or $c_m \\neq c$ with $l_m > l$, and $l \\ge a_i > 0$, so (1) holds.\n- **Schedule (2):** Block $i$'s remaining copies $a_i + P(t) - t$ stay constant during color-$c$ seconds and drop by $1$ otherwise, hitting $0$ at block $i$'s lifetime $d_i$. Before any zero-gap merge, this stays positive across every popped entry except possibly a different-color pop with $l_j = l$, where $d_i = l$ and the next step stops unless a zero-gap merge follows. Thus without a zero-gap merge, $d_i = l$ (either dying right at that pop, or losing its remaining $l - T$ copies after $T$ with no further color-$c$ seconds) and block $i$ keeps color $c$ at the right edge on $[1, l]$. With a zero-gap merge (always the final pop), block $i$ dies at $d_i = y$ and the popped color-$c$ entry $(c_{m+1}^{\\text{old}}, l_{m+1}^{\\text{old}})$ with $l_{m+1}^{\\text{old}} = l$ keeps color $c$ at the right edge on $(y, l]$. In both cases, color $c$ covers $[1, l]$, and after second $l$ block $i$ is gone while earlier lifetimes never change. Since $l \\ge T = l_{m+1}^{\\text{old}}$ (or $l_1$ if $m = 0$) and $l < l_m$ if $m \\ge 1$, the remaining entries give the exact schedule after second $l$.\n- **Tail maximum (3):** No blocks follow $r_{m+1} = i$, matching $l_{m+2} = 0$. If $m \\ge 1$, every popped entry (if any) had lifetime $\\le l$: different-color pops had $l_{\\text{pop}} \\le l_{\\text{curr}} \\le l$, and same-color pops had $l_{\\text{pop}} \\le l_{\\text{pop}} + l_{\\text{curr}} - y \\le l$. So $l_{m+1}^{\\text{old}} \\le l$ (taking $l_{k+1}^{\\text{old}} = 0$ if nothing was popped). By (3) on prefix $i-1$ and unchanged earlier lifetimes, blocks strictly after $r_m$ in prefix $i-1$ have maximum lifetime $l_{m+1}^{\\text{old}}$. Including block $i$ gives $\\max(l_{m+1}^{\\text{old}}, d_i) = l$ (as $d_i = l$ without a zero-gap merge, and $l_{m+1}^{\\text{old}} = l > d_i$ with one). For $j < m$, $d_i \\le l < l_m \\le l_{j+1}$, so the maximum stays $l_{j+1}$.",
+   "necessity": "Without these inductive invariants, two traps break our reasoning on $(a_i, b_i) = (5, 0), (3, 2), (1, 1), (2, 0), (1, 1), (3, 0)$.\n\nBy hand, the array starts as $0^5, 2^3, 1^1, 0^2, 1^1, 0^3$ and evolves second by second:\n- $t = 1$: $0^4, 2^2, 0^1, 0^2$ (blocks $3$ and $5$ vanish; block $6$ loses $1$ against block $5$).\n- $t = 2$: $0^3, 2^1, 0^2$ (block $4$ vanishes; block $6$ pauses behind block $4$'s color $0$).\n- $t = 3$: $0^2, 0^1$ (block $2$ vanishes; block $6$ loses $1$ against block $2$).\n- $t = 4$: $0^1, 0^1$ (block $6$ pauses behind block $1$'s color $0$).\n- $t = 5$: $0^1$ (block $1$ vanishes; block $6$ pauses).\n- $t = 6$: empty.\n\nSo block $6$ has lifetime $6$, and the blocks strictly between block $1$ and block $6$ have lifetimes $3, 1, 2, 1$ (maximum $3$).\n\nNow trace the stack: after step $3$ it is $[(0, 5), (2, 3), (1, 1)]$. Step $4$ inserts $(2, 0)$, pops $(1, 1)$, and pushes $(0, 2)$, giving $[(0, 5), (2, 3), (0, 2)]$. Step $5$ pushes $(1, 1)$. At step $6$, $(3, 0)$ pops $(1, 1)$ ($y = 1$), merges $(0, 2)$ ($l = 2 + 3 - 1 = 4$, keeping $y = 1$), pops $(2, 3)$ ($y = 3$), and merges $(0, 5)$ ($l = 5 + 4 - 3 = 6$).\n\nTwo things go wrong without this proof:\n1. Block $3$, which is $(1, 1)$, sits strictly between block $1$ and block $4$ but was already popped at step $4$ by $(2, 0)$. Without the tail-maximum invariant, we have no guarantee that $y = 3$ (computed only from pops during step $6$) dominates missing blocks popped earlier, leaving us stuck scanning skipped blocks.\n2. If you sum popped barriers across chained merges instead of tracking the last popped end time $T$ via $y = \\max(y, l_{\\text{top}})$, step $6$ sets $y = 1 + 3 = 4$ and computes $5 + 4 - 4 = 5$ instead of the true lifetime $6$.",
+   "leap_hook": ""
+  },
+  {
+   "id": "N8",
+   "claim": "After pushing $(c, l)$ for each prefix, we read the prefix's strength from the lifetime at the bottom of the stack, and because the $n$ insertions perform $n$ pushes and at most $n$ pops in total, the full method solves every prefix in $O(n)$ time per test case.",
+   "trigger": {
+    "from": "N7",
+    "question": "Once the updated stack holds the exact right-edge schedule after each push, where do we read the prefix's strength, and how fast is the entire algorithm?"
+   },
+   "payoff": "The bottom entry's lifetime $l_1$ is the exact second the right-edge schedule becomes empty, giving the prefix's strength in $O(1)$ time, while initializing $(b_i, a_i)$ and $y = 0$, running the pop-and-merge loop, and pushing $(c, l)$ across all $n$ pairs uses $n$ pushes and at most $n$ pops for $O(n)$ total time.",
+   "uses": [
+    "N2",
+    "N3",
+    "N5",
+    "N6",
+    "N7"
+   ],
+   "source_claims": [
+    "C35",
+    "C36",
+    "C37",
+    "C38"
+   ],
+   "is_crux": false,
+   "is_leap": false,
+   "argument": "After we push $(c, l)$, the stack is non-empty and holds the prefix's exact right-edge schedule $(c_1, l_1), \\dots, (c_k, l_k)$ from bottom to top, with $l_1 > \\dots > l_k > 0$. Color $c_1$ sits at the right edge through second $l_1$, and the prefix is empty after second $l_1$. The prefix therefore takes $l_1$ seconds to vanish, so its strength is the bottom entry's lifetime. With an array-backed stack, reading that bottom entry takes $O(1)$ time.\n\nFor the speed, each of the $n$ insertions does $O(1)$ work to set up, push $(c, l)$, read the answer, and stop the loop at most once without popping. Every other loop step pops one entry in $O(1)$ time. Across all $n$ insertions, we push $n$ entries in total. Each pushed entry is popped at most once, so at most $n$ pops occur overall. Total time per test case is therefore $O(n)$.",
+   "necessity": "Without reading the bottom entry directly, two things break. First, reading the top of the stack gives the wrong answer even on the two-pair input $(2, 0), (1, 1)$. After $(2, 0)$, the stack is $[(0, 2)]$. Adding $(1, 1)$ hits $(0, 2)$ with $0 \\neq 1$ and $2 > 1$, so the loop stops and pushes $(1, 1)$, giving $[(0, 2), (1, 1)]$ from bottom to top. The top reports $1$, but the array $[0, 0, 1]$ becomes $[0]$ after second $1$ and $[]$ after second $2$, so the true strength is $2$. Second, scanning the stack for the maximum lifetime at every prefix is too slow: on the decreasing input $(4, 0), (3, 1), (2, 0), (1, 1)$, no entry ever pops, so the stack sizes are $1, 2, 3, 4$. Extending that pattern to $n = 3 \\cdot 10^5$ requires $1 + 2 + \\dots + n = \\frac{n(n+1)}{2} \\approx 4.5 \\cdot 10^{10}$ checks, timing out.\n\nWithout counting total pops across all $n$ insertions, the loop looks like it could take $O(n^2)$ time. Adding $(5, 0)$ right after $(4, 0), (3, 1), (2, 0), (1, 1)$ pops $(1, 1)$ ($y = 1$), merges with $(0, 2)$ ($l = 2 + 5 - 1 = 6$), pops $(1, 3)$ ($y = 3$), and merges with $(0, 4)$ ($l = 4 + 6 - 3 = 7$), clearing all $4$ entries in a single step. Only because each of the $n$ pushed entries can be popped at most once do we know such bursts cannot make the whole run slower than $O(n)$.",
+   "leap_hook": ""
+  }
+ ],
+ "passed": true
+}

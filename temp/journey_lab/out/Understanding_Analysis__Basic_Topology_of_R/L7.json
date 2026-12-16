@@ -1,0 +1,127 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Test $A_n = (0, 1/n)$:\n- $A_1 = (0, 1)$, $A_2 = (0, 1/2)$, $A_3 = (0, 1/3)$, $A_4 = (0, 1/4)$, $\\dots$\n- Clearly $A_1 \\supseteq A_2 \\supseteq A_3 \\supseteq \\cdots$ and each $A_n$ is nonempty.\n- Try to find a number $x$ in every $A_n$:\n  - $x = 0$ is not in $A_1 = (0, 1)$.\n  - $x = 0.1$ is in $A_1, \\dots, A_9$, but $0.1 \\notin A_{10} = (0, 0.1)$.\n  - $x = 0.001$ is not in $A_{1000} = (0, 0.001)$.\n  - In general, any $x > 0$ is left out once $1/n \\le x$.\n- So $\\bigcap_{n=1}^{\\infty} A_n = \\emptyset$. Notice that points like $1/2, 1/3, 1/4, \\dots$ squeeze toward $0$, which is a limit point missing from every $A_n$ because $A_n$ is not closed.",
+   "why": "To see concretely what goes wrong in the Nested Interval Property when the sets are open intervals rather than closed ones, starting with the first example in the problem."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Test $B_n = [n, \\infty)$:\n- $B_1 = [1, \\infty)$, $B_2 = [2, \\infty)$, $B_3 = [3, \\infty)$, $\\dots$\n- Clearly $B_1 \\supseteq B_2 \\supseteq B_3 \\supseteq \\cdots$, each $B_n$ is nonempty, and each $B_n$ is closed (its complement $(-\\infty, n)$ is open).\n- Try to find a number $x$ in every $B_n$:\n  - $x = 5$ is in $B_1, \\dots, B_5$, but $5 \\notin B_6 = [6, \\infty)$.\n  - $x = 1000$ is not in $B_{1001} = [1001, \\infty)$.\n  - Any real number $x$ is eventually excluded once $n > x$.\n- So $\\bigcap_{n=1}^{\\infty} B_n = \\emptyset$. Even though every $B_n$ is closed, points like $1, 2, 3, \\dots$ march off to infinity because $B_n$ is unbounded.",
+   "why": "To see what goes wrong when the sets are closed but unbounded, using the second example in the problem."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1",
+    "R2"
+   ],
+   "see": "Both $A_n = (0, 1/n)$ and $B_n = [n, \\infty)$ have empty intersection, and they fail in two different ways: $A_n$ is bounded so points get squeezed toward $0$, but $0$ is missing because $A_n$ is not closed; $B_n$ is closed so it has no missing limit points, but the sets drift off to infinity because $B_n$ is not bounded.",
+   "why": "If a nested sequence is not closed it can shrink onto a missing boundary point, and if it is not bounded its elements can march off to infinity, leaving no point left behind in every set."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "Neither closedness alone nor boundedness alone guarantees a nonempty intersection. To block both ways of escaping, we require each $K_n$ to be both closed and bounded—which by Theorem 3.3.4 is equivalent to requiring that each $K_n$ be compact. This gives our conjecture: if $K_1 \\supseteq K_2 \\supseteq K_3 \\supseteq \\cdots$ is a nested sequence of nonempty compact sets, then $\\bigcap_{n=1}^{\\infty} K_n \\neq \\emptyset$."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1"
+   ],
+   "we can": "Since general compact sets do not have left and right endpoints like intervals do, we can use the fact that each $K_n$ is nonempty to pick one point $x_n \\in K_n$ from each set and test concrete non-interval compact sets to see how the sequence $(x_n)$ behaves."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": "I1",
+   "work": "Let $K_n = [0, 1/n] \\cup [2, 2 + 1/n]$ (each $K_n$ is closed and bounded, hence compact, and $K_1 \\supseteq K_2 \\supseteq \\cdots$):\n- $K_1 = [0, 1] \\cup [2, 3]$\n- $K_2 = [0, 1/2] \\cup [2, 2.5]$\n- $K_3 = [0, 1/3] \\cup [2, 2 + 1/3]$\n- $K_4 = [0, 1/4] \\cup [2, 2.25]$\n\nPick one point $x_n \\in K_n$ by alternating between the two pieces:\n- $x_1 = 1 \\in K_1$\n- $x_2 = 2.5 \\in K_2$\n- $x_3 = 1/3 \\in K_3$\n- $x_4 = 2.25 \\in K_4$\n- $x_5 = 1/5 \\in K_5$\n- $x_6 = 2 + 1/6 \\in K_6$\n- $x_7 = 1/7 \\in K_7$\n\nNotice:\n- Every single term $x_1, x_2, x_3, \\dots$ belongs to $K_1$ because all later sets sit inside $K_1$.\n- The whole sequence $(x_n)$ does NOT converge because it bounces between near $0$ and near $2$.\n- However, the odd-indexed subsequence $(x_1, x_3, x_5, x_7, \\dots) = (1, 1/3, 1/5, 1/7, \\dots)$ converges to $0 \\in K_1$, and the even-indexed subsequence $(2.5, 2.25, 2 + 1/6, \\dots)$ converges to $2 \\in K_1$.",
+   "why": "To test what happens when we pick one point from each set in a nested sequence of disconnected compact sets where two pieces both survive."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": "I1",
+   "work": "Let $K_n$ be a nested sequence of compact sets where one piece eventually disappears:\n- $K_1 = [0, 1] \\cup [2, 3]$\n- $K_2 = [0, 1/2] \\cup [2, 2.5]$\n- $K_3 = [0, 1/3] \\cup [2, 2 + 1/3]$\n- For $n \\ge 4$: $K_n = [2, 2 + 1/n]$ (the left piece vanishes).\n\nPick one point $x_n \\in K_n$:\n- $x_1 = 1 \\in K_1$\n- $x_2 = 1/2 \\in K_2$\n- $x_3 = 1/3 \\in K_3$\n- $x_4 = 2.25 \\in K_4$\n- $x_5 = 2.2 \\in K_5$\n- $x_6 = 2 + 1/6 \\in K_6$\n- For $n \\ge 4$: $x_n = 2 + 1/n \\in K_n$.\n\nNotice:\n- Again, every term $x_1, x_2, x_3, \\dots$ lies inside $K_1$.\n- The sequence $(x_n)$ (and any subsequence of it) converges to $2 \\in K_1$.",
+   "why": "To test picking one point from each set in a nested sequence of disconnected compact sets where one piece eventually disappears."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R3",
+    "R4"
+   ],
+   "see": "In both examples, choosing one point $x_n \\in K_n$ from each set produces a sequence entirely contained in $K_1$, and even when the full sequence fails to converge (as in R3), it has a convergent subsequence whose limit lies in $K_1$.",
+   "why": "Every chosen point sits inside $K_1$ because all later sets are subsets of $K_1$, and if the sequence had no convergent subsequence with a limit in $K_1$, that would contradict the compactness of $K_1$."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "For each $n \\in \\mathbf{N}$, choose a point $x_n \\in K_n$ (possible since $K_n \\neq \\emptyset$). Because $K_1 \\supseteq K_2 \\supseteq K_3 \\supseteq \\cdots$, the entire sequence $(x_n)$ is contained in $K_1$. Since $K_1$ is compact, Definition 3.3.1 guarantees that $(x_n)$ has a convergent subsequence $(x_{n_k})$ whose limit $x = \\lim x_{n_k}$ belongs to $K_1$."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C2"
+   ],
+   "we can": "Now that we have a candidate point $x = \\lim x_{n_k}$ in $K_1$, we can check whether $x$ must also belong to every later set $K_{n_0}$ by inspecting which terms of $(x_{n_k})$ actually lie inside a fixed later set like $K_4$ or $K_6$."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": "I2",
+   "work": "Take the odd subsequence $(x_{n_k}) = (x_1, x_3, x_5, x_7, \\dots) = (1, 1/3, 1/5, 1/7, \\dots) \\to 0$ from R3, and test membership in $K_4 = [0, 1/4] \\cup [2, 2.25]$:\n- $k = 1, n_1 = 1 < 4$: $x_1 = 1 \\notin K_4$.\n- $k = 2, n_2 = 3 < 4$: $x_3 = 1/3 \\notin K_4$.\n- $k = 3, n_3 = 5 \\ge 4$: $x_5 = 1/5 \\in K_5 \\subseteq K_4$.\n- $k = 4, n_4 = 7 \\ge 4$: $x_7 = 1/7 \\in K_7 \\subseteq K_4$.\n- Every term from $n_3 = 5$ onward is in $K_4$.\n\nIf we discard just the first $2$ terms ($x_1, x_3$), the remaining tail $(1/5, 1/7, 1/9, \\dots)$ lies completely inside $K_4$ and still converges to the same limit $0 \\in K_4$.",
+   "why": "To check how a convergent subsequence from R3 interacts with a fixed later set like $K_4$, even when early terms lie outside $K_4$."
+  },
+  {
+   "id": "R6",
+   "kind": "rough",
+   "from": "I2",
+   "work": "Take the convergent sequence $(x_1, x_2, x_3, x_4, x_5, x_6, \\dots) = (1, 1/2, 1/3, 2.25, 2.2, 2 + 1/6, \\dots) \\to 2$ from R4, and test membership in $K_4 = [2, 2.25]$ and $K_6 = [2, 2 + 1/6]$:\n- Against $K_4$:\n  - $x_1 = 1, x_2 = 1/2, x_3 = 1/3$ all lie outside $K_4$ ($n < 4$).\n  - Starting at $n = 4$: $x_4 = 2.25 \\in K_4$, $x_5 = 2.2 \\in K_5 \\subseteq K_4$, $x_6 = 2 + 1/6 \\in K_6 \\subseteq K_4$, $\\dots$\n  - Dropping the first $3$ terms leaves a tail completely inside $K_4$ converging to $2 \\in K_4$.\n- Against $K_6$:\n  - Only the first $5$ terms have $n < 6$; from $n = 6$ onward, $(x_6, x_7, x_8, \\dots)$ lies completely inside $K_6$ and still converges to $2 \\in K_6$.",
+   "why": "To check how the convergent sequence from R4 interacts with later sets like $K_4$ and $K_6$ after the early piece has vanished."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R5",
+    "R6"
+   ],
+   "see": "For any fixed later set $K_{n_0}$ (such as $K_4$ or $K_6$), only finitely many terms of our convergent subsequence $(x_{n_k})$ can have index $n_k < n_0$. Dropping those finitely many early terms leaves a tail completely contained in $K_{n_0}$ that still converges to the same limit $x$, so $x$ must belong to $K_{n_0}$.",
+   "why": "Because the indices of any subsequence keep growing past any fixed $n_0$, the tail is eventually trapped inside $K_{n_0}$, and if its limit $x$ lay outside $K_{n_0}$ then $K_{n_0}$ would be missing the limit of a convergent sequence inside it, contradicting that $K_{n_0}$ is closed and compact."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "Fix any arbitrary $n_0 \\in \\mathbf{N}$. Because $n_1 < n_2 < n_3 < \\cdots$ is strictly increasing, only finitely many indices satisfy $n_k < n_0$. Ignoring those finitely many terms leaves a tail of $(x_{n_k})$ that still converges to $x$ and lies entirely inside $K_{n_0}$ (since $n_k \\ge n_0$ implies $x_{n_k} \\in K_{n_k} \\subseteq K_{n_0}$). Because $K_{n_0}$ is compact (and hence closed, by Theorem 3.3.4), a convergent sequence in $K_{n_0}$ must have its limit in $K_{n_0}$ (directly by Definition 3.3.1 or by Theorem 3.2.8), so $x \\in K_{n_0}$."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O2",
+    "O3"
+   ],
+   "so": "Since $n_0 \\in \\mathbf{N}$ was arbitrary, $x \\in K_{n_0}$ for every $n_0 \\in \\mathbf{N}$, and therefore $x \\in \\bigcap_{n=1}^{\\infty} K_n$. This proves Theorem 3.3.5 (Nested Compact Set Property): if $K_1 \\supseteq K_2 \\supseteq K_3 \\supseteq \\cdots$ is a nested sequence of nonempty compact sets, then $\\bigcap_{n=1}^{\\infty} K_n \\neq \\emptyset$."
+  }
+ ],
+ "prompt": "L7",
+ "shape_problems": []
+}

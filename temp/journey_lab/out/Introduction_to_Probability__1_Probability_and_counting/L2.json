@@ -1,0 +1,185 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Let's test claim (a) by keeping track of the two fair coins separately—say Coin 1 (a penny) and Coin 2 (a dime). Using ordered sequences as our sample space:\n\n$$S = \\{HH, HT, TH, TT\\}$$\n\nNow imagine repeating this experiment 400 times:\n- Coin 1 is fair, so it lands $H$ about 200 times and $T$ about 200 times.\n- Of the 200 times Coin 1 is $H$, fair Coin 2 lands $H$ about 100 times ($HH$) and $T$ about 100 times ($HT$).\n- Of the 200 times Coin 1 is $T$, fair Coin 2 lands $H$ about 100 times ($TH$) and $T$ about 100 times ($TT$).\n\nNow group these 400 trials by the number of Heads:\n- **0 Heads** ($\\{TT\\}$): about $100/400 = 1/4$\n- **1 Head** ($\\{HT, TH\\}$): about $(100 + 100)/400 = 200/400 = 2/4 = 1/2$\n- **2 Heads** ($\\{HH\\}$): about $100/400 = 1/4$\n\nCompare this with the arguer's sample space $S' = \\{0, 1, 2\\}$, which assigns $1/3$ to each.",
+   "why": "To check whether 0, 1, and 2 Heads really occur equally often, we can track both fair coins explicitly and see how frequently each outcome happens."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1"
+   ],
+   "see": "In the 400-trial check, the four ordered outcomes $HH, HT, TH, TT$ each show up about 100 times (a fraction of $1/4$ each), whereas '1 Head' shows up about 200 times ($1/2$)—twice as often as '0 Heads' or '2 Heads' ($1/4$ each)—because it bundles two of those pebbles ($HT$ and $TH$) together.",
+   "why": "Because each coin is fair, all four ordered pebbles have the same weight, so if we instead treated the three pebbles in $\\{0, 1, 2\\}$ as equally heavy, we would be pretending a two-pebble bundle weighs the same as a single pebble."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "Claim (a) breaks down because the outcomes in $S' = \\{0, 1, 2\\}$ are not equally likely: '1 Head' corresponds to two ordered outcomes ($HT$ and $TH$) while '0 Heads' and '2 Heads' each correspond to only one ($TT$ and $HH$). Working in the sample space of equally likely outcomes $S = \\{HH, HT, TH, TT\\}$ with $|S| = 4$, the true probabilities are $P(\\text{0 Heads}) = 1/4$, $P(\\text{1 Head}) = 2/4 = 1/2$, and $P(\\text{2 Heads}) = 1/4$."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "When we have a finite sample space $S$ in which every outcome (pebble in Pebble World) has equal mass—meaning all outcomes are equally likely—we can define the **naive probability** (Definition 1.3.1) of any event $A \\subseteq S$ as the fraction of pebbles in $A$: $$P_{\\text{naive}}(A) = \\frac{|A|}{|S|}.$$"
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C2"
+   ],
+   "we can": "Use the equal-pebble counting formula $P_{\\text{naive}}(A) = |A|/|S|$ to find the probability of 'at least one Head' for two fair coins, and also try three fair coins to see if there is an easier way to count 'at least one' events."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": "I1",
+   "work": "**Case 1: Two fair coins** ($S = \\{HH, HT, TH, TT\\}$, $|S| = 4$)\n- Let $A = \\text{at least one Head} = \\{HH, HT, TH\\}$. Then $|A| = 3$, so $P_{\\text{naive}}(A) = 3/4$.\n- Look at the complement $A^c$: by De Morgan's law, not ('Coin 1 is $H$ or Coin 2 is $H$') is 'Coin 1 is $T$ and Coin 2 is $T$', so $A^c = \\{TT\\}$. Here $|A^c| = 1$, giving $P_{\\text{naive}}(A^c) = 1/4$.\n- Notice: $3 + 1 = 4$, and $3/4 = 1 - 1/4$.\n\n**Case 2: Three fair coins** ($|S| = 8$: $HHH, HHT, HTH, THH, HTT, THT, TTH, TTT$)\n- Let $B = \\text{at least one Head}$. Listing them gives 7 outcomes, so $P_{\\text{naive}}(B) = 7/8$.\n- Look at the complement $B^c = \\text{no Heads} = \\{TTT\\}$. It has just $|B^c| = 1$ outcome, so $P_{\\text{naive}}(B^c) = 1/8$.\n- Notice: $7 + 1 = 8$, and $7/8 = 1 - 1/8$.",
+   "why": "Counting both the event 'at least one Head' and its complement 'no Heads' lets us answer the second part of (a) and see how complements behave under naive counting."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R2"
+   ],
+   "see": "In both the 2-coin and 3-coin experiments, the number of pebbles in $A$ and the number in $A^c$ add up to $|S|$ ($3 + 1 = 4$ and $7 + 1 = 8$), so the fraction in $A$ is always $1$ minus the fraction in $A^c$—and counting the complement ('no Heads', a single outcome) is much quicker than listing every outcome in 'at least one Head'.",
+   "why": "Every pebble in $S$ sits either inside $A$ or outside $A$ in $A^c$ and never both, so if the two fractions did not add up to $1$, some pebble would have to be missing or counted twice."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "In the naive setting, since $|A^c| = |S| - |A|$, we get the **complement rule**: $$P_{\\text{naive}}(A^c) = \\frac{|A^c|}{|S|} = \\frac{|S| - |A|}{|S|} = 1 - P_{\\text{naive}}(A),$$ or equivalently $P_{\\text{naive}}(A) = 1 - P_{\\text{naive}}(A^c)$. For two fair coins, with $A = \\text{at least one Head}$ and $A^c = \\{TT\\}$, we have $P(A) = 1 - P(A^c) = 1 - 1/4 = 3/4$. More generally, combining complements with De Morgan's laws lets us turn a messy union ('at least one') into a much simpler intersection ('none')."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C1",
+    "C2"
+   ],
+   "we can": "In (a), we could fix the counting by switching to equally likely outcomes because we knew the coins were fair, whereas in (b) we do not know the true probabilities of life on Mars. Instead of guessing true numbers, we can represent the Mars events as sets in Pebble World and check whether assigning $1/2$ to every 'happens or doesn't happen' question is even logically consistent."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": "I2",
+   "work": "Partition the possibilities for Mars into three mutually exclusive cases:\n- $E_1$: no life on Mars\n- $E_2$: only non-intelligent life on Mars (such as microbes)\n- $E_3$: intelligent life on Mars\n\nIn set language:\n- $L = \\text{life on Mars} = E_2 \\cup E_3$\n- $I = \\text{intelligent life on Mars} = E_3$\n- Because intelligent life implies life, $I \\subseteq L$.\n\nNow test the arguer's 'either it happens or it doesn't, so $1/2$' rule:\n1. Applying it to $L$ gives $P(L) = 1/2$.\n2. Applying it to $I$ gives $P(I) = 1/2$.\n3. Since $L$ is the disjoint union $E_2 \\cup E_3$ and $E_3 = I$, the mass left for non-intelligent life $E_2$ must be:\n   $$P(E_2) = P(L) - P(I) = \\frac{1}{2} - \\frac{1}{2} = 0.$$\n4. Yet applying the *exact same* 'either/or' rule to $E_2$ ('either there is only non-intelligent life on Mars or there isn't') gives $P(E_2) = 1/2$, which would force:\n   $$P(L) = P(E_2) + P(E_3) = \\frac{1}{2} + \\frac{1}{2} = 1 \\neq \\frac{1}{2}!$$\n5. Worse still, if we simply counted the 3 outcomes $\\{E_1, E_2, E_3\\}$ as equally likely instead of splitting into 2 outcomes, we would get $P(L) = 2/3$ and $P(I) = 1/3$—completely different numbers!",
+   "why": "Writing the Mars events as disjoint pieces lets us test whether the 'either/or means 50-50' rule agrees with basic set containment ($I \\subseteq L$) and with itself."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R3"
+   ],
+   "see": "Assigning $1/2$ to every yes/no statement gives $P(L) = 1/2$ and $P(I) = 1/2$ even though $I$ is a smaller subset inside $L$, which forces the remaining piece $E_2$ (non-intelligent life) to simultaneously have probability $0$ and $1/2$, and even just regrouping into 3 cases flips the answers to $2/3$ and $1/3$.",
+   "why": "Intelligent life is a stricter condition sitting inside life in general, so if blindly splitting any statement into 'yes or no' always gave $1/2$, every nested sub-event would steal the exact same probability as the whole event and immediately create contradictions."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "Claim (b) breaks down because it assumes outcomes are equally likely purely out of ignorance ('we don't know which, so it's 50-50') without any justification. Not only does this ignore reality, it is **internally inconsistent**: since $\\text{intelligent life} \\subseteq \\text{life}$, intelligent life should have strictly lower probability than life in general, yet the naive 50-50 argument assigns $1/2$ to both and contradicts itself as soon as we account for non-intelligent life."
+  },
+  {
+   "id": "I3",
+   "kind": "idea",
+   "from": [
+    "C2",
+    "C4"
+   ],
+   "we can": "We now see that equal likelihood is a strict requirement for $P_{\\text{naive}}(A) = |A|/|S|$. Before stating the exact conditions under which counting works, let's check the other requirement we wrote down—whether $S$ really has to be finite—by trying to use $|A|/|S|$ on an infinite sample space."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": "I3",
+   "work": "Suppose we try to pick a positive integer 'equally likely at random' from the infinite sample space $S = \\{1, 2, 3, 4, \\dots\\}$:\n- Let $A = \\{7\\}$. Then $|A| = 1$ and $|S| = \\infty$, so $|A|/|S| = 1/\\infty$, which is not a valid positive fraction.\n- Suppose each integer pebble had the same mass $m$. If $m > 0$ (even $m = 0.000001$), then after $2{,}000{,}000$ integers the total mass is already $2 > 1$, and across all integers the total mass is infinite. If $m = 0$, then even $A = \\{1, 2, \\dots, 100\\}$ has mass $0$.\n- Let $B = \\{2, 4, 6, \\dots\\}$ (even integers). Both $|B|$ and $|S|$ are infinite, so $|B|/|S| = \\infty/\\infty$ is completely undefined.",
+   "why": "Testing the counting formula on the infinite set of positive integers shows directly what goes wrong if $S$ is not finite."
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "from": [
+    "R4"
+   ],
+   "see": "When $S$ is infinite, $|A|/|S|$ breaks down into meaningless expressions like $1/\\infty$ or $\\infty/\\infty$, and we cannot assign every pebble the same positive weight $m$ without the total weight exceeding $1$ (or blowing up to infinity).",
+   "why": "Infinitely many equal positive weights always add up to infinity rather than $1$, so an infinite sample space can never be made of equal-mass pebbles."
+  },
+  {
+   "id": "C5",
+   "kind": "conclusion",
+   "from": [
+    "O4"
+   ],
+   "so": "Mathematically, the probability of an event $A$ can be computed simply by counting outcomes via $P_{\\text{naive}}(A) = |A|/|S|$ if and only if two exact conditions hold: (1) the sample space $S$ is **finite** ($|S| < \\infty$), and (2) every outcome $s \\in S$ is **equally likely** (all pebbles have equal mass)."
+  },
+  {
+   "id": "I4",
+   "kind": "idea",
+   "from": [
+    "C4",
+    "C5"
+   ],
+   "we can": "Even when $S$ is finite, the Mars paradox showed that we cannot just declare outcomes equally likely without a solid reason. Let's examine three concrete real-world finite situations where counting outcomes *is* used legitimately—games of chance, surveys, and testing a suspicious die—to identify what justifies equal likelihood in practice."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": "I4",
+   "work": "**Physical randomization devices:**\n- Tossing a standard, well-made coin: $S = \\{H, T\\}$, $|S| = 2$. Because the coin is physically symmetric, neither face is favored, giving $P(H) = 1/2$.\n- Drawing from a standard, well-shuffled 52-card deck: all $52!$ orders (and all 52 possible top cards) are treated identically by thorough shuffling—no card is 'overeager' to be near the top. So $P(\\text{Ace of Spades on top}) = 1/52$ and $P(\\text{Heart on top}) = 13/52 = 1/4$.",
+   "why": "Checking coins and shuffled cards shows how physical properties of an experiment justify treating outcomes as equally likely."
+  },
+  {
+   "id": "R6",
+   "kind": "rough",
+   "from": "I4",
+   "work": "**Conducting a survey:**\n- Suppose we want to survey $n = 10$ people from a population of $N = 100$ students.\n- Unlike coins, students have no natural physical symmetry: if we just ask the first 10 students who walk into the library, subsets of size 10 are definitely not equally likely.\n- Instead, we assign every student an ID from $1$ to $100$ and use a random selection procedure specifically built so that every subset of $10$ students has the exact same probability of being chosen (a *simple random sample*). Then, for example, any particular student's chance of being selected is $10/100 = 1/10$.\n- Note: if our list is missing contact info for 20 students, the design fails and naive counting no longer applies.",
+   "why": "Looking at a survey shows how we can deliberately engineer equal likelihood even when no physical symmetry exists naturally."
+  },
+  {
+   "id": "R7",
+   "kind": "rough",
+   "from": "I4",
+   "work": "**Testing a possibly loaded die:**\n- Suppose someone hands us a 6-sided die and we suspect it is weighted toward 6. We do *not* know that the 6 faces are equally likely.\n- Still, we temporarily *assume* the naive model ($P(6) = 1/6$) to see what it predicts: in $600$ rolls, we should see around $600 \\times (1/6) = 100$ sixes.\n- We roll the die $600$ times and observe $180$ sixes—far from $100$. Comparing the observed data ($180$) with the naive prediction ($100$) gives strong evidence that the equally-likely assumption is false.",
+   "why": "Testing a suspicious die shows a case where we intentionally assume the naive model not out of blind faith, but to check whether data contradicts it."
+  },
+  {
+   "id": "O5",
+   "kind": "observation",
+   "from": [
+    "R5",
+    "R6",
+    "R7"
+   ],
+   "see": "Across these three examples, equal likelihood is never assumed lazily out of ignorance: in R5 it comes from physical symmetry (fair coin, well-shuffled deck), in R6 it is deliberately enforced by the sampling design (simple random sample), and in R7 it is adopted temporarily as a baseline hypothesis whose predictions ($100$ sixes) we check against actual data ($180$ sixes).",
+   "why": "Because equal-mass pebbles must be earned rather than guessed, counting only makes sense when symmetry guarantees it, a randomizing design creates it, or we explicitly treat it as a testable hypothesis rather than a proven fact."
+  },
+  {
+   "id": "C6",
+   "kind": "conclusion",
+   "from": [
+    "O5"
+   ],
+   "so": "In practice, using the naive definition $P_{\\text{naive}}(A) = |A|/|S|$ on a finite sample space $S$ is justified in three main settings:\n1. **By symmetry**: Physical symmetry in the experiment makes all outcomes equally likely (e.g., a tossed fair coin or a well-shuffled deck of cards).\n2. **By design**: Outcomes are engineered to be equally likely (e.g., drawing a *simple random sample* of $n$ people from a population of $N$ so all subsets of size $n$ are equally likely, provided practical issues like incomplete contact lists do not bias the sample).\n3. **As a null model**: We provisionally *assume* outcomes are equally likely in order to derive predicted probabilities and compare them against observed data to evaluate whether the equally-likely hypothesis is tenable."
+  }
+ ],
+ "prompt": "L2",
+ "shape_problems": []
+}

@@ -43,3 +43,4 @@ CLAUDE.md
 temp/**/.venv/
 temp/**/__pycache__/
 temp/**/calls/
+.github/skills/brag/

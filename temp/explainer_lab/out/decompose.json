@@ -1,0 +1,391 @@
+{
+ "problem_in_plain_words": "You are given an array written as runs of equal numbers: a_i copies of value b_i. Every second, the first element of the array and every element that differs from its left neighbor are deleted at the same time, and the remaining elements close the gaps. For every prefix of the given runs, find how many seconds it takes until that prefix becomes empty.",
+ "solution_in_plain_words": "Process the runs from left to right while maintaining a stack of blocks (color, lifetime) whose lifetimes strictly decrease from bottom to top. When adding a new block, track the maximum lifetime y of blocks popped during this step: pop different-color blocks whose lifetime is at most the current block's lifetime (updating y), merge same-color blocks by updating the current lifetime to top_lifetime + current_lifetime - y (popping without updating y, then continuing), stop when hitting a different-color block with strictly larger lifetime, and push the current block. After each insertion, the answer for the prefix is the lifetime at the bottom of the stack.",
+ "claims": [
+  {
+   "id": "C1",
+   "text": "Each input pair (a_i, b_i) represents a block of a_i copies of color b_i.",
+   "kind": "definition",
+   "stated": true,
+   "depends_on": []
+  },
+  {
+   "id": "C2",
+   "text": "The lifetime of a block is the number of seconds until all of its elements disappear.",
+   "kind": "definition",
+   "stated": true,
+   "depends_on": [
+    "C1"
+   ]
+  },
+  {
+   "id": "C3",
+   "text": "The strength of a prefix equals the maximum lifetime among all blocks in that prefix.",
+   "kind": "fact",
+   "stated": false,
+   "depends_on": [
+    "C2"
+   ]
+  },
+  {
+   "id": "C4",
+   "text": "Every second, a block loses one element whenever it is at the start of the array or right after a block of a different color.",
+   "kind": "fact",
+   "stated": false,
+   "depends_on": [
+    "C1"
+   ]
+  },
+  {
+   "id": "C5",
+   "text": "If a block of length a_i never merges with a block to its left, its lifetime is a_i.",
+   "kind": "fact",
+   "stated": false,
+   "depends_on": [
+    "C2",
+    "C4"
+   ]
+  },
+  {
+   "id": "C6",
+   "text": "Two blocks of the same color become adjacent once every block between them disappears.",
+   "kind": "fact",
+   "stated": false,
+   "depends_on": [
+    "C1",
+    "C2"
+   ]
+  },
+  {
+   "id": "C7",
+   "text": "Suppose a prefix ends with a block of lifetime z that has an earlier block of the same color with lifetime x.",
+   "kind": "definition",
+   "stated": true,
+   "depends_on": [
+    "C2"
+   ]
+  },
+  {
+   "id": "C8",
+   "text": "Let y be the maximum lifetime among all blocks strictly between those two same-color blocks.",
+   "kind": "definition",
+   "stated": true,
+   "depends_on": [
+    "C7"
+   ]
+  },
+  {
+   "id": "C9",
+   "text": "Those two same-color blocks meet before disappearing precisely when y <= min(x, z).",
+   "kind": "fact",
+   "stated": true,
+   "depends_on": [
+    "C6",
+    "C7",
+    "C8"
+   ]
+  },
+  {
+   "id": "C10",
+   "text": "During the first y seconds, the right block is preceded by a block of a different color.",
+   "kind": "fact",
+   "stated": false,
+   "depends_on": [
+    "C4",
+    "C7",
+    "C8",
+    "C9"
+   ]
+  },
+  {
+   "id": "C11",
+   "text": "At second y, the right block has z - y seconds of remaining lifetime.",
+   "kind": "fact",
+   "stated": false,
+   "depends_on": [
+    "C7",
+    "C10"
+   ]
+  },
+  {
+   "id": "C12",
+   "text": "Once the two blocks meet at second y, the right block loses no elements until the left block disappears at second x.",
+   "kind": "fact",
+   "stated": false,
+   "depends_on": [
+    "C4",
+    "C6",
+    "C9"
+   ]
+  },
+  {
+   "id": "C13",
+   "text": "After second x, the right block loses one element per second for z - y additional seconds.",
+   "kind": "fact",
+   "stated": false,
+   "depends_on": [
+    "C4",
+    "C11",
+    "C12"
+   ]
+  },
+  {
+   "id": "C14",
+   "text": "When the two same-color blocks merge, the combined block has lifetime x + z - y.",
+   "kind": "fact",
+   "stated": true,
+   "depends_on": [
+    "C13"
+   ]
+  },
+  {
+   "id": "C15",
+   "text": "We find the answer for every prefix incrementally by adding input pairs one by one from left to right.",
+   "kind": "method",
+   "stated": true,
+   "depends_on": [
+    "C1"
+   ]
+  },
+  {
+   "id": "C16",
+   "text": "We keep a stack of all blocks that outlive every block to their right in the current prefix.",
+   "kind": "method",
+   "stated": true,
+   "depends_on": [
+    "C2",
+    "C15"
+   ]
+  },
+  {
+   "id": "C17",
+   "text": "Each entry in the stack stores a block's color c together with its lifetime l.",
+   "kind": "method",
+   "stated": true,
+   "depends_on": [
+    "C16"
+   ]
+  },
+  {
+   "id": "C18",
+   "text": "From bottom to top of the stack, the stored lifetimes strictly decrease.",
+   "kind": "fact",
+   "stated": false,
+   "depends_on": [
+    "C16",
+    "C17"
+   ]
+  },
+  {
+   "id": "C19",
+   "text": "No two adjacent blocks in the stack have the same color.",
+   "kind": "fact",
+   "stated": false,
+   "depends_on": [
+    "C9",
+    "C16",
+    "C18"
+   ]
+  },
+  {
+   "id": "C20",
+   "text": "When inserting a new pair (a_i, b_i), we initialize the current block (c, l) to (b_i, a_i).",
+   "kind": "method",
+   "stated": false,
+   "depends_on": [
+    "C5",
+    "C15",
+    "C17"
+   ]
+  },
+  {
+   "id": "C21",
+   "text": "At the start of each insertion, we initialize y = 0 to track the maximum lifetime of popped blocks.",
+   "kind": "method",
+   "stated": false,
+   "depends_on": [
+    "C8",
+    "C20"
+   ]
+  },
+  {
+   "id": "C22",
+   "text": "While the stack is not empty, we inspect its top block (c_top, l_top).",
+   "kind": "method",
+   "stated": false,
+   "depends_on": [
+    "C17",
+    "C20"
+   ]
+  },
+  {
+   "id": "C23",
+   "text": "We pop blocks from the stack that are shadowed by the current block.",
+   "kind": "method",
+   "stated": true,
+   "depends_on": [
+    "C16",
+    "C22"
+   ]
+  },
+  {
+   "id": "C24",
+   "text": "Specifically, if c_top != c with l_top <= l, we pop the top block from the stack.",
+   "kind": "method",
+   "stated": false,
+   "depends_on": [
+    "C22",
+    "C23"
+   ]
+  },
+  {
+   "id": "C25",
+   "text": "Whenever we pop a block with c_top != c, we update y to max(y, l_top).",
+   "kind": "method",
+   "stated": false,
+   "depends_on": [
+    "C21",
+    "C24"
+   ]
+  },
+  {
+   "id": "C26",
+   "text": "If c_top != c with l_top > l, the top block outlives the current block, so we stop popping.",
+   "kind": "method",
+   "stated": false,
+   "depends_on": [
+    "C16",
+    "C22"
+   ]
+  },
+  {
+   "id": "C27",
+   "text": "If c_top = c, we merge the two same-color blocks by setting l to l_top + l - y.",
+   "kind": "method",
+   "stated": true,
+   "depends_on": [
+    "C14",
+    "C21",
+    "C22"
+   ]
+  },
+  {
+   "id": "C28",
+   "text": "In this same-color merge step, we pop (c_top, l_top) from the stack without updating y.",
+   "kind": "method",
+   "stated": false,
+   "depends_on": [
+    "C21",
+    "C27"
+   ]
+  },
+  {
+   "id": "C29",
+   "text": "After merging, we continue the loop to check the updated l against deeper blocks in the stack.",
+   "kind": "method",
+   "stated": false,
+   "depends_on": [
+    "C22",
+    "C27",
+    "C28"
+   ]
+  },
+  {
+   "id": "C30",
+   "text": "Whenever c_top = c is reached, y equals the maximum lifetime of all blocks strictly between c_top and the current block.",
+   "kind": "fact",
+   "stated": false,
+   "depends_on": [
+    "C8",
+    "C18",
+    "C19",
+    "C25",
+    "C28"
+   ]
+  },
+  {
+   "id": "C31",
+   "text": "Whenever c_top = c is reached, y < l_top holds because all popped blocks sat above l_top in the stack.",
+   "kind": "fact",
+   "stated": false,
+   "depends_on": [
+    "C18",
+    "C25"
+   ]
+  },
+  {
+   "id": "C32",
+   "text": "Because y < l_top, merging replaces l with a strictly larger value.",
+   "kind": "fact",
+   "stated": false,
+   "depends_on": [
+    "C27",
+    "C31"
+   ]
+  },
+  {
+   "id": "C33",
+   "text": "Because y only records popped lifetimes at most l while l never shrinks, y <= l holds at every merge.",
+   "kind": "fact",
+   "stated": false,
+   "depends_on": [
+    "C24",
+    "C25",
+    "C32"
+   ]
+  },
+  {
+   "id": "C34",
+   "text": "Once the stack loop stops, we push (c, l) onto the stack.",
+   "kind": "method",
+   "stated": false,
+   "depends_on": [
+    "C17",
+    "C22",
+    "C26"
+   ]
+  },
+  {
+   "id": "C35",
+   "text": "After pushing (c, l), we read the strength of the current prefix as the lifetime stored at the bottom of the stack.",
+   "kind": "method",
+   "stated": false,
+   "depends_on": [
+    "C3",
+    "C18",
+    "C34"
+   ]
+  },
+  {
+   "id": "C36",
+   "text": "Across the n insertions, we push n blocks onto the stack in total.",
+   "kind": "fact",
+   "stated": false,
+   "depends_on": [
+    "C15",
+    "C34"
+   ]
+  },
+  {
+   "id": "C37",
+   "text": "Each pushed block is popped from the stack at most once.",
+   "kind": "fact",
+   "stated": false,
+   "depends_on": [
+    "C24",
+    "C28",
+    "C36"
+   ]
+  },
+  {
+   "id": "C38",
+   "text": "The total time complexity per test case is O(n).",
+   "kind": "fact",
+   "stated": true,
+   "depends_on": [
+    "C36",
+    "C37"
+   ]
+  }
+ ]
+}

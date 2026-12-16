@@ -1,0 +1,135 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Compute the first several running totals $s_m = 1 + \\frac{1}{4} + \\frac{1}{9} + \\cdots + \\frac{1}{m^2}$:\n\n- $s_1 = 1 = 1.0000$\n- $s_2 = 1 + \\frac{1}{4} = 1.2500$ (step: $+0.2500$)\n- $s_3 = 1.25 + \\frac{1}{9} \\approx 1.3611$ (step: $+0.1111$)\n- $s_4 \\approx 1.3611 + \\frac{1}{16} \\approx 1.4236$ (step: $+0.0625$)\n- $s_5 \\approx 1.4236 + \\frac{1}{25} \\approx 1.4636$ (step: $+0.0400$)\n- $s_6 \\approx 1.4636 + \\frac{1}{36} \\approx 1.4914$ (step: $+0.0278$)",
+   "why": "Since we have no closed-form formula for $s_m$, computing the first few numerical values lets us see how the sequence actually behaves as $m$ grows."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1"
+   ],
+   "see": "Each running total $s_m$ represents adding one more term of the formal infinite sum $1 + \\frac{1}{4} + \\frac{1}{9} + \\cdots$, and the numbers move strictly upward without ever turning back ($1 < 1.25 < 1.3611 < 1.4236 < 1.4636 < 1.4914$), while the added steps shrink rapidly ($0.25, 0.1111, 0.0625, 0.04, 0.0278$), making the totals look as if they are creeping up toward some invisible ceiling.",
+   "why": "Because every added term $\\frac{1}{m^2}$ is positive, the running totals can never drop backward, and if they were unable to pass some ceiling they would seem forced to pile up against a wall rather than drifting off to infinity."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "We give this one-directional behavior a precise name (**Definition 2.4.1**): a sequence $(a_n)$ is *increasing* if $a_n \\le a_{n+1}$ for all $n \\in \\mathbb{N}$, *decreasing* if $a_n \\ge a_{n+1}$ for all $n \\in \\mathbb{N}$, and *monotone* if it is either increasing or decreasing. For our sequence $(s_m)$, we have $s_{m+1} - s_m = \\frac{1}{(m+1)^2} > 0$ for all $m \\in \\mathbb{N}$, so $(s_m)$ is increasing."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "Tracking the running totals also tells us how to formalize what an infinite sum means (**Definition 2.4.3**): given any sequence $(b_n)$, we define the *sequence of partial sums* $(s_m)$ of the formal infinite series $\\sum_{n=1}^{\\infty} b_n$ by $s_m = b_1 + b_2 + \\cdots + b_m$, and we say that $\\sum_{n=1}^{\\infty} b_n$ *converges to $B$* (written $\\sum_{n=1}^{\\infty} b_n = B$) if $(s_m)$ converges to $B$. Proving that our $(s_m)$ converges is therefore the exact same problem as proving that the infinite series $\\sum_{n=1}^{\\infty} \\frac{1}{n^2}$ converges."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1"
+   ],
+   "we can": "We already know every convergent sequence is bounded (Theorem 2.3.2), and $(s_m)$ is increasing and appears to have a ceiling. Let's test bounded sequences that are *not* monotone alongside bounded sequences that *are* monotone, to see whether combining monotonicity with boundedness forces convergence—and what real number could serve as the limit when no formula is given."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": "I1",
+   "work": "Consider the bounded, non-monotone sequence $x_n = (-1)^n$:\n\n- Terms: $-1, 1, -1, 1, -1, 1, \\dots$\n- Boundedness: $|x_n| = 1 \\le 1$ for all $n \\in \\mathbb{N}$.\n- Convergence: Diverges, because it jumps back and forth between $-1$ and $1$ and never stays inside any $\\epsilon$-neighborhood of radius $\\epsilon = \\frac{1}{2}$ around any real number.",
+   "why": "Testing a bounded sequence that fails to be monotone shows why boundedness alone is not enough for convergence."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": "I1",
+   "work": "Test two bounded *increasing* sequences and look at the least upper bound (supremum) of their set of values:\n\n1. $a_n = 1 - \\frac{1}{n}$: $0, 0.5, 0.6667, 0.75, 0.8, \\dots$\n   - Upper bounds include $1, 2, 10$; the *least* upper bound of $\\{a_n : n \\in \\mathbb{N}\\}$ is $s = 1$.\n   - Pick $\\epsilon = 0.05$, so $s - \\epsilon = 0.95$. This is not an upper bound: $a_{21} = \\frac{20}{21} \\approx 0.9524 > 0.95$.\n   - Every later term ($a_{22} \\approx 0.9545$, $a_{23} \\approx 0.9565$, $\\dots$) stays trapped in $(0.95, 1] \\subset V_{0.05}(1)$.\n\n2. Decimal truncations of $\\sqrt{2}$ (no simple algebraic formula for the $n$-th term): $b_1 = 1$, $b_2 = 1.4$, $b_3 = 1.41$, $b_4 = 1.414$, $b_5 = 1.4142, \\dots$\n   - Bounded above by $2$; the least upper bound of $\\{b_n : n \\in \\mathbb{N}\\}$ is $s = \\sqrt{2} \\approx 1.41421\\dots$\n   - Pick $\\epsilon = 0.01$, so $s - \\epsilon \\approx 1.40421$. This is not an upper bound: $b_3 = 1.41 > 1.40421$.\n   - Every later term ($b_4 = 1.414$, $b_5 = 1.4142$, $\\dots$) stays trapped in $(s - 0.01, s] \\subset V_{0.01}(s)$.",
+   "why": "Testing concrete bounded increasing sequences lets us see which upper bound the terms actually approach and how the $\\epsilon$-$N$ trap works."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": "I1",
+   "work": "Test a bounded *decreasing* sequence, $c_n = 2 + \\frac{1}{n}$:\n\n- Terms: $3, 2.5, 2.3333, 2.25, 2.2, \\dots$\n- Lower bounds include $2, 0, -5$; the *greatest* lower bound (infimum) of $\\{c_n : n \\in \\mathbb{N}\\}$ is $i = 2$.\n- Pick $\\epsilon = 0.1$, so $i + \\epsilon = 2.1$. This is not a lower bound: $c_{11} = \\frac{23}{11} \\approx 2.0909 < 2.1$.\n- Every later term ($c_{12} \\approx 2.0833$, $c_{13} \\approx 2.0769$, $\\dots$) stays trapped in $[2, 2.1) \\subset V_{0.1}(2)$.",
+   "why": "Checking a decreasing bounded sequence verifies whether the exact same trapping mechanism works in reverse."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R2",
+    "R3",
+    "R4"
+   ],
+   "see": "In R2, a bounded sequence avoids converging only by reversing direction. Once a bounded sequence is monotone, as in R3 and R4, it gets squeezed against its tightest bound: for an increasing bounded sequence, stepping below the least upper bound $s$ by any $\\epsilon > 0$ drops below some term $a_N$ (like $a_{21}$ or $b_3$), and every term after $a_N$ stays trapped between $s - \\epsilon$ and $s$; symmetrically, a decreasing bounded sequence gets trapped between its greatest lower bound $i$ and $i + \\epsilon$.",
+   "why": "If an increasing bounded sequence never climbed above $s - \\epsilon$, then $s - \\epsilon$ would be an upper bound smaller than the least upper bound $s$—which is impossible—and once a term crosses $s - \\epsilon$, being increasing prevents it from dropping back while $s$ prevents it from passing above."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "We obtain **Theorem 2.4.2 (Monotone Convergence Theorem)**: *Every monotone, bounded sequence converges.* **Proof:** Suppose $(a_n)$ is increasing and bounded (the decreasing case is symmetric, using $i = \\inf\\{a_n : n \\in \\mathbb{N}\\}$). The set of values $A = \\{a_n : n \\in \\mathbb{N}\\}$ is nonempty and bounded above, so by the Axiom of Completeness it has a least upper bound $s = \\sup A \\in \\mathbb{R}$. We prove $\\lim a_n = s$. Let $\\epsilon > 0$. Because $s$ is the least upper bound of $A$, $s - \\epsilon$ is not an upper bound of $A$, so there exists $N \\in \\mathbb{N}$ such that $s - \\epsilon < a_N$. Since $(a_n)$ is increasing and $s$ is an upper bound of $A$, for every $n \\ge N$ we have $s - \\epsilon < a_N \\le a_n \\le s < s + \\epsilon$, which gives $|a_n - s| < \\epsilon$. Thus $(a_n) \\to s$. Crucially, this theorem proves convergence without requiring any explicit formula for the limit."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C1",
+    "C3"
+   ],
+   "we can": "Since we already know $(s_m)$ is increasing (C1) and bounded below by $s_1 = 1$, the Monotone Convergence Theorem (C3) reduces our problem to finding *any* upper bound for $(s_m)$. We don't need to evaluate $1 + \\frac{1}{4} + \\frac{1}{9} + \\cdots + \\frac{1}{m^2}$ exactly—we only need to replace its terms with slightly larger numbers whose sum *does* simplify cleanly."
+  },
+  {
+   "id": "I3",
+   "kind": "idea",
+   "from": [
+    "I2"
+   ],
+   "we can": "One of the simplest sums of fractions to evaluate in closed form is a sum of consecutive reciprocal differences $\\frac{1}{k-1} - \\frac{1}{k}$, because adjacent terms cancel out (telescope). Let's compute $\\frac{1}{k-1} - \\frac{1}{k}$ for small values of $k$ and compare it term-by-term with $\\frac{1}{k^2}$."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": "I3",
+   "work": "Compare $\\frac{1}{k-1} - \\frac{1}{k}$ with $\\frac{1}{k^2}$ for $k = 2, 3, 4, 5$ (leaving $k = 1$ alone since $k - 1 = 0$):\n\n- $k = 2$: $\\frac{1}{1} - \\frac{1}{2} = \\frac{1}{1 \\cdot 2} = \\frac{1}{2}$, while $\\frac{1}{2^2} = \\frac{1}{4}$. Here $\\frac{1}{4} < \\frac{1}{2}$ (a gap of $\\frac{1}{4}$).\n- $k = 3$: $\\frac{1}{2} - \\frac{1}{3} = \\frac{1}{2 \\cdot 3} = \\frac{1}{6}$, while $\\frac{1}{3^2} = \\frac{1}{9}$. Here $\\frac{1}{9} < \\frac{1}{6}$.\n- $k = 4$: $\\frac{1}{3} - \\frac{1}{4} = \\frac{1}{3 \\cdot 4} = \\frac{1}{12}$, while $\\frac{1}{4^2} = \\frac{1}{16}$. Here $\\frac{1}{16} < \\frac{1}{12}$.\n- $k = 5$: $\\frac{1}{4} - \\frac{1}{5} = \\frac{1}{4 \\cdot 5} = \\frac{1}{20}$, while $\\frac{1}{5^2} = \\frac{1}{25}$. Here $\\frac{1}{25} < \\frac{1}{20}$.",
+   "why": "Testing small values of $k$ checks whether $\\frac{1}{k-1} - \\frac{1}{k}$ actually dominates $\\frac{1}{k^2}$."
+  },
+  {
+   "id": "R6",
+   "kind": "rough",
+   "from": "R5",
+   "work": "Compare $s_m$ to the larger telescoping sum for $m = 2, 3, 4, 5$:\n\n- $m = 2$: $s_2 = 1 + \\frac{1}{4} = 1.25 < 1 + \\left(1 - \\frac{1}{2}\\right) = 2 - \\frac{1}{2} = 1.50$.\n- $m = 3$: $s_3 \\approx 1.3611 < 1 + \\left(1 - \\frac{1}{2}\\right) + \\left(\\frac{1}{2} - \\frac{1}{3}\\right) = 2 - \\frac{1}{3} \\approx 1.6667$.\n  Keeping $1 + \\frac{1}{4}$ untouched instead: $s_3 < 1 + \\frac{1}{4} + \\left(\\frac{1}{2} - \\frac{1}{3}\\right) = \\frac{7}{4} - \\frac{1}{3} \\approx 1.4167$.\n- $m = 4$: $s_4 \\approx 1.4236 < 1 + \\left(1 - \\frac{1}{2}\\right) + \\left(\\frac{1}{2} - \\frac{1}{3}\\right) + \\left(\\frac{1}{3} - \\frac{1}{4}\\right) = 2 - \\frac{1}{4} = 1.75$.\n  Keeping $1 + \\frac{1}{4}$ untouched: $s_4 < 1 + \\frac{1}{4} + \\left(\\frac{1}{2} - \\frac{1}{3}\\right) + \\left(\\frac{1}{3} - \\frac{1}{4}\\right) = \\frac{7}{4} - \\frac{1}{4} = 1.50$.\n- $m = 5$: $s_5 \\approx 1.4636 < 2 - \\frac{1}{5} = 1.80$, and keeping $1 + \\frac{1}{4}$ untouched gives $s_5 < \\frac{7}{4} - \\frac{1}{5} = 1.55$.",
+   "why": "Adding the upper-bound terms up to several values of $m$ shows how the cancellation collapses the sum into an explicit ceiling."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R5",
+    "R6"
+   ],
+   "see": "For every $k \\ge 2$, shrinking one factor in the denominator gives $\\frac{1}{k^2} < \\frac{1}{(k-1)k} = \\frac{1}{k-1} - \\frac{1}{k}$. Leaving the first term $1$ alone makes every intermediate fraction cancel out, collapsing the upper sum to $2 - \\frac{1}{m} < 2$. Moreover, keeping the first two terms $1 + \\frac{1}{4}$ untouched preserves the $\\frac{1}{4}$ savings from $k = 2$ and traps every $s_m$ below $\\frac{7}{4} - \\frac{1}{m} < \\frac{7}{4}$ for $m \\ge 2$ (and $s_1 = 1 < \\frac{7}{4}$).",
+   "why": "Each negative fraction $-\\frac{1}{k}$ is immediately canceled by the $+\\frac{1}{k}$ in the next term, so if the running totals tried to reach $\\frac{7}{4}$ or $2$, the larger telescoping sum would have to reach it too, which is impossible because only the starting constant minus $\\frac{1}{m}$ survives."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "This proves **Example 2.4.4**: for every $m \\ge 2$, since $\\frac{1}{k^2} < \\frac{1}{(k-1)k} = \\frac{1}{k-1} - \\frac{1}{k}$ for all $k \\ge 2$, we have $s_m = 1 + \\frac{1}{2 \\cdot 2} + \\frac{1}{3 \\cdot 3} + \\cdots + \\frac{1}{m^2} < 1 + \\left(1 - \\frac{1}{2}\\right) + \\left(\\frac{1}{2} - \\frac{1}{3}\\right) + \\cdots + \\left(\\frac{1}{m-1} - \\frac{1}{m}\\right) = 2 - \\frac{1}{m} < 2$ (and $s_1 = 1 < 2$). Hence $1 \\le s_m < 2$ for all $m \\in \\mathbb{N}$, so $(s_m)$ is bounded and increasing (C1). By the Monotone Convergence Theorem (C3), $(s_m)$ converges to some real number $L$, which by Definition 2.4.3 (C2) means $\\sum_{n=1}^{\\infty} \\frac{1}{n^2}$ converges to $L$. Furthermore, keeping $1 + \\frac{1}{4}$ untouched yields $s_m \\le 1 + \\frac{1}{4} + \\left(\\frac{1}{2} - \\frac{1}{m}\\right) = \\frac{7}{4} - \\frac{1}{m} < \\frac{7}{4}$ for all $m \\ge 2$ (and $s_1 = 1 < \\frac{7}{4}$), so by the Order Limit Theorem, $L \\le \\frac{7}{4} < 2$; thus $\\sum_{n=1}^{\\infty} \\frac{1}{n^2}$ converges to an unknown real limit strictly less than $2$."
+  }
+ ],
+ "prompt": "L4",
+ "shape_problems": []
+}

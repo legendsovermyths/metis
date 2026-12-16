@@ -1,0 +1,143 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "If order mattered, choosing 7 scoops from 4 flavors with replacement gives $4^7 = 16{,}384$ ordered sequences.\n\nTrying our usual adjustment for overcounting when order doesn't matter (dividing by $7! = 5{,}040$):\n$$\\frac{4^7}{7!} = \\frac{16{,}384}{5{,}040} \\approx 3.25.$$\nThat isn't even a whole number!",
+   "why": "We already know how to count ordered sampling with replacement ($n^k$) and how to remove order by dividing by $k!$ (like turning teams into committees), so let's test if that works here."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": "R1",
+   "work": "**Tiny case 1: $k = 2$ scoops, $n = 2$ flavors (C, V).** There are $2^2 = 4$ ordered sequences. Grouping by final flavor counts:\n- `2C, 0V` $\\leftarrow$ `(C, C)` (**1** ordered sequence)\n- `1C, 1V` $\\leftarrow$ `(C, V), (V, C)` (**2** ordered sequences)\n- `0C, 2V` $\\leftarrow$ `(V, V)` (**1** ordered sequence)\n\nSo there are **3** unordered orders (not $2^2 / 2! = 2$).\n\n**Tiny case 2: $k = 3$ scoops, $n = 3$ flavors (C, V, S).** Out of $3^3 = 27$ ordered sequences:\n- `3C, 0V, 0S` $\\leftarrow$ `(C, C, C)` (**1** ordered sequence)\n- `2C, 1V, 0S` $\\leftarrow$ `(C, C, V), (C, V, C), (V, C, C)` (**3** ordered sequences)\n- `1C, 1V, 1S` $\\leftarrow$ all $3! = 6$ permutations of `(C, V, S)` (**6** ordered sequences)",
+   "why": "Dividing by $7!$ broke completely, so let's try tiny numbers of scoops and flavors where we can list the ordered sequences by hand and see why."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1",
+    "R2"
+   ],
+   "see": "Different unordered flavor orders are overcounted by different amounts in the list of ordered sequences: for 2 scoops of 2 flavors, `(2C, 0V)` appears 1 time while `(1C, 1V)` appears 2 times; for 3 scoops of 3 flavors, `(3C, 0V, 0S)` appears 1 time, `(2C, 1V, 0S)` appears 3 times, and `(1C, 1V, 1S)` appears 6 times.",
+   "why": "Swapping two scoops of the same flavor does not create a new ordered sequence, so orders with repeated flavors have fewer permutations than orders with all distinct flavors; if flavors could not repeat, every unordered group would have the exact same $k!$ permutations and dividing by $k!$ would have worked."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "We cannot count unordered sampling with replacement by dividing $n^k$ by $k!$, because the overcounting factor varies from outcome to outcome. Instead, we need a direct way to count all nonnegative integer flavor-count tuples $(x_1, x_2, \\dots, x_n)$ satisfying $x_1 + x_2 + \\dots + x_n = k$ (for our problem, $x_1 + x_2 + x_3 + x_4 = 7$ with $x_i \\ge 0$)."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1"
+   ],
+   "we can": "Picture the $n$ flavors as $n$ labeled boxes lined up in a fixed row (Chocolate, Vanilla, Strawberry, Mint) and the $k$ scoops as $k$ identical dots (`●`) dropped into those boxes, then sketch several configurations to look for a cleaner way to encode them."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": "I1",
+   "work": "**Some 7-scoop orders in 4 boxes (C | V | S | M):**\n- `(1, 2, 3, 1)` $\\rightarrow$ `| ● | ●● | ●●● | ● |`\n- `(7, 0, 0, 0)` $\\rightarrow$ `| ●●●●●●● | | | |`\n- `(0, 3, 0, 4)` $\\rightarrow$ `| | ●●● | | ●●●● |`\n- `(2, 0, 5, 0)` $\\rightarrow$ `| ●● | | ●●●●● | |`\n\n**All $k = 2$ scoops in $n = 3$ boxes (C | V | S):**\n- `(2, 0, 0)` $\\rightarrow$ `| ●● | | |`\n- `(1, 1, 0)` $\\rightarrow$ `| ● | ● | |`\n- `(1, 0, 1)` $\\rightarrow$ `| ● | | ● |`\n- `(0, 2, 0)` $\\rightarrow$ `| | ●● | |`\n- `(0, 1, 1)` $\\rightarrow$ `| | ● | ● |`\n- `(0, 0, 2)` $\\rightarrow$ `| | | ●● |`\n\nThat gives **6** distinct orders for $k = 2, n = 3$.",
+   "why": "Drawing the boxes side by side with dots inside lets us see what actually varies from one order to another."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": "R3",
+   "work": "**Drop the fixed outer walls and try reading arbitrary strings of 7 `●`s and 3 `|`s back into 4 flavor counts:**\n- `●●●|||●●●●` $\\rightarrow$ 3 before wall 1, 0 between walls 1 and 2, 0 between walls 2 and 3, 4 after wall 3 $\\rightarrow$ `(3, 0, 0, 4)`\n- `|||●●●●●●●` $\\rightarrow$ 0, 0, 0, 7 $\\rightarrow$ `(0, 0, 0, 7)`\n- `●|●●|●●●|●` $\\rightarrow$ `(1, 2, 3, 1)`\n\n**List every string of 2 `●`s and 2 `|`s and match to the $k = 2, n = 3$ orders from R3:**\n- `●●||` $\\leftrightarrow$ `(2, 0, 0)`\n- `●|●|` $\\leftrightarrow$ `(1, 1, 0)`\n- `●||●` $\\leftrightarrow$ `(1, 0, 1)`\n- `|●●|` $\\leftrightarrow$ `(0, 2, 0)`\n- `|●|●` $\\leftrightarrow$ `(0, 1, 1)`\n- `||●●` $\\leftrightarrow$ `(0, 0, 2)`",
+   "why": "In R3, the outermost left and right walls never moved, so let's check if *every* arrangement of $k$ dots and $n - 1$ inner walls decodes uniquely back to a valid flavor order."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R3",
+    "R4"
+   ],
+   "see": "After ignoring the fixed outer walls, every $k$-scoop order from $n$ flavors corresponds to a unique string made of $k$ dots (`●`) and $n - 1$ inner walls (`|`) of total length $n + k - 1$, and every such string decodes uniquely back to one valid tuple of $n$ nonnegative flavor counts summing to $k$.",
+   "why": "The $n - 1$ inner walls always divide a row into exactly $n$ compartments (with adjacent walls or walls at the ends simply giving compartments of size 0), so no two distinct strings can yield the same flavor counts and no valid order can fail to have a string."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "The following four counting problems are isomorphic (each has the exact same number of outcomes):\n1. Choosing $k$ objects from $n$ with replacement when order does not matter (the *Bose-Einstein* problem);\n2. Placing $k$ indistinguishable particles (`●`) into $n$ distinguishable boxes;\n3. Counting nonnegative integer solutions $(x_1, x_2, \\dots, x_n)$ to $x_1 + x_2 + \\dots + x_n = k$;\n4. Counting all strings of length $n + k - 1$ made of $k$ dots (`●`) and $n - 1$ walls (`|`)."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C2"
+   ],
+   "we can": "Count the strings of $k$ dots and $n - 1$ walls the same way we counted arrangements of a two-letter word like `LALALAAA`: lay out $n + k - 1$ blank slots in a row and simply choose which $k$ slots hold dots (`●`), since the remaining $n - 1$ slots are then automatically filled with walls (`|`)."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": "I2",
+   "work": "**Check against tiny case $k = 2, n = 2$ (from R2):** $n + k - 1 = 3$ slots; choose $2$ slots for `●`:\n$$\\binom{3}{2} = \\frac{3 \\cdot 2}{2!} = 3 \\quad (\\text{matches our count of } 3!).$$\n\n**Check against small case $k = 2, n = 3$ (from R3 & R4):** $n + k - 1 = 4$ slots; choose $2$ slots for `●`:\n$$\\binom{4}{2} = \\frac{4 \\cdot 3}{2!} = 6 \\quad (\\text{matches our count of } 6!).$$\n\n**Our ice cream problem ($k = 7$ scoops, $n = 4$ flavors):** There are $n + k - 1 = 4 + 7 - 1 = 10$ slots (7 dots and 3 inner walls). Choosing which 7 slots get `●` (equivalently, which 3 slots get `|`):\n$$\\binom{10}{7} = \\frac{10!}{7!\\,3!} = \\frac{10 \\cdot 9 \\cdot 8}{3 \\cdot 2 \\cdot 1} = 120.$$",
+   "why": "Let's verify our slot-choosing formula on the small cases we already counted by hand, then apply it to 7 scoops from 4 flavors."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R5"
+   ],
+   "see": "Choosing $k$ positions for the dots out of $n + k - 1$ slots gives $\\binom{n + k - 1}{k}$ (equivalently $\\binom{n + k - 1}{n - 1}$ for choosing the walls), which reproduces our hand-counted totals of 3 and 6 and yields 120 possible 7-scoop orders for $n = 4, k = 7$.",
+   "why": "Since all dots are identical and all walls are identical, choosing the unordered subset of $k$ positions for the dots leaves no remaining choices and counts every valid string exactly once."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "By the stars-and-bars (dots-and-walls) encoding, the number of ways to choose $k$ objects from $n$ with replacement when order does not matter is $\\binom{n + k - 1}{k} = \\binom{n + k - 1}{n - 1}$. For $n = 4$ flavors and $k = 7$ scoops, there are $\\binom{4 + 7 - 1}{7} = \\binom{10}{7} = 120$ different 7-scoop orders."
+  },
+  {
+   "id": "I3",
+   "kind": "idea",
+   "from": [
+    "C1",
+    "C3"
+   ],
+   "we can": "Now test the second question—whether $P(\\text{7 chocolate scoops}) = \\frac{1}{120}$—by working in the sample space of $4^7$ ordered sequences, where independent uniform draws make every ordered sequence an equally likely pebble (just like labeling dice in Leibniz's mistake), and checking how many pebbles belong to `(7, 0, 0, 0)` versus other unordered orders."
+  },
+  {
+   "id": "R6",
+   "kind": "rough",
+   "from": "I3",
+   "work": "Total equally likely ordered 7-scoop sequences: $4^7 = 16{,}384$.\n\n- **Order `(7, 0, 0, 0)` (7 chocolate):** Comes from only **1** ordered sequence (`CCCCCCC`), so\n$$P(\\text{7 chocolate}) = \\frac{1}{16{,}384} \\approx 0.000061.$$\n- **Order `(6, 1, 0, 0)` (6 chocolate, 1 vanilla):** Comes from **7** ordered sequences (`VCCCCCC`, `CVCCCCC`, $\\dots$, `CCCCCCV`), so\n$$P(\\text{6C, 1V}) = \\frac{7}{16{,}384} \\quad (7\\text{ times as likely as 7 chocolate}).$$\n- **Order `(1, 2, 3, 1)` (1C, 2V, 3S, 1M):** By counting permutations of a word with repeated letters, there are $\\frac{7!}{1!\\,2!\\,3!\\,1!} = \\frac{5{,}040}{12} = 420$ ordered sequences, so\n$$P(\\text{1C, 2V, 3S, 1M}) = \\frac{420}{16{,}384} \\quad (420\\text{ times as likely as 7 chocolate}).$$\n\nMeanwhile, $\\frac{1}{120} \\approx 0.00833$ is over 136 times larger than $\\frac{1}{16{,}384}$!",
+   "why": "Computing the actual probability of 7 chocolate scoops and a couple of mixed orders inside the equally likely ordered sample space lets us directly check whether the 120 unordered orders are equally likely."
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "from": [
+    "R6"
+   ],
+   "see": "Inside the equally likely ordered sample space of $16{,}384$ sequences, the 120 unordered orders have wildly unequal probabilities: `(7, 0, 0, 0)` comes from 1 sequence (probability $\\frac{1}{16{,}384}$), `(6, 1, 0, 0)` comes from 7 sequences, and `(1, 2, 3, 1)` comes from 420 sequences, so $P(\\text{7 chocolate}) = \\frac{1}{16{,}384} \\neq \\frac{1}{120}$.",
+   "why": "Choosing each scoop independently and uniformly makes the $4^7$ ordered sequences equal-mass pebbles, and collapsing them into unordered flavor counts merges vastly different numbers of pebbles into each bundle; if the unordered orders were equally likely, `(7, 0, 0, 0)` and `(1, 2, 3, 1)` would have to come from the same number of ordered sequences, which they clearly do not."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O4"
+   ],
+   "so": "**No**—the probability of getting 7 chocolate scoops is $\\frac{1}{4^7} = \\frac{1}{16{,}384}$, not $\\frac{1}{120}$. In general (Biohazard 1.4.23), under uniform random sampling with replacement (such as repeated survey draws or unordered birthday lists), the $n^k$ ordered outcomes are equally likely, whereas the $\\binom{n + k - 1}{k}$ Bose-Einstein unordered outcomes are **not** equally likely and must not be used in the naive definition of probability."
+  }
+ ],
+ "prompt": "L6",
+ "shape_problems": []
+}

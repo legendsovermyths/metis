@@ -1,0 +1,178 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "To run a size-$4$ FFT inside $\\mathbb{Z}_p$, we need an element $\\omega$ that behaves like $i \\in \\mathbb{C}$: four distinct powers $\\omega^0, \\omega^1, \\omega^2, \\omega^3$ looping back to $\\omega^4 \\equiv 1 \\pmod p$.\n\nTry $p = 5$ ($p - 1 = 4$):\n- $1$: $1^1 = 1$ (cycle length $1$)\n- $2$: $2^0=1,\\; 2^1=2,\\; 2^2=4,\\; 2^3=8\\equiv 3,\\; 2^4=16\\equiv 1$ (4 distinct powers!)\n- $3$: $3^0=1,\\; 3^1=3,\\; 3^2=9\\equiv 4,\\; 3^3=12\\equiv 2,\\; 3^4\\equiv 1$ (4 distinct powers!)\n- $4$: $4^0=1,\\; 4^1=4,\\; 4^2=16\\equiv 1$ (cycle length $2$)\nNotice $g = 2$ is a primitive root mod $5$, and $\\omega = 2^{4/4} = 2$ works.\n\nNow try $p = 7$ ($p - 1 = 6$):\n- $1$: $1$ (cycle length $1$)\n- $2$: $2, 4, 1$ (cycle length $3$)\n- $3$: $3, 2, 6, 4, 5, 1$ (cycle length $6$)\n- $4$: $4, 2, 1$ (cycle length $3$)\n- $5$: $5, 4, 6, 2, 3, 1$ (cycle length $6$)\n- $6$: $6, 1$ (cycle length $2$)\nNo element in $\\mathbb{Z}_7$ has $4$ distinct powers with $\\omega^4 \\equiv 1$ (only $1$ and $6$ satisfy $x^4 \\equiv 1$, and they repeat after $1$ or $2$ steps).",
+   "why": "Before guessing a general condition on $p$, let's test the smallest nontrivial power-of-two size ($n = 4$) in the first couple of small prime fields to see when a $4$-cycle of powers even exists."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Test more primes for $n = 4$ (and $n = 8$) using a primitive root $g$ whose powers enumerate all $p - 1$ nonzero residues:\n\n- **$p = 11$ ($p - 1 = 10$), $g = 2$:** Powers of $2$ are $1, 2, 4, 8, 5, 10, 9, 7, 3, 6$ (length $10$). For $(2^a)^4 = 2^{4a} \\equiv 1 \\pmod{11}$, we need $10 \\mid 4a$, i.e. $5 \\mid a$, giving only $a = 0$ ($1$) and $a = 5$ ($10$). No $4$-cycle exists.\n- **$p = 13$ ($p - 1 = 12$), $g = 2$:** Powers of $2$ cycle with length $12$. Taking every $12/4 = 3$rd step gives $\\omega_4 = 2^3 = 8$, whose powers are $1, 8, 12, 5, 1$ ($4$ distinct powers).\n- **$p = 17$ ($p - 1 = 16$), $g = 6$:** Check $6^1=6,\\; 6^2=36\\equiv 2,\\; 6^3\\equiv 12,\\; 6^4\\equiv 72\\equiv 4,\\; 6^5\\equiv 24\\equiv 7,\\; 6^6\\equiv 42\\equiv 8,\\; 6^7\\equiv 48\\equiv 14,\\; 6^8\\equiv 84\\equiv 16\\equiv -1 \\pmod{17}$, so $g = 6$ has full order $16$.\n  - For $n = 4$: take every $16/4 = 4$th step: $\\omega_4 = 6^4 \\equiv 4$, with powers $1, 4, 16, 13, 1$ ($4$ distinct powers).\n  - For $n = 8$: take every $16/8 = 2$nd step: $\\omega_8 = 6^2 \\equiv 2$, with powers $1, 2, 4, 8, 16, 15, 13, 9, 1$ ($8$ distinct powers).",
+   "why": "Testing several more primes—including $\\mathbb{Z}_{17}$ from the problem—and tracking powers of a primitive root $g$ should reveal what separates the primes that work from the ones that fail."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1",
+    "R2"
+   ],
+   "see": "A cycle of $n$ distinct powers $\\{1, \\omega, \\dots, \\omega^{n-1}\\}$ with $\\omega^n = 1$ appeared whenever $n$ divided $p - 1$ ($p = 5, 13, 17$ for $n = 4$, and $p = 17$ for $n = 8$), and we got $\\omega$ by jumping $(p - 1)/n$ steps along the powers of a primitive root $g$; it failed completely in $\\mathbb{Z}_7$ ($p - 1 = 6$) and $\\mathbb{Z}_{11}$ ($p - 1 = 10$), where $4$ does not divide $p - 1$.",
+   "why": "Since the powers of $g$ form a single loop of length $p - 1$, you can only step around it in $n$ equal jumps back to $1$ if $p - 1$ splits evenly into $n$ pieces; otherwise any jump size either misses $1$ or returns to $1$ too early."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "Call an element $\\omega$ in a field $F$ a **primitive $n$-th root of unity** if $\\omega^n = 1$ and $\\omega^k \\neq 1$ for all $1 \\le k < n$. In $\\mathbb{Z}_p$, a primitive $n$-th root of unity exists **if and only if $n \\mid (p - 1)$**:\n- **If $n \\mid (p - 1)$:** Let $g$ be a primitive root modulo $p$ (so $g$ has order $p - 1$) and set $\\omega_n = g^{(p-1)/n} \\bmod p$. Then $\\omega_n^n \\equiv g^{p-1} \\equiv 1 \\pmod p$, and for every $1 \\le k < n$, the exponent satisfies $1 \\le k\\frac{p-1}{n} < p - 1$, so $\\omega_n^k \\equiv g^{k(p-1)/n} \\not\\equiv 1 \\pmod p$.\n- **Only if:** Any nonzero $\\omega \\in \\mathbb{Z}_p^\\times$ can be written as $\\omega = g^a$. The smallest positive $k$ with $\\omega^k = g^{ak} \\equiv 1 \\pmod p$ is the smallest $k$ with $(p - 1) \\mid ak$, namely $k = \\frac{p - 1}{\\gcd(a, p - 1)}$, which always divides $p - 1$. Thus an element of exact order $n$ forces $n \\mid (p - 1)$ (Lagrange's theorem)."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1"
+   ],
+   "we can": "Finding a primitive $n$-th root of unity gives us $n$ distinct evaluation points $\\{1, \\omega, \\dots, \\omega^{n-1}\\}$ with $\\omega^n = 1$. But in $\\mathbb{C}$ the forward FFT relied on the Negation Property and the Halving Lemma—both originally justified with angles on the unit circle. Let's test our modular roots in $\\mathbb{Z}_5$ and $\\mathbb{Z}_{17}$ (and contrast with a non-primitive $4$-th root like $16 \\equiv -1$ in $\\mathbb{Z}_{17}$) to see why Negation and Halving still hold purely from field arithmetic."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": [
+    "I1"
+   ],
+   "work": "Check the **Negation Property** ($\\omega^{n/2} = -1$, giving opposite pairs $\\omega^{k+n/2} = -\\omega^k$) and inspect the difference-of-squares factorization $\\omega^n - 1 = (\\omega^{n/2} - 1)(\\omega^{n/2} + 1) = 0$:\n\n- **$\\mathbb{Z}_5$, $n = 4$, $\\omega = 2$:** $\\omega^2 = 4 \\equiv -1 \\pmod 5$, giving opposite pairs $(1, 4)$ and $(2, 3)$ since $1+4=5\\equiv 0$ and $2+3=5\\equiv 0$. Factoring: $(2^2 - 1)(2^2 + 1) = 3 \\cdot 5 \\equiv 0 \\pmod 5$. Because $3 \\not\\equiv 0$, the second factor $2^2 + 1$ had to be $0$.\n- **$\\mathbb{Z}_{17}$, $n = 4$, $\\omega = 4$:** $\\omega^2 = 16 \\equiv -1 \\pmod{17}$, giving opposite pairs $(1, 16)$ and $(4, 13)$ since $1+16=17\\equiv 0$ and $4+13=17\\equiv 0$. Factoring: $(4^2 - 1)(4^2 + 1) = 15 \\cdot 17 \\equiv 0 \\pmod{17}$; $15 \\not\\equiv 0$ forces $4^2 + 1 \\equiv 0$.\n- **$\\mathbb{Z}_{17}$, $n = 8$, $\\omega = 2$:** $\\omega^4 = 16 \\equiv -1 \\pmod{17}$, giving pairs $(1,16), (2,15), (4,13), (8,9)$. Factoring: $(2^4 - 1)(2^4 + 1) = 15 \\cdot 17 \\equiv 0 \\pmod{17}$.\n- **Contrast with non-primitive $\\omega = 16 \\equiv -1$ for $n = 4$ in $\\mathbb{Z}_{17}$:** Here $16^4 \\equiv 1$, but the powers are $\\{1, 16, 1, 16\\}$ (only $2$ distinct points). Factoring gives $(16^2 - 1)(16^2 + 1) = 0 \\cdot 2 \\equiv 0$: because $16^2 = 1$, the *first* factor vanished, so $\\omega^2 = 1 \\neq -1$ and Negation fails!",
+   "why": "Testing the halfway power and factoring $\\omega^n - 1$ on both primitive and non-primitive roots exposes the exact algebraic mechanism behind $\\omega^{n/2} = -1$."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R3"
+   ],
+   "see": "For every primitive root we tested ($\\omega = 2$ in $\\mathbb{Z}_5$, $\\omega = 4$ and $\\omega = 2$ in $\\mathbb{Z}_{17}$), the halfway power $\\omega^{n/2}$ was forced to be $-1$ (splitting the roots into opposite pairs) because $\\omega^{n/2} - 1$ was nonzero in $(\\omega^{n/2} - 1)(\\omega^{n/2} + 1) = 0$, whereas the non-primitive $\\omega = 16$ let $\\omega^2 - 1 = 0$ absorb the zero so $\\omega^2 \\neq -1$.",
+   "why": "In a field two nonzero numbers can never multiply to zero, so once primitivity forbids $\\omega^{n/2} - 1$ from being zero, $\\omega^{n/2} + 1$ has to be zero—otherwise $(\\omega^{n/2} - 1)(\\omega^{n/2} + 1)$ could never equal $\\omega^n - 1 = 0$."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "**Negation Property (Field Proof).** Let $\\omega$ be a primitive $n$-th root of unity in any field $F$ with even $n \\ge 2$. Starting from $\\omega^n = 1$, factor the difference of squares:\n$$\\omega^n - 1 = (\\omega^{n/2} - 1)(\\omega^{n/2} + 1) = 0.$$\nBecause $1 \\le n/2 < n$ and $\\omega$ is primitive, $\\omega^{n/2} \\neq 1$, so $\\omega^{n/2} - 1 \\neq 0$. Since a field has no zero divisors, $\\omega^{n/2} + 1 = 0$, i.e. $\\omega^{n/2} = -1$. Multiplying by $\\omega^k$ gives $\\omega^{k + n/2} = -\\omega^k$ for every $k$."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": [
+    "I1"
+   ],
+   "work": "Check the **Halving Lemma** by squaring all roots in $\\mathbb{Z}_{17}$ all the way down the recursion $n = 8 \\to 4 \\to 2 \\to 1$:\n\n- **$n = 8$ ($\\omega_8 = 2$), roots $\\{1, 2, 4, 8, 16, 15, 13, 9\\}$:**\n  - First half squared: $1^2=1,\\; 2^2=4,\\; 4^2=16,\\; 8^2=64\\equiv 13 \\pmod{17}$.\n  - Second half squared: $16^2\\equiv (-1)^2=1,\\; 15^2\\equiv (-2)^2=4,\\; 13^2\\equiv (-4)^2=16,\\; 9^2\\equiv (-8)^2\\equiv 13 \\pmod{17}$.\n  The $8$ squares collapse to $\\{1, 4, 16, 13\\}$ repeated twice—the exact primitive $4$-th roots generated by $\\omega_8^2 = 4$.\n- **$n = 4$ ($\\omega_4 = 4$), roots $\\{1, 4, 16, 13\\}$:**\n  - $1^2 = 1,\\; 4^2 = 16,\\; 16^2 = 256 \\equiv 1,\\; 13^2 = 169 = 9\\cdot 17 + 16 \\equiv 16 \\pmod{17}$.\n  The $4$ squares collapse to $\\{1, 16\\} = \\{1, -1\\}$ repeated twice—the exact primitive $2$-nd roots generated by $\\omega_4^2 = 16$.\n- **$n = 2$ ($\\omega_2 = 16$), roots $\\{1, 16\\}$:**\n  - $1^2 = 1,\\; 16^2 \\equiv 1$, collapsing to $\\{1\\}$ ($\\omega_1 = 1$).",
+   "why": "Squaring the modular roots level by level lets us see whether the recursion really preserves primitivity and opposite-pair collapse all the way to the base case $n = 1$."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R4"
+   ],
+   "see": "At every stage in $\\mathbb{Z}_{17}$ ($8 \\to 4 \\to 2 \\to 1$), squaring mapped each opposite pair $(\\omega^k, -\\omega^k)$ onto the same square $(\\omega^2)^k$ so the $n$ squares covered the powers of $\\omega^2$ exactly twice, and $\\omega^2$ always had exact cycle length $n/2$.",
+   "why": "Squaring erases the minus sign on each opposite pair so the second half collapses onto the first, and stepping twice as fast around an $n$-step loop takes exactly $n/2$ steps to return to $1$—if it returned earlier, the original loop would have returned to $1$ before step $n$."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "**Halving Lemma (Field Proof).** Let $\\omega$ be a primitive $n$-th root of unity in a field $F$ with even $n \\ge 2$, and set $\\omega' = \\omega^2$.\n1. $(\\omega')^{n/2} = (\\omega^2)^{n/2} = \\omega^n = 1$.\n2. For every $1 \\le k < n/2$, we have $2 \\le 2k < n$, so $(\\omega')^k = \\omega^{2k} \\neq 1$ by primitivity of $\\omega$.\nThus $\\omega^2$ is a primitive $(n/2)$-th root of unity. Furthermore, by Negation (C2), for $0 \\le k < n/2$:\n$$(\\omega^{k + n/2})^2 = (-\\omega^k)^2 = (\\omega^k)^2 = (\\omega^2)^k,$$\nso the $n$ squares collapse to the $n/2$ powers of $\\omega^2$, each appearing twice. For $n = 2^m$, this repeats cleanly down to $n = 1$ ($\\omega_1 = 1$), so the entire forward Cooley-Tukey butterfly algorithm holds verbatim."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C2",
+    "C3"
+   ],
+   "we can": "Forward FFT is now completely proved using only field axioms. What about Inverse FFT? In $\\mathbb{C}$ we inverted the Vandermonde matrix $V_n$ using its complex conjugate $\\overline{V_n}$ and then divided by $n$. There is no complex conjugation in $\\mathbb{Z}_p$, but on the unit circle the only property of $\\overline{\\omega}$ we ever used was $\\overline{\\omega} = \\omega^{-1}$. Let's replace $\\overline{\\omega}$ with $\\omega^{-1}$ in $\\mathbb{Z}_{17}$ (and $\\mathbb{Z}_5$) and compute the Vandermonde product directly."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": [
+    "I2"
+   ],
+   "work": "Test inversion in $\\mathbb{Z}_{17}$ with $n = 4$ and $\\omega = 4$:\n\n1. **Find $\\omega^{-1}$:** Since $4 \\cdot 4^3 = 4^4 \\equiv 1$, we have $\\omega^{-1} = 4^3 \\equiv 13 \\pmod{17}$ (check: $4 \\cdot 13 = 52 = 3\\cdot 17 + 1 \\equiv 1$). Powers of $13$ are $1, 13, 16, 4, 1$—it is also a primitive $4$-th root, running backward through the same set!\n2. **Build $V_4$ (entries $4^{jk}$) and $W_4$ (entries $13^{jk} = 4^{-jk}$):**\n$$V_4 = \\begin{pmatrix} 1 & 1 & 1 & 1 \\\\ 1 & 4 & 16 & 13 \\\\ 1 & 16 & 1 & 16 \\\\ 1 & 13 & 16 & 4 \\end{pmatrix}, \\quad W_4 = \\begin{pmatrix} 1 & 1 & 1 & 1 \\\\ 1 & 13 & 16 & 4 \\\\ 1 & 16 & 1 & 16 \\\\ 1 & 4 & 16 & 13 \\end{pmatrix}.$$\n3. **Compute $(V_4 W_4)_{j,k} = \\sum_{m=0}^{3} (4^{j-k})^m \\pmod{17}$:**\n- Diagonal ($j = k$, $r = 1$): $1 + 1 + 1 + 1 = 4 \\pmod{17}$.\n- $j - k \\equiv 1 \\pmod 4$ ($r = 4$): $S = 1 + 4 + 16 + 13 = 34 \\equiv 0$. Telescoping: $(4 - 1)S = 3S = 4^4 - 1 = 255 = 15\\cdot 17 \\equiv 0$, and $3 \\not\\equiv 0$.\n- $j - k \\equiv 2 \\pmod 4$ ($r = 16$): $S = 1 + 16 + 1 + 16 = 34 \\equiv 0$. Telescoping: $(16 - 1)S = 15S = 16^4 - 1 \\equiv 0$, and $15 \\not\\equiv 0$.\n- $j - k \\equiv 3 \\pmod 4$ ($r = 13$, e.g. $j = 0, k = 1 \\implies 4^{-1} = 4^{4-1} = 13$): $S = 1 + 13 + 16 + 4 = 34 \\equiv 0$. Telescoping: $(13 - 1)S = 12S = 13^4 - 1 \\equiv 0$, and $12 \\not\\equiv 0$.\nSo $V_4 W_4 \\equiv 4 I_4 \\pmod{17}$.\n4. **Divide by $n = 4$:** Since $4 \\cdot 13 = 52 \\equiv 1 \\pmod{17}$, we have $4^{-1} \\equiv 13 \\pmod{17}$, giving $V_4^{-1} \\equiv 13 W_4 \\pmod{17}$.\n\nCheck in $\\mathbb{Z}_5$ ($n = 4, \\omega = 2$): $2^{-1} = 2^3 = 3$; off-diagonal sums $1+2+4+3 = 10\\equiv 0$ and $1+4+1+4 = 10\\equiv 0$; diagonal $= 4$; and $4^{-1} \\equiv 4 \\pmod 5$ since $4\\cdot 4 = 16 \\equiv 1$.",
+   "why": "Multiplying $V_4$ and $W_4$ explicitly lets us see whether geometric series cancellation and scaling by $n^{-1}$ work without complex conjugation or vector geometry."
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "from": [
+    "R5"
+   ],
+   "see": "Replacing $\\overline{V_4}$ by $W_4$ (built from $\\omega^{-1} = \\omega^{n-1}$) gave $V_4 W_4 = 4 I_4$ in both $\\mathbb{Z}_{17}$ and $\\mathbb{Z}_5$: diagonal entries sum $n$ ones to $n$, every off-diagonal geometric sum $S = \\sum_{m=0}^{n-1} r^m$ satisfies $(r - 1)S = r^n - 1 = 0$ with $r - 1 \\neq 0$, $\\omega^{-1}$ is itself a primitive $n$-th root, and multiplying by $n^{-1}$ finishes the inverse.",
+   "why": "Multiplying a geometric sum by $(r - 1)$ telescopes it to $r^n - 1 = 0$ purely by algebra, so if the sum were nonzero for $r \\neq 1$, we would have two nonzero field elements multiplying to zero, which is impossible."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O4"
+   ],
+   "so": "**Geometric Series Cancellation & Inverse Root Primitivity (Field Proof).** Let $\\omega$ be a primitive $n$-th root of unity in a field $F$.\n1. **$\\omega^{-1}$ exists and is primitive:** From $\\omega \\cdot \\omega^{n-1} = \\omega^n = 1$, we have $\\omega^{-1} = \\omega^{n-1}$. Clearly $(\\omega^{-1})^n = (\\omega^n)^{-1} = 1$; if $(\\omega^{-1})^k = 1$ for some $1 \\le k < n$, multiplying by $\\omega^k$ would force $\\omega^k = 1$, contradicting primitivity of $\\omega$. Hence $\\omega^{-1}$ is also a primitive $n$-th root of unity, so multiplying by $W_n$ (with $(W_n)_{j,k} = \\omega^{-jk}$) runs the exact same Cooley-Tukey FFT with $\\omega$ replaced by $\\omega^{-1}$.\n2. **Orthogonality ($V_n W_n = n I_n$):** Entry $(j, k)$ of $V_n W_n$ is $\\sum_{m=0}^{n-1} \\omega^{jm}\\omega^{-mk} = \\sum_{m=0}^{n-1} (\\omega^{j-k})^m$.\n   - For $j = k$: every term is $\\omega^0 = 1$, so the sum equals $n$.\n   - For $j \\neq k$: set $r = \\omega^{j-k}$. If $j > k$, then $1 \\le j - k < n$; if $j < k$, then $r = \\omega^{n + j - k}$ with $1 \\le n + j - k < n$. Either way, primitivity gives $r \\neq 1$, while $r^n = (\\omega^n)^{j-k} = 1$. Multiplying by $(r - 1)$ telescopes:\n     $$(r - 1)\\sum_{m=0}^{n-1} r^m = r^n - 1 = 0.$$\n     Since $r - 1 \\neq 0$ and $F$ has no zero divisors, the sum is $0$. Therefore $V_n W_n = n I_n$."
+  },
+  {
+   "id": "C5",
+   "kind": "conclusion",
+   "from": [
+    "O4"
+   ],
+   "so": "**Division by $n$ (Field Proof).** To turn $V_n W_n = n I_n$ into $V_n^{-1} = n^{-1} W_n$, the sole remaining requirement is that $n$ is invertible in $F$ (equivalently, $n \\neq 0$ in $F$, so $n^{-1}$ exists). Scaling every output of the $\\omega^{-1}$-FFT by $n^{-1}$ then recovers the exact original coefficients."
+  },
+  {
+   "id": "I3",
+   "kind": "idea",
+   "from": [
+    "C1",
+    "C2",
+    "C3",
+    "C4",
+    "C5"
+   ],
+   "we can": "We now have the complete algebraic checklist for any field: a primitive $n$-th root of unity $\\omega_n$ and an invertible $n$. In $\\mathbb{Z}_p$, we already know $\\omega_n$ exists if and only if $n \\mid (p - 1)$. Let's check whether $n^{-1} \\bmod p$ requires any extra condition on $p$, assemble the complete size-$4$ transform setup in $\\mathbb{Z}_{17}$, and verify it with a full forward-and-inverse butterfly round trip."
+  },
+  {
+   "id": "R6",
+   "kind": "rough",
+   "from": [
+    "I3"
+   ],
+   "work": "1. **Does $n \\mid (p - 1)$ guarantee $n^{-1} \\bmod p$?** Check all our examples, including the largest possible $n = p - 1$:\n- $n = 4, p = 5$: $1 \\le 4 < 5 \\implies 4 \\not\\equiv 0 \\pmod 5$, $4^{-1} = 4$.\n- $n = 4, p = 13$: $1 \\le 4 < 13 \\implies 4 \\not\\equiv 0 \\pmod{13}$, $4^{-1} = 10$ ($4\\cdot 10 = 40 \\equiv 1$).\n- $n = 4, p = 17$: $1 \\le 4 < 17 \\implies 4 \\not\\equiv 0 \\pmod{17}$, $4^{-1} = 13$ ($4\\cdot 13 = 52 \\equiv 1$).\n- $n = 16, p = 17$: even at $n = p - 1$, $16 < 17$ so $16 \\equiv -1 \\not\\equiv 0 \\pmod{17}$, $16^{-1} = 16$.\n\n2. **Complete size-$4$ transform setup in $\\mathbb{Z}_{17}$** ($p - 1 = 16$, $4 \\mid 16$, primitive root $g = 6$, $\\omega_4 = 6^{16/4} = 6^4 \\equiv 4$):\n\n| Power $k$ | In $\\mathbb{C}$ ($\\omega_4 = i$) | In $\\mathbb{Z}_{17}$ ($\\omega_4 = 4$) | Role |\n| :---: | :---: | :---: | :--- |\n| $0$ | $1$ | $1$ | Identity |\n| $1$ | $i$ | $4$ | Primitive $4$-th root |\n| $2$ | $-1$ | $16 \\equiv -1$ | Negation of $k=0$ (and $\\omega_2$) |\n| $3$ | $-i$ | $13 \\equiv -4$ | Negation of $k=1$ (and $\\omega_4^{-1}$) |\n\n- Sub-problem roots: $\\omega_2 = 4^2 = 16$, $\\omega_1 = 16^2 \\equiv 1$.\n- Inverse root: $\\omega_4^{-1} = 4^3 \\equiv 13 \\pmod{17}$, powers $\\{1, 13, 16, 4\\}$.\n- Scaling factor: $4^{-1} \\equiv 13 \\pmod{17}$.\n\n3. **Round-trip butterfly check on $a = (1, 2, 0, 0)$ ($P(x) = 1 + 2x$):**\n- *Forward FFT ($\\omega_4 = 4$):* $a_{\\text{even}}=(1,0) \\to (1,1)$; $a_{\\text{odd}}=(2,0) \\to (2,2)$. Butterflies:\n  - $y_0 = 1 + 1\\cdot 2 = 3$, $y_2 = 1 - 1\\cdot 2 = -1 \\equiv 16$.\n  - $y_1 = 1 + 4\\cdot 2 = 9$, $y_3 = 1 - 4\\cdot 2 = -7 \\equiv 10$.\n  Result: $y = (3, 9, 16, 10)$ (matching $P(1)=3, P(4)=9, P(16)=33\\equiv 16, P(13)=27\\equiv 10$).\n- *Inverse FFT ($\\omega_4^{-1} = 13$):* $y_{\\text{even}}=(3,16) \\to (19, -13) \\equiv (2, 4)$; $y_{\\text{odd}}=(9,10) \\to (19, -1) \\equiv (2, 16)$. Butterflies (note $13\\cdot 16 \\equiv -13 \\equiv 4$):\n  - $z_0 = 2 + 1\\cdot 2 = 4$, $z_2 = 2 - 1\\cdot 2 = 0$.\n  - $z_1 = 4 + 13\\cdot 16 \\equiv 4 + 4 = 8$, $z_3 = 4 - 13\\cdot 16 \\equiv 4 - 4 = 0$.\n- *Scale by $4^{-1} = 13$:* $(4\\cdot 13, 8\\cdot 13, 0, 0) = (52, 104, 0, 0) \\equiv (1, 2, 0, 0) \\pmod{17}$. Exact recovery!",
+   "why": "Checking $n < p$ across examples confirms whether $n^{-1}$ comes for free, and running the complete $\\mathbb{Z}_{17}$ setup end-to-end tests every piece together."
+  },
+  {
+   "id": "O5",
+   "kind": "observation",
+   "from": [
+    "R6"
+   ],
+   "see": "Whenever $n \\mid (p - 1)$, $n$ is always strictly less than $p$ (even at $n = p - 1 = 16$ in $\\mathbb{Z}_{17}$), so $n^{-1} \\bmod p$ is guaranteed automatically with no extra condition on $p$, and the $\\mathbb{Z}_{17}$ setup ($\\omega_4 = 4, \\omega_4^{-1} = 13, 4^{-1} = 13$) ran the exact forward and inverse butterflies on $(1, 2, 0, 0)$ to recover $(1, 2, 0, 0)$ with zero error.",
+   "why": "Any positive divisor of $p - 1$ lies between $1$ and $p - 1$, so it can never be a multiple of $p$—if $n$ lacked an inverse modulo $p$, we would need $p \\mid n$, which cannot happen when $n < p$."
+  },
+  {
+   "id": "C6",
+   "kind": "conclusion",
+   "from": [
+    "O5"
+   ],
+   "so": "**Exact Condition for Size-$n$ NTT in $\\mathbb{Z}_p$ & Complete $\\mathbb{Z}_{17}$ Setup.** For a power-of-two size $n = 2^m$, every step of forward and inverse FFT holds verbatim in $\\mathbb{Z}_p$ **if and only if $n \\mid (p - 1)$** (equivalently $p \\equiv 1 \\pmod{2^m}$):\n- **Sufficiency:** $n \\mid (p - 1)$ supplies both a primitive $n$-th root of unity $\\omega_n = g^{(p-1)/n} \\bmod p$ (C1) and $1 \\le n \\le p - 1 < p \\implies n \\not\\equiv 0 \\pmod p$, guaranteeing $n^{-1} \\bmod p$. Since $\\mathbb{Z}_p$ is a field, Negation (C2), Halving (C3), Orthogonality & inverse primitivity (C4), and division by $n$ (C5) all hold verbatim.\n- **Necessity:** A valid size-$n$ FFT requires $n$ distinct evaluation points $\\{1, \\omega, \\dots, \\omega^{n-1}\\}$ with $\\omega^n = 1$ (a primitive $n$-th root; otherwise points collide so $V_n$ is singular and Negation fails), which by C1 forces $n \\mid (p - 1)$.\n- **Complete size-$4$ setup in $\\mathbb{Z}_{17}$:** Since $4 \\mid (17 - 1) = 16$, using primitive root $g = 6$ gives $\\omega_4 = 6^4 \\equiv 4 \\pmod{17}$, forward roots $\\{1, 4, 16, 13\\}$ mirroring $\\{1, i, -1, -i\\}$, recursive roots $\\omega_2 = 16 \\equiv -1$ and $\\omega_1 = 1$, inverse root $\\omega_4^{-1} = 4^3 \\equiv 13 \\pmod{17}$ (roots $\\{1, 13, 16, 4\\}$), and inverse scaling factor $4^{-1} \\equiv 13 \\pmod{17}$."
+  }
+ ],
+ "shape_problems": []
+}

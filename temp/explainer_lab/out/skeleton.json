@@ -1,0 +1,180 @@
+{
+ "nodes": [
+  {
+   "id": "N1",
+   "claim": "Each input pair $(a_i, b_i)$ is a block of $a_i$ copies of color $b_i$ that loses one element per second whenever it sits at the start of the array or right after a different color, which is too slow to simulate directly when $a_i$ reaches $10^9$.",
+   "trigger": {
+    "from": "problem",
+    "question": "What happens to the blocks of identical numbers each second, and why can't we simulate the deletions step by step?"
+   },
+   "payoff": "We can view the array as colored blocks shrinking by one element per second at every color boundary. Because blocks can be huge and we need the strength of all $n$ prefixes, we next ask whether adding a new block on the right ever alters what happens to the blocks already on its left.",
+   "uses": [],
+   "source_claims": [
+    "C1",
+    "C4"
+   ],
+   "is_crux": false,
+   "is_leap": false
+  },
+  {
+   "id": "N2",
+   "claim": "Defining a block's lifetime as the seconds until it vanishes—equal to $a_i$ if it never meets its own color on the left—each prefix's strength is the maximum lifetime among its blocks, and because deletions look only left, appending new blocks never changes earlier lifetimes.",
+   "trigger": {
+    "from": "N1",
+    "question": "Since we want the strength for every prefix, does appending a new block on the right ever change how long the earlier blocks survive?"
+   },
+   "payoff": "We can process the pairs $(a_i, b_i)$ one by one from left to right and never revise an older block's lifetime. To find the new block's lifetime, we now need to know which earlier blocks in the current prefix it can ever touch.",
+   "uses": [
+    "N1"
+   ],
+   "source_claims": [
+    "C2",
+    "C3",
+    "C5",
+    "C15"
+   ],
+   "is_crux": false,
+   "is_leap": false
+  },
+  {
+   "id": "N3",
+   "claim": "A newly appended block can only ever touch earlier blocks that outlive everything to their right, which form a stack of $(c, l)$ pairs whose lifetimes $l$ strictly decrease from bottom to top.",
+   "trigger": {
+    "from": "N2",
+    "question": "Which earlier blocks in the current prefix can a newly appended block actually touch as time passes?"
+   },
+   "payoff": "This stack gives the exact schedule of which color $c$ sits at the right edge of the prefix up to second $l$. Next, we need to trace what happens when a new block $(b_i, a_i)$ arrives and meets the top of this stack.",
+   "uses": [
+    "N1",
+    "N2"
+   ],
+   "source_claims": [
+    "C16",
+    "C17",
+    "C18"
+   ],
+   "is_crux": true,
+   "is_leap": false
+  },
+  {
+   "id": "N4",
+   "claim": "Starting our new block as $(c, l) = (b_i, a_i)$, we inspect the stack top $(c_{\\text{top}}, l_{\\text{top}})$: when $c_{\\text{top}} \\neq c$, we pop the top if $l_{\\text{top}} \\le l$ because our block outlives and hides it from future blocks, and we stop if $l_{\\text{top}} > l$ because that neighbor outlives our block.",
+   "trigger": {
+    "from": "N3",
+    "question": "When a new block $(b_i, a_i)$ arrives at the right edge, how does it interact with a top-of-stack block of a different color?"
+   },
+   "payoff": "Shorter different-colored blocks get cleared from the stack, while a longer-lived different-colored block acts as a wall that eats our block in $l$ seconds. This raises the question of what happens when popping shorter blocks exposes a survivor of the same color $c$.",
+   "uses": [
+    "N2",
+    "N3"
+   ],
+   "source_claims": [
+    "C20",
+    "C22",
+    "C23",
+    "C24",
+    "C26"
+   ],
+   "is_crux": false,
+   "is_leap": false
+  },
+  {
+   "id": "N5",
+   "claim": "When an earlier block of color $c$ with lifetime $x$ and a right block of color $c$ with lifetime $z$ are separated by blocks whose maximum lifetime is $y$, they meet before dying precisely when $y \\le \\min(x, z)$, merging into one block of lifetime $x + z - y$.",
+   "trigger": {
+    "from": "N4",
+    "question": "What happens to a block's lifetime if all the different-colored blocks right before it die and it touches an earlier block of its own color?"
+   },
+   "payoff": "During the first $y$ seconds the right block loses $y$ elements, from second $y$ to $x$ touching its same-color partner pauses its loss, and after second $x$ its remaining $z - y$ elements die one per second. Now we must see how our stack loop tracks $y$ and performs this merge.",
+   "uses": [
+    "N1",
+    "N2"
+   ],
+   "source_claims": [
+    "C6",
+    "C7",
+    "C8",
+    "C9",
+    "C10",
+    "C11",
+    "C12",
+    "C13",
+    "C14"
+   ],
+   "is_crux": true,
+   "is_leap": false
+  },
+  {
+   "id": "N6",
+   "claim": "We start each insertion with $y = 0$, update $y = \\max(y, l_{\\text{top}})$ whenever we pop a block with $c_{\\text{top}} \\neq c$, and whenever $c_{\\text{top}} = c$ we pop the top without changing $y$, set $l = l_{\\text{top}} + l - y$, and continue the loop.",
+   "trigger": {
+    "from": "N5",
+    "question": "How do we track the barrier lifetime $y$ while popping the stack, and what should the loop do after merging two blocks of color $c$?"
+   },
+   "payoff": "Leaving $y$ unchanged on a same-color pop treats the merged pair as one block, and continuing the loop lets the enlarged lifetime $l$ challenge deeper survivors in the stack. However, we skipped checking $y \\le \\min(l_{\\text{top}}, l)$ and ignored blocks already missing from the stack, so we must verify why $y$ is always exact and valid.",
+   "uses": [
+    "N3",
+    "N4",
+    "N5"
+   ],
+   "source_claims": [
+    "C21",
+    "C25",
+    "C27",
+    "C28",
+    "C29"
+   ],
+   "is_crux": false,
+   "is_leap": false
+  },
+  {
+   "id": "N7",
+   "claim": "No two adjacent stack blocks ever share a color, and whenever $c_{\\text{top}} = c$ is reached, $y$ equals the maximum lifetime of all blocks strictly between $c_{\\text{top}}$ and our current block while satisfying $y < l_{\\text{top}}$ and $y \\le l$.",
+   "trigger": {
+    "from": "N6",
+    "question": "Why does $y$ capture blocks that were already popped in earlier steps, and why is $y \\le \\min(l_{\\text{top}}, l)$ guaranteed every time we reach $c_{\\text{top}} = c$?"
+   },
+   "payoff": "Because stack lifetimes strictly decrease, every popped block above $l_{\\text{top}}$ gives $y < l_{\\text{top}}$, which makes each merge strictly increase $l$ and ensures $y \\le l$ holds across multiple merges, while any earlier missing block died no later than the stack block that hid it. All that remains is to place our finished block on the stack, read the prefix answer, and count the total work.",
+   "uses": [
+    "N3",
+    "N4",
+    "N5",
+    "N6"
+   ],
+   "source_claims": [
+    "C19",
+    "C30",
+    "C31",
+    "C32",
+    "C33"
+   ],
+   "is_crux": false,
+   "is_leap": false
+  },
+  {
+   "id": "N8",
+   "claim": "Once the loop stops, we push $(c, l)$ onto the stack and read the current prefix's strength from the bottom of the stack, solving all $n$ prefixes in $O(n)$ time.",
+   "trigger": {
+    "from": "N7",
+    "question": "Once the stack loop finishes, where do we store the new block, where do we read the prefix's strength, and how fast is the whole algorithm?"
+   },
+   "payoff": "Pushing $(c, l)$ maintains the strictly decreasing right-edge schedule with distinct adjacent colors, the bottom entry holds the longest lifetime in the prefix, and since each of the $n$ blocks is pushed once and popped at most once, the entire test case runs in $O(n)$ time.",
+   "uses": [
+    "N2",
+    "N3",
+    "N4",
+    "N6",
+    "N7"
+   ],
+   "source_claims": [
+    "C34",
+    "C35",
+    "C36",
+    "C37",
+    "C38"
+   ],
+   "is_crux": false,
+   "is_leap": false
+  }
+ ]
+}

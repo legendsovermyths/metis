@@ -1,0 +1,195 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "In Study A, $20$ of the $100$ elk are tagged ($20\\% = 0.2$), and we recapture $15$ elk. Imagine looking at the recaptured elk one by one:\n\n- **1st elk:** $20$ tagged out of $100$, so $P(\\text{1st is tagged}) = \\frac{20}{100} = 0.2$.\n- **2nd elk, if the 1st was tagged:** only $19$ tagged elk remain out of $99$, so $P(\\text{2nd is tagged} \\mid \\text{1st tagged}) = \\frac{19}{99} \\approx 0.1919$.\n- **2nd elk, if the 1st was untagged:** all $20$ tagged elk remain out of $99$, so $P(\\text{2nd is tagged} \\mid \\text{1st untagged}) = \\frac{20}{99} \\approx 0.2020$.\n\nSo the probability that both of the first two recaptured elk are tagged is\n$$\\frac{20}{100} \\cdot \\frac{19}{99} = \\frac{19}{495} \\approx 0.0384,$$\nwhereas for independent $\\text{Bern}(0.2)$ trials (as in $\\text{Bin}(15, 0.2)$), the probability would be $0.2 \\times 0.2 = 0.04$.",
+   "why": "Study A looks a lot like 15 trials with a 20% success rate, so let's check the first two recaptured elk directly to see if they actually behave like independent Bernoulli(0.2) trials."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Shrink the forest to $5$ elk with $2$ tagged ($p = 2/5 = 0.4$) and $3$ untagged, and recapture $3$ elk without replacement:\n\n- **1st elk tagged:** $2/5 = 0.4$.\n- **2nd elk tagged:** drops to $1/4 = 0.25$ if the 1st was tagged, or jumps to $2/4 = 0.50$ if the 1st was untagged.\n- **Getting all $3$ tagged:** In the forest, it is impossible to recapture $3$ tagged elk when only $2$ exist, so $P(X = 3) = 0$.\n- **Under $\\text{Bin}(3, 0.4)$:** $P(X = 3) = 0.4^3 = 0.064 > 0$.",
+   "why": "Shrinking the population exaggerates the effect of sampling without replacement, making any difference from the Binomial distribution impossible to miss."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1",
+    "R2"
+   ],
+   "see": "Because elk are recaptured without replacement, whether one recaptured elk is tagged changes the probability that the next elk is tagged ($19/99$ vs $20/99$ in R1; $1/4$ vs $2/4$ in R2), and once all tagged elk are caught it is impossible to catch another (giving $P(X = 3) = 0$ in R2 instead of $0.064$).",
+   "why": "Removing a tagged elk shrinks the fraction of tagged elk left in the forest, whereas if we released each elk back before catching the next, the forest composition would never change and the trials would stay independent."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "$X$ in Study A does not follow a $\\text{Bin}(15, 0.2)$ distribution. By Story 3.3.4, a $\\text{Bin}(n, p)$ random variable counts successes in $n$ *independent* Bernoulli trials with common success probability $p$. In Study A, the $15$ recaptured elk are drawn *without replacement*, so the indicator trials (whether each recaptured elk is tagged) are *dependent*: knowing one recaptured elk is tagged lowers the conditional probability that another is tagged from $20/100$ to $19/99$."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1"
+   ],
+   "we can": "Since tracking elk one by one gives changing conditional probabilities, and the problem states that all sets of $n$ recaptured elk are equally likely, we can look at the whole recaptured set of $n$ elk at once and count favorable sets using the naive definition of probability."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": "I1",
+   "work": "Try a small forest with $w = 4$ tagged elk and $b = 6$ untagged elk ($10$ total), recapturing $n = 3$ elk.\n\nTotal equally likely sets of $3$ elk: $\\binom{10}{3} = 120$.\n\nCount how many sets contain $k$ tagged elk (and therefore $3 - k$ untagged elk):\n- $k = 0$: choose $0$ of $4$ tagged and $3$ of $6$ untagged $\\implies \\binom{4}{0}\\binom{6}{3} = 1 \\cdot 20 = 20$, so $P(X = 0) = \\frac{20}{120}$.\n- $k = 1$: $\\binom{4}{1}\\binom{6}{2} = 4 \\cdot 15 = 60$, so $P(X = 1) = \\frac{60}{120}$.\n- $k = 2$: $\\binom{4}{2}\\binom{6}{1} = 6 \\cdot 6 = 36$, so $P(X = 2) = \\frac{36}{120}$.\n- $k = 3$: $\\binom{4}{3}\\binom{6}{0} = 4 \\cdot 1 = 4$, so $P(X = 3) = \\frac{4}{120}$.\n\nSum of numerators: $20 + 60 + 36 + 4 = 120 = \\binom{10}{3}$, so the probabilities sum to $\\frac{120}{120} = 1$.",
+   "why": "Computing the exact counts for every outcome in a small forest should reveal the general formula for $P(X = k)$."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": "I1",
+   "work": "Now try a case where the recapture size $n$ is larger than both $w$ and $b$: $w = 3$ tagged, $b = 2$ untagged ($5$ total), recapturing $n = 4$ elk.\n\nTotal equally likely sets of $4$ elk: $\\binom{5}{4} = 5$.\n\nCheck every $k$ from $0$ to $4$:\n- $k = 0$: need $0$ tagged and $4$ untagged—impossible since only $b = 2$ untagged elk exist ($4 > 2$). Count $= 0$.\n- $k = 1$: need $1$ tagged and $3$ untagged—impossible since $3 > 2$. Count $= 0$.\n- $k = 2$: choose $2$ of $3$ tagged and $2$ of $2$ untagged $\\implies \\binom{3}{2}\\binom{2}{2} = 3 \\cdot 1 = 3$, so $P(X = 2) = \\frac{3}{5}$.\n- $k = 3$: choose $3$ of $3$ tagged and $1$ of $2$ untagged $\\implies \\binom{3}{3}\\binom{2}{1} = 1 \\cdot 2 = 2$, so $P(X = 3) = \\frac{2}{5}$.\n- $k = 4$: need $4$ tagged—impossible since only $w = 3$ tagged elk exist ($4 > 3$). Count $= 0$.\n\nOnly $k = 2$ and $k = 3$ have positive probability! Sum of numerators: $3 + 2 = 5 = \\binom{5}{4}$, so the probabilities sum to $\\frac{5}{5} = 1$.",
+   "why": "In R3 the values of $k$ went cleanly from $0$ to $n$, so let's test a case where $n$ exceeds $w$ and $b$ to see how the support behaves in general."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R3",
+    "R4"
+   ],
+   "see": "In both R3 and R4, whenever a value $k$ is possible, the number of sets of $n$ elk containing $k$ tagged elk is $\\binom{w}{k}\\binom{b}{n-k}$, divided by $\\binom{w+b}{n}$ total equally likely sets.",
+   "why": "Building a recaptured set of $n$ elk with $k$ tagged elk means choosing which $k$ come from the $w$ tagged elk and independently choosing which $n - k$ come from the $b$ untagged elk; if we didn't multiply those two counts, we wouldn't pair every valid tagged subset with every valid untagged subset."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R3",
+    "R4"
+   ],
+   "see": "While $k$ took all values $0, 1, 2, 3$ in R3 ($w=4, b=6, n=3$), in R4 ($w=3, b=2, n=4$) $k$ could only be $2$ or $3$ because $k$ cannot exceed $w$ and the number of untagged elk $n - k$ cannot exceed $b$.",
+   "why": "You cannot recapture more elk from either group than actually exist in that group; if $k > w$ or $n - k > b$, no such sample can exist and its probability must be $0$."
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "from": [
+    "R3",
+    "R4"
+   ],
+   "see": "In both R3 ($20 + 60 + 36 + 4 = 120$) and R4 ($3 + 2 = 5$), adding the numerators $\\binom{w}{k}\\binom{b}{n-k}$ over all possible values of $k$ reproduces the denominator $\\binom{w+b}{n}$ exactly.",
+   "why": "Every sample of $n$ elk must contain some exact number $k$ of tagged elk and cannot belong to two different values of $k$ at once, so summing over $k$ simply counts all $\\binom{w+b}{n}$ samples grouped by how many tagged elk they contain."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "When $n$ elk are recaptured uniformly at random without replacement from $w$ tagged and $b$ untagged elk, the number $X$ of tagged elk recaptured follows the **Hypergeometric distribution**, denoted $X \\sim \\text{HGeom}(w, b, n)$ (in our problem, $X \\sim \\text{HGeom}(20, 80, 15)$ in Study A and $Y \\sim \\text{HGeom}(15, 85, 20)$ in Study B). By the multiplication rule and the naive definition of probability, its PMF on its support is\n$$P(X = k) = \\frac{\\binom{w}{k}\\binom{b}{n-k}}{\\binom{w+b}{n}}.$$"
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "The **support** of $X \\sim \\text{HGeom}(w, b, n)$ is the set of integers $k$ satisfying $0 \\le k \\le w$ and $0 \\le n - k \\le b$, or equivalently\n$$\\max(0, n - b) \\le k \\le \\min(w, n),$$\nand $P(X = k) = 0$ for all other values of $k$."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O4"
+   ],
+   "so": "The Hypergeometric PMF is **valid** (Theorem 3.2.7): every value $P(X = k) = \\frac{\\binom{w}{k}\\binom{b}{n-k}}{\\binom{w+b}{n}}$ is strictly positive on the support and $0$ elsewhere, and summing over all $k$ in the support gives\n$$\\sum_{k} \\frac{\\binom{w}{k}\\binom{b}{n-k}}{\\binom{w+b}{n}} = \\frac{1}{\\binom{w+b}{n}} \\sum_{k} \\binom{w}{k}\\binom{b}{n-k} = \\frac{\\binom{w+b}{n}}{\\binom{w+b}{n}} = 1$$\nby Vandermonde's identity (counting the $\\binom{w+b}{n}$ subsets of size $n$ by partitioning them according to the number $k$ of tagged elk)."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C2",
+    "C3"
+   ],
+   "we can": "To decide whether $X \\sim \\text{HGeom}(20, 80, 15)$ and $Y \\sim \\text{HGeom}(15, 85, 20)$ have the same distribution, we can check if they have the same PMF—first by computing full PMFs for small pairs of studies where $w$ and $n$ are swapped, and then by comparing Study A and Study B directly."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": "I2",
+   "work": "Test a tiny forest of $5$ elk with $w$ and $n$ swapped:\n\n- **Mini-Study A** ($w = 3$ tagged, $b = 2$ untagged, recapture $n = 2$): support is $0 \\le k \\le 2$, denominator $\\binom{5}{2} = 10$.\n  - $P(X' = 0) = \\frac{\\binom{3}{0}\\binom{2}{2}}{10} = \\frac{1}{10}$\n  - $P(X' = 1) = \\frac{\\binom{3}{1}\\binom{2}{1}}{10} = \\frac{6}{10}$\n  - $P(X' = 2) = \\frac{\\binom{3}{2}\\binom{2}{0}}{10} = \\frac{3}{10}$\n\n- **Mini-Study B** ($w = 2$ tagged, $b = 3$ untagged, recapture $n = 3$): support is $\\max(0, 3-3) = 0 \\le k \\le \\min(2, 3) = 2$, denominator $\\binom{5}{3} = 10$.\n  - $P(Y' = 0) = \\frac{\\binom{2}{0}\\binom{3}{3}}{10} = \\frac{1}{10}$\n  - $P(Y' = 1) = \\frac{\\binom{2}{1}\\binom{3}{2}}{10} = \\frac{6}{10}$\n  - $P(Y' = 2) = \\frac{\\binom{2}{2}\\binom{3}{1}}{10} = \\frac{3}{10}$\n\nThe two PMFs match at every single value of $k$!",
+   "why": "Comparing a tiny pair of swapped studies lets us see immediately whether swapping tagged size and recapture size changes the PMF."
+  },
+  {
+   "id": "R6",
+   "kind": "rough",
+   "from": "I2",
+   "work": "In R5, $3 + 2 = 5$, so the denominators $\\binom{5}{2}$ and $\\binom{5}{3}$ happened to be equal. Let's test a $6$-elk forest where the denominators are different ($3 + 2 \\ne 6$):\n\n- **Study A'** ($w = 3, b = 3, n = 2$): support $\\{0, 1, 2\\}$, denominator $\\binom{6}{2} = 15$.\n  - $P(k = 0) = \\frac{\\binom{3}{0}\\binom{3}{2}}{15} = \\frac{3}{15} = \\frac{1}{5}$\n  - $P(k = 1) = \\frac{\\binom{3}{1}\\binom{3}{1}}{15} = \\frac{9}{15} = \\frac{3}{5}$\n  - $P(k = 2) = \\frac{\\binom{3}{2}\\binom{3}{0}}{15} = \\frac{3}{15} = \\frac{1}{5}$\n\n- **Study B'** ($w = 2, b = 4, n = 3$): support $\\{0, 1, 2\\}$, denominator $\\binom{6}{3} = 20$.\n  - $P(k = 0) = \\frac{\\binom{2}{0}\\binom{4}{3}}{20} = \\frac{4}{20} = \\frac{1}{5}$\n  - $P(k = 1) = \\frac{\\binom{2}{1}\\binom{4}{2}}{20} = \\frac{12}{20} = \\frac{3}{5}$\n  - $P(k = 2) = \\frac{\\binom{2}{2}\\binom{4}{1}}{20} = \\frac{4}{20} = \\frac{1}{5}$\n\nEven though the denominators ($15$ vs $20$) and numerators ($3, 9, 3$ vs $4, 12, 4$) are different, every simplified fraction is identical!",
+   "why": "We want to make sure R5 wasn't a coincidence caused by $\\binom{5}{2} = \\binom{5}{3}$."
+  },
+  {
+   "id": "R7",
+   "kind": "rough",
+   "from": "I2",
+   "work": "Now compare Study A ($X \\sim \\text{HGeom}(20, 80, 15)$) and Study B ($Y \\sim \\text{HGeom}(15, 85, 20)$) at a concrete value, say $k = 3$, by expanding into factorials:\n\n$$P(X = 3) = \\frac{\\binom{20}{3}\\binom{80}{12}}{\\binom{100}{15}} = \\frac{\\frac{20!}{3!\\,17!} \\cdot \\frac{80!}{12!\\,68!}}{\\frac{100!}{15!\\,85!}} = \\frac{20!\\,80!\\,15!\\,85!}{100!\\,3!\\,17!\\,12!\\,68!}$$\n\n$$P(Y = 3) = \\frac{\\binom{15}{3}\\binom{85}{17}}{\\binom{100}{20}} = \\frac{\\frac{15!}{3!\\,12!} \\cdot \\frac{85!}{17!\\,68!}}{\\frac{100!}{20!\\,80!}} = \\frac{15!\\,85!\\,20!\\,80!}{100!\\,3!\\,12!\\,17!\\,68!}$$\n\nThe exact same factorials appear in both fractions, just written in a different order! Notice the four small numbers in the denominator ($3, 17, 12, 68$) add up to $100$: $3$ elk are in both groups, $17$ are in the size-$20$ group only, $12$ are in the size-$15$ group only, and $68$ are in neither.",
+   "why": "Expanding Study A and Study B at a specific $k$ into factorials shows us directly why the fractions simplify to the same number."
+  },
+  {
+   "id": "O5",
+   "kind": "observation",
+   "from": [
+    "R5",
+    "R6",
+    "R7"
+   ],
+   "see": "Swapping the number of tagged elk ($w$) and the number of recaptured elk ($n$) while keeping the total population $w + b$ fixed always leaves the support and every single probability unchanged; in factorial form (R7), the two PMFs contain the exact same list of factorials in a different order.",
+   "why": "The factorial expression treats the tagged group of size $w$ and the recaptured group of size $n$ completely symmetrically—only their overlap ($3$), each group's non-overlapping part ($17$ and $12$), and the untouched remainder ($68$) matter—so if the two groups did not play symmetric roles, their factorials would not rearrange to match."
+  },
+  {
+   "id": "C5",
+   "kind": "conclusion",
+   "from": [
+    "O5"
+   ],
+   "so": "Yes, $X$ and $Y$ have the **exact same distribution**. More generally, $\\text{HGeom}(w, b, n)$ and $\\text{HGeom}(n, w + b - n, w)$ are identical distributions (Theorem 3.4.5): both have the same support $\\max(0, n - b) \\le k \\le \\min(w, n)$ (since $w - (w + b - n) = n - b$), and for every $k$ in the support,\n$$P(X = k) = \\frac{\\binom{w}{k}\\binom{b}{n-k}}{\\binom{w+b}{n}} = \\frac{w!\\,b!\\,n!\\,(w+b-n)!}{(w+b)!\\,k!\\,(w-k)!\\,(n-k)!\\,(b-n+k)!} = \\frac{\\binom{n}{k}\\binom{w+b-n}{w-k}}{\\binom{w+b}{w}} = P(Y = k).$$\nSetting $w = 20, b = 80, n = 15$ shows that Study A's $X \\sim \\text{HGeom}(20, 80, 15)$ and Study B's $Y \\sim \\text{HGeom}(15, 85, 20)$ have identical PMFs and hence identical distributions."
+  },
+  {
+   "id": "I3",
+   "kind": "idea",
+   "from": [
+    "C5"
+   ],
+   "we can": "The factorial cancellation works cleanly, but the four pieces ($k$, $w - k$, $n - k$, $b - n + k$) hint at a much simpler story explanation: we can imagine assigning *two* sets of tags to the same forest—say, Red tags for the first group and Blue tags for the second—and see what happens when we swap the roles of Red and Blue."
+  },
+  {
+   "id": "R8",
+   "kind": "rough",
+   "from": "I3",
+   "work": "Take the $6$-elk forest $\\{1, 2, 3, 4, 5, 6\\}$ from R6 and assign two sets of tags independently at random: $3$ elk get a **Red** tag and $2$ elk get a **Blue** tag. For instance, suppose Red $= \\{1, 2, 3\\}$ and Blue $= \\{2, 5\\}$:\n\n- Elk 1: Red only\n- Elk 2: **Red and Blue** (doubly tagged)\n- Elk 3: Red only\n- Elk 4: neither\n- Elk 5: Blue only\n- Elk 6: neither\n\nLook at the total number of equally likely (Red-set, Blue-set) pairs: $\\binom{6}{3}\\binom{6}{2} = 20 \\times 15 = 300$. Count how many pairs have $k$ doubly-tagged elk in two ways:\n- **$k = 0$:** Fix any of the $20$ Red sets, pick $2$ Blue from the $3$ non-Red: $20 \\times \\binom{3}{2} = 60$. Or fix any of the $15$ Blue sets, pick $3$ Red from the $4$ non-Blue: $15 \\times \\binom{4}{3} = 60$. Fraction: $\\frac{60}{300} = \\frac{1}{5}$.\n- **$k = 1$:** $20 \\times \\binom{3}{1}\\binom{3}{1} = 180$, or $15 \\times \\binom{2}{1}\\binom{4}{2} = 180$. Fraction: $\\frac{180}{300} = \\frac{3}{5}$.\n- **$k = 2$:** $20 \\times \\binom{3}{2}\\binom{3}{0} = 60$, or $15 \\times \\binom{2}{2}\\binom{4}{1} = 60$. Fraction: $\\frac{60}{300} = \\frac{1}{5}$.\n\nReading Red as \"tagged\" and Blue as \"recaptured\" gives Study A' ($\\text{HGeom}(3, 3, 2)$); reading Blue as \"tagged\" and Red as \"recaptured\" gives Study B' ($\\text{HGeom}(2, 4, 3)$). Both simply count the doubly-tagged elk!",
+   "why": "Testing the two-color-tag picture on our 6-elk example shows directly how both studies are just two ways of reading the exact same overlap."
+  },
+  {
+   "id": "O6",
+   "kind": "observation",
+   "from": [
+    "R8"
+   ],
+   "see": "Whether we treat the $3$ Red elk as tagged and the $2$ Blue elk as recaptured (Study A') or the $2$ Blue elk as tagged and the $3$ Red elk as recaptured (Study B'), we are counting the exact same set of doubly-tagged elk, and all $300$ pairs partition identically into $60$, $180$, and $60$ pairs.",
+   "why": "Because choosing a random set of $w$ Red elk and a random set of $n$ Blue elk treats the two sets of tags completely symmetrically, swapping which tag color we call \"tagged\" and which we call \"recaptured\" cannot change the distribution of how many elk receive both tags."
+  },
+  {
+   "id": "C6",
+   "kind": "conclusion",
+   "from": [
+    "O6"
+   ],
+   "so": "This yields the **story proof** of Theorem 3.4.5 via the two-sets-of-tags structure of the Hypergeometric distribution: a population of $w + b$ items receives a first set of $w$ tags (e.g., tagged elk / white balls) and a second set of $n$ tags (e.g., recaptured elk / sampled balls), with at least one set assigned uniformly at random, and $\\text{HGeom}(w, b, n)$ counts the doubly-tagged items. Swapping the roles of the two sets of tags immediately turns $\\text{HGeom}(w, b, n)$ into $\\text{HGeom}(n, w + b - n, w)$ while counting the exact same doubly-tagged items—so Study A ($X$) and Study B ($Y$) must have the same distribution."
+  }
+ ],
+ "prompt": "L4",
+ "shape_problems": []
+}

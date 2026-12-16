@@ -1,0 +1,118 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "First, compute the FFT size and the exact magnitudes and ULP spacings of the two output coefficients mentioned in the problem ($d = 10^5$, all coefficients around $M = 10^6$):\n\n- Each polynomial has $d + 1 = 100{,}001$ coefficients, so the product has degree $200{,}000$ ($200{,}001$ coefficients).\n- Zero-padding to the smallest power of two strictly greater than $200{,}000$: $2^{17} = 131{,}072 < 200{,}001 < 262{,}144 = 2^{18}$, so $n = 2^{18} = 262{,}144$.\n- **Constant term ($k = 0$):** $c_0 = a_0 b_0 = 10^6 \\times 10^6 = 10^{12}$.\n  Since $2^{39} \\approx 5.498 \\times 10^{11} < 10^{12} < 1.100 \\times 10^{12} \\approx 2^{40}$, we have $e = 39$ and\n  $$\\operatorname{ulp}(c_0) = 2^{39 - 52} = 2^{-13} = \\frac{1}{8192} \\approx 0.000122.$$\n- **Peak middle coefficient ($k = 100{,}000$):** $c_{\\max} = \\sum_{j=0}^{100{,}000} a_j b_{100{,}000 - j} \\approx 100{,}001 \\times (10^6)^2 = 1.00001 \\times 10^{17}$.\n  Since $2^{56} = 72{,}057{,}594{,}037{,}927{,}936 < c_{\\max} < 144{,}115{,}188{,}075{,}855{,}872 = 2^{57}$, we have $e = 56$ and\n  $$\\operatorname{ulp}(c_{\\max}) = 2^{56 - 52} = 2^4 = 16.$$",
+   "why": "Before diagnosing what went wrong inside the FFT, let's check the concrete sizes of $n$, $c_0$, and $c_{\\max}$ and see how tightly `f64` numbers are spaced near each output."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": "R1",
+   "work": "Check the binades where `f64` ULP crosses $1$ and compare with $c_{\\max}$:\n\n- On $[2^{52}, 2^{53})$ ($e = 52$): $\\operatorname{ulp}(x) = 2^{52 - 52} = 1$. Every integer up to $2^{53} = 9{,}007{,}199{,}254{,}740{,}992 \\approx 9.007 \\times 10^{15}$ is representable exactly.\n- On $[2^{53}, 2^{54})$ ($e = 53$): $\\operatorname{ulp}(x) = 2^{53 - 52} = 2$. Only even integers exist; $2^{53} + 1$ falls in the gap and rounds to $2^{53}$ or $2^{53} + 2$ (an error of $\\pm 1 > 0.5$).\n- On $[2^{56}, 2^{57})$ (where $c_{\\max} \\approx 1.00001 \\times 10^{17}$ sits): $\\operatorname{ulp}(x) = 16$. Only multiples of $16$ exist as `f64` values, so storing even the exact mathematical answer incurs representation rounding errors up to $\\pm 8$—sixteen times larger than the $\\pm 0.5$ tolerance for `.round()`.",
+   "why": "Since $\\operatorname{ulp}(c_0) = 2^{-13}$ is tiny while $\\operatorname{ulp}(c_{\\max}) = 16$ is huge, let's pinpoint the exact threshold where `f64` stops being able to store consecutive integers."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1",
+    "R2"
+   ],
+   "see": "Exact integer representability in `f64` breaks down right at $2^{53}$ when the spacing jumps from $1$ to $2$, and at $c_{\\max} \\approx 1.00001 \\times 10^{17}$ only multiples of $16$ exist (so rounding to `f64` alone introduces up to $\\pm 8$ error), whereas near $c_0 = 10^{12}$ the spacing is $2^{-13}$, meaning `f64` can store $c_0$ to more than three decimal places.",
+   "why": "If neighboring floating-point numbers are separated by more than $1$, integers fall into the gaps and can never be recovered by rounding, but since $c_0$ sits far below $2^{53}$ its corruption cannot come from storing the final answer."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "The first failure mechanism is **output representability**: for two degree-$d$ polynomials with non-negative integer coefficients around $M$ padded to size $n$ (so $d + 1 \\approx n / 2$), the peak product coefficient is $c_{\\max} = (d + 1) M^2 \\approx \\frac{n}{2} M^2$. Because `f64` has $\\operatorname{ulp}(x) = 2^{e - 52} \\ge 2$ for $x \\ge 2^{53}$, exact integer storage fails once $c_{\\max} > 2^{53}$. At $d = 10^5$ and $M = 10^6$, $c_{\\max} = 1.00001 \\times 10^{17} \\in [2^{56}, 2^{57})$ has $\\operatorname{ulp}(c_{\\max}) = 16$, causing representation errors up to $\\pm 8$ even if every intermediate step were exact. However, this mechanism does not explain the corruption of $c_0 = 10^{12}$."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1"
+   ],
+   "we can": "Since $c_0$ itself is easily representable in `f64` and our twiddle factors are drift-free, look inside the Evaluate–Multiply–Interpolate pipeline to find which intermediate frequency-domain value grows huge enough to lose precision, and then trace how the inverse FFT feeds that value into $c_0$."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": "I1",
+   "work": "Look at the forward DFT entries $A(\\omega_n^k) = \\sum_{j=0}^{d} a_j \\omega_n^{jk}$. For $k \\neq 0$, the powers $\\omega_n^{jk}$ spin around the unit circle and largely cancel, but at $k = 0$ (the DC bin, $\\omega_n^0 = 1$) every term adds constructively with zero cancellation:\n\n- $A(1) = \\sum_{j=0}^{100{,}000} a_j \\approx 100{,}001 \\times 10^6 = 1.00001 \\times 10^{11}$.\n- $B(1) \\approx 1.00001 \\times 10^{11}$.\n- After pointwise multiplication:\n  $$C(1) = A(1) B(1) \\approx (1.00001 \\times 10^{11})^2 \\approx 1.00002 \\times 10^{22}.$$\n- Locate $C(1)$'s binade: using $2^{70} \\approx 1.1806 \\times 10^{21}$, we get\n  $$2^{73} \\approx 9.445 \\times 10^{21} < C(1) < 1.889 \\times 10^{22} \\approx 2^{74},$$\n  so $e = 73$ and\n  $$\\operatorname{ulp}(C(1)) = 2^{73 - 52} = 2^{21} = 2{,}097{,}152.$$\n- Even a single half-ULP rounding error on $C(1)$ is up to $\\frac{1}{2} \\operatorname{ulp}(C(1)) = 2^{20} = 1{,}048{,}576$.",
+   "why": "Let's evaluate the largest possible intermediate number in the frequency domain—the $k = 0$ (DC) bin where all positive coefficients add in phase—and compute its ULP rounding error."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": "R3",
+   "work": "Now track how an error $\\delta$ in the DC bin $C(1)$ travels through the inverse FFT into $c_0$ (and every other $c_k$):\n\n- By the IDFT formula,\n  $$c_k = \\frac{1}{n} \\sum_{j=0}^{n-1} C(\\omega_n^j) \\omega_n^{-jk}.$$\n- For the $j = 0$ term ($C(1)$), the phase factor is $\\omega_n^{-0 \\cdot k} = 1$ for **every** $k \\in \\{0, 1, \\dots, n - 1\\}$.\n- Replacing $C(1)$ with $C(1) + \\delta$ therefore adds $\\frac{\\delta}{n}$ to every single output coefficient $c_k$, including $c_0$.\n- Plug in $n = 2^{18} = 262{,}144$ and a single half-ULP rounding error $\\delta = 2^{20} = 1{,}048{,}576$ from R3:\n  $$\\frac{\\delta}{n} = \\frac{2^{20}}{2^{18}} = 2^2 = 4.$$\n- That single rounding on $C(1)$ alone shifts $c_0 = 10^{12}$ by up to $4$ integers. Across all $18$ forward and $18$ inverse butterfly layers ($36$ passes total), multiple rounding steps accumulate and push errors into the tens.",
+   "why": "Having found a million-scale rounding error on $C(1)$, let's plug it into the inverse DFT formula to see how much of it lands in $c_0$."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R3",
+    "R4"
+   ],
+   "see": "Because all coefficients add constructively at the $k = 0$ (DC) bin, $C(1) = A(1) B(1)$ explodes to $\\approx 10^{22}$ where $\\operatorname{ulp}(C(1)) = 2^{21} \\approx 2.1 \\times 10^6$, and dividing a single half-ULP error of $2^{20}$ by $n = 2^{18}$ in the inverse FFT injects an error of $4$ directly into $c_0$ (and equally into every other coefficient $c_k$).",
+   "why": "In the inverse FFT sum, the $j = 0$ bin multiplies every coefficient by the exact same weight $1/n$ with no cancellation, so giant rounding errors in $C(1)$ inevitably leak across the entire output polynomial—even onto tiny coefficients like $c_0$."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "The second failure mechanism is **frequency-domain DC-bin error leakage**: the forward FFT accumulates $A(1) = \\sum_{j=0}^{d} a_j \\approx (d + 1) M$, so pointwise multiplication yields $C(1) = A(1) B(1) \\approx (d + 1)^2 M^2$. Rounding $C(1)$ in `f64` introduces an error $\\delta$ of order $2^{-53} (d + 1)^2 M^2$ per rounding step. Because the IDFT $c_k = \\frac{1}{n} \\sum_{j=0}^{n-1} C(\\omega_n^j) \\omega_n^{-jk}$ weights the $j = 0$ term by $\\frac{1}{n} \\omega_n^0 = \\frac{1}{n}$ for all $k$, every output coefficient—including $c_0$—absorbs an error $\\frac{\\delta}{n}$. At $d = 10^5, M = 10^6, n = 2^{18}$, $\\operatorname{ulp}(C(1)) = 2^{21}$ so a single half-ULP error $\\delta = 2^{20}$ already corrupts $c_0$ by $2^{20} / 2^{18} = 4$, and accumulation across $2 \\log_2 n = 36$ butterfly passes drives errors into the tens."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C1",
+    "C2"
+   ],
+   "we can": "Test several concrete $(n, M)$ pairs (with $d + 1 = n / 2$) to compare the peak-coefficient error and the DC-bin leakage side by side, and see what single combination of $n$ and $M$ determines whether the total error stays strictly below the $0.5$ threshold needed for `.round()`."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": "I2",
+   "work": "Test four $(n, M)$ pairs with $d + 1 = n / 2$, computing $n \\cdot M^2$, $c_{\\max} = \\frac{n}{2} M^2$, $C(1) = (\\frac{n}{2} M)^2$, and the single half-ULP DC leakage $\\frac{\\frac{1}{2}\\operatorname{ulp}(C(1))}{n}$:\n\n1. **$n = 2^{18}, M = 2^{17}$** ($n \\cdot M^2 = 2^{52}$):\n   - $c_{\\max} = 2^{51}$ ($\\operatorname{ulp} = 0.5$, exact integers representable).\n   - $C(1) = (2^{17} \\cdot 2^{17})^2 = 2^{68} \\implies \\frac{1}{2}\\operatorname{ulp}(C(1)) = 2^{68 - 53} = 2^{15}$.\n   - Single-step DC leakage: $2^{15} / 2^{18} = 2^{-3} = 0.125$.\n\n2. **$n = 2^{20}, M = 2^{16}$** (same $n \\cdot M^2 = 2^{52}$, different $n$ and $M$):\n   - $c_{\\max} = 2^{51}$ (identical).\n   - $C(1) = (2^{19} \\cdot 2^{16})^2 = 2^{70} \\implies \\frac{1}{2}\\operatorname{ulp}(C(1)) = 2^{70 - 53} = 2^{17}$.\n   - Single-step DC leakage: $2^{17} / 2^{20} = 2^{-3} = 0.125$ (identical!).\n\n3. **$n = 2^{19}, M = 2^{17}$** ($n \\cdot M^2 = 2^{53}$):\n   - $c_{\\max} = 2^{52}$ ($\\operatorname{ulp} = 1$, last binade where all integers exist).\n   - $C(1) = (2^{18} \\cdot 2^{17})^2 = 2^{70} \\implies \\frac{1}{2}\\operatorname{ulp}(C(1)) = 2^{17}$.\n   - Single-step DC leakage: $2^{17} / 2^{19} = 2^{-2} = 0.25$ (already half of the $0.5$ budget from a single rounding!).\n\n4. **$n = 2^{18}, M = 2^{18}$** ($n \\cdot M^2 = 2^{54}$):\n   - $c_{\\max} = 2^{53}$ (immediately past $2^{53}$, $\\operatorname{ulp} = 2$ and odd integers disappear).\n   - $C(1) = (2^{17} \\cdot 2^{18})^2 = 2^{70} \\implies \\frac{1}{2}\\operatorname{ulp}(C(1)) = 2^{17}$.\n   - Single-step DC leakage: $2^{17} / 2^{18} = 0.5$ (breaks `.round()` in one rounding step!).",
+   "why": "Let's sweep $(n, M)$ around $2^{52}$–$2^{54}$ and also vary $n$ and $M$ while holding $n \\cdot M^2$ fixed to see how both error mechanisms scale."
+  },
+  {
+   "id": "R6",
+   "kind": "rough",
+   "from": "R5",
+   "work": "Now account for the fact that an iterative FFT performs $2 \\log_2 n$ butterfly layers (not just a single rounding step):\n\n- At $n \\cdot M^2 = 2^{53}$ (case 3 above, $n = 2^{19}$), a single half-ULP rounding at scale $C(1)$ already leaks $0.25$. Just $2$ rounding steps reach $0.5$ and flip the rounded integer—while the FFT actually runs $2 \\log_2(2^{19}) = 38$ butterfly passes plus pointwise multiplication.\n- Back off by $3$ bits to **$n \\cdot M^2 = 2^{50} \\approx 1.13 \\times 10^{15}$** (e.g., $n = 2^{18}, M = 2^{16}$):\n  - $c_{\\max} = 2^{49}$ ($\\operatorname{ulp} = 0.125$, exact integer).\n  - $C(1) = (2^{17} \\cdot 2^{16})^2 = 2^{66} \\implies \\frac{1}{2}\\operatorname{ulp}(C(1)) = 2^{66 - 53} = 2^{13}$.\n  - Single-step DC leakage: $2^{13} / 2^{18} = 2^{-5} = 0.03125$—a factor of $16$ below $0.5$, leaving practical room for the $O(\\log n)$ butterfly rounding stages.\n- Compare with our original problem ($n = 2^{18}, M = 10^6$):\n  $$n \\cdot M^2 = 262{,}144 \\times 10^{12} \\approx 2.62 \\times 10^{17} \\approx 29 \\times 2^{53}.$$",
+   "why": "Since the single-step leakage at $n \\cdot M^2 = 2^{53}$ is already $0.25$, let's check how much margin we need to leave for the $O(\\log n)$ butterfly stages in practice."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R5",
+    "R6"
+   ],
+   "see": "Both $c_{\\max}$ and the per-step DC-bin leakage depend only on the single product $n \\cdot M^2$ (cases 1 and 2 have different $n$ and $M$ but the same $n \\cdot M^2 = 2^{52}$ and yield the exact same $c_{\\max} = 2^{51}$ and single-step leakage $0.125$). At $n \\cdot M^2 = 2^{53}$ one rounding step already eats $0.25$ of the $0.5$ tolerance (and by $2^{54}$ both mechanisms fail outright), while backing off to $n \\cdot M^2 = 2^{50}$ shrinks each step's leakage to $0.03125$, leaving room for the $O(\\log n)$ butterfly passes.",
+   "why": "Dividing the DC-bin rounding error of size $\\sim 2^{-53} (\\frac{n}{2} M)^2$ by $n$ cancels one factor of $n$ and leaves the exact same $n \\cdot M^2$ scaling as $c_{\\max} \\approx \\frac{n}{2} M^2$, so both barriers strike at $n \\cdot M^2 \\sim 2^{53}$ and multi-stage butterfly accumulation claims a few extra bits below that ceiling."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "For two degree-$d$ polynomials with non-negative integer coefficients bounded by $M$ padded to FFT size $n$ (so $d + 1 \\approx n / 2$), exact integer recovery via `.round()` requires the total absolute error on every coefficient to remain strictly below $0.5$. Both failure mechanisms—output representability ($c_{\\max} \\approx \\frac{n}{2} M^2 < 2^{53}$) and DC-bin error leakage per step ($\\frac{1}{n} \\cdot 2^{-53} (d + 1)^2 M^2 \\approx \\frac{n \\cdot M^2}{4 \\cdot 2^{53}}$)—are governed by the single product $n \\cdot M^2$. This establishes:\n\n- **Absolute ceiling:** $n \\cdot M^2 < 2^{53}$ (at $n \\cdot M^2 = 2^{53}$, even a single rounding step at $C(1)$ leaks $0.25$, so two steps already reach $0.5$; our $d = 10^5, M = 10^6$ instance has $n \\cdot M^2 \\approx 2.62 \\times 10^{17} \\approx 29 \\times 2^{53}$, far beyond the wall).\n- **Practical ceiling:** $n \\cdot M^2 \\lesssim 2^{50} \\approx 10^{15}$, reserving ~3 bits of safety margin so that errors accumulated across the $O(\\log n)$ butterfly passes stay strictly below $0.5$."
+  }
+ ],
+ "shape_problems": []
+}

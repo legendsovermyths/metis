@@ -1,0 +1,161 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Try approximating the curve $f(x) = \\sqrt{1 - x}$ on $[0, 1]$ by connecting sample points on its graph with straight line segments.\n\n**2 subintervals** ($x = 0, 0.5, 1$): sample points are $(0, 1)$, $(0.5, 0.7071)$, $(1, 0)$.\n- At midpoint $x = 0.25$: segment gives $\\frac{1 + 0.7071}{2} = 0.8536$, while $f(0.25) = \\sqrt{0.75} \\approx 0.8660$ (error $\\approx 0.0124$).\n- At midpoint $x = 0.75$: segment gives $\\frac{0.7071 + 0}{2} = 0.3536$, while $f(0.75) = 0.5$ (error $\\approx 0.1464$).\n\n**4 subintervals** ($x = 0, 0.25, 0.5, 0.75, 1$): sample values are $1, 0.8660, 0.7071, 0.5, 0$.\n- $x = 0.125$: segment $0.9330$, $f = 0.9354$ (error $\\approx 0.0024$).\n- $x = 0.375$: segment $0.7866$, $f = 0.7906$ (error $\\approx 0.0040$).\n- $x = 0.625$: segment $0.6036$, $f = 0.6124$ (error $\\approx 0.0088$).\n- $x = 0.875$: segment $0.2500$, $f = 0.3536$ (error $\\approx 0.1036$).\n\nEven on the steepest piece near $x = 1$ (where the derivative blows up), if we use width $0.01$, on $[0.99, 1]$ we have $f(0.99) = \\sqrt{0.01} = 0.1$ and $f(1) = 0$, so both $f(x)$ and the segment stay entirely inside $[0, 0.1]$ (midpoint error at $0.995$ is $0.0707 - 0.05 = 0.0207$).",
+   "why": "Taylor series need derivatives (and can fail anyway), while we already know how to approximate the cornered function $|x|$ by polynomials. So let's first test whether simple connect-the-dots functions can uniformly approximate a continuous curve, even where its slope blows up."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Now try a function with a sharp corner that our sample points completely miss: $f(x) = |x - 0.37|$ on $[0, 1]$.\n\n**Width $0.25$** ($x = 0, 0.25, 0.5, 0.75, 1$): sample values are $0.37, 0.12, 0.13, 0.38, 0.63$.\n- On $[0, 0.25]$, $[0.5, 0.75]$, and $[0.75, 1]$, the segment matches $f$ with error $0$.\n- On $[0.25, 0.5]$ (containing the missed corner at $0.37$): the segment $\\phi(x) = 0.12 + 0.04(x - 0.25)$ stays between $0.12$ and $0.13$, while $f(x)$ stays between $0$ and $0.13$. At $x = 0.37$, $\\phi(0.37) = 0.1248$ vs. $f(0.37) = 0$ (max error $= 0.1248$).\n\n**Width $0.1$** ($x = 0, 0.1, 0.2, \\dots, 1$): still misses $0.37$, which falls in $[0.3, 0.4]$.\n- Here $f(0.3) = 0.07$ and $f(0.4) = 0.03$.\n- The segment $\\phi(x) = 0.07 - 0.4(x - 0.3)$ stays strictly between $0.03$ and $0.07$, while $f(x)$ stays between $0$ and $0.07$. At $x = 0.37$, $\\phi(0.37) = 0.042$ vs. $f(0.37) = 0$ (max error $= 0.042$).",
+   "why": "We need to see if connect-the-dots approximation still shrinks the error uniformly when the function is non-differentiable and the corners fall between our sample points."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1",
+    "R2"
+   ],
+   "see": "On every subinterval, the connecting straight line segment stays trapped between the endpoint heights $f(x_{i-1})$ and $f(x_i)$. Whenever the subinterval is narrow enough that $f(x)$ itself only varies by a tiny amount across that subinterval—as on $[0.99, 1]$ in R1 or $[0.3, 0.4]$ in R2—both $f(x)$ and the connecting segment stay inside the same narrow vertical band around $f(x_{i-1})$, forcing the error to be small everywhere regardless of corners or steep slopes.",
+   "why": "A straight line segment between two points can never leave the vertical band between their heights, so the only way the curve and segment could drift far apart on a narrow subinterval is if the curve jumped vertically across a tiny step, which continuity on a closed interval prevents."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "We give these connect-the-dots functions a precise name (**Definition 6.7.2**): a continuous function $\\phi : [a, b] \\to \\mathbb{R}$ is *polygonal* if there exists a partition $a = x_0 < x_1 < \\cdots < x_n = b$ of $[a, b]$ such that $\\phi$ is linear on each subinterval $[x_{i-1}, x_i]$ for $i = 1, \\dots, n$."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "**Theorem 6.7.3 (Polygonal Approximation):** For every continuous function $f : [a, b] \\to \\mathbb{R}$ and every $\\epsilon > 0$, there exists a polygonal function $\\phi : [a, b] \\to \\mathbb{R}$ such that $|f(x) - \\phi(x)| < \\epsilon$ for all $x \\in [a, b]$.\n\n*Proof:* Since $f$ is continuous on the compact interval $[a, b]$, it is uniformly continuous on $[a, b]$. Hence there exists $\\delta > 0$ such that $|x - y| < \\delta$ implies $|f(x) - f(y)| < \\epsilon/2$ for all $x, y \\in [a, b]$. Choose a partition $a = x_0 < x_1 < \\cdots < x_n = b$ with $x_i - x_{i-1} < \\delta$ for every $i = 1, \\dots, n$, and let $\\phi$ be the polygonal function interpolating the points $(x_i, f(x_i))$. For any $x \\in [x_{i-1}, x_i]$, write $t = \\frac{x - x_{i-1}}{x_i - x_{i-1}} \\in [0, 1]$, so $\\phi(x) = (1 - t)f(x_{i-1}) + t f(x_i) = f(x_{i-1}) + t\\bigl(f(x_i) - f(x_{i-1})\\bigr)$. Therefore\n$$|\\phi(x) - f(x_{i-1})| = t |f(x_i) - f(x_{i-1})| \\le |f(x_i) - f(x_{i-1})| < \\frac{\\epsilon}{2}.$$\nSince $|x - x_{i-1}| < \\delta$, we also have $|f(x) - f(x_{i-1})| < \\epsilon/2$. By the triangle inequality,\n$$|f(x) - \\phi(x)| \\le |f(x) - f(x_{i-1})| + |f(x_{i-1}) - \\phi(x)| < \\frac{\\epsilon}{2} + \\frac{\\epsilon}{2} = \\epsilon$$\nfor all $x \\in [a, b]$."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C2"
+   ],
+   "we can": "Since every continuous function $f$ on $[a, b]$—no matter how jagged or nowhere differentiable—can be uniformly approximated within $\\epsilon/2$ by a polygonal function $\\phi$, we no longer have to deal with arbitrary continuous functions directly: if we can uniformly approximate every *polygonal* function $\\phi$ within $\\epsilon/2$ by a polynomial $p$, the triangle inequality will immediately give $|f(x) - p(x)| < \\epsilon$."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C1",
+    "I1"
+   ],
+   "we can": "We already know how to uniformly approximate $|x|$ on $[-1, 1]$ by polynomials, and $|x|$ is just a polygonal function with a single corner at $0$. Since an arbitrary polygonal function is made of straight segments meeting at finitely many corners, maybe we can write every polygonal function as a single straight line plus a sum of shifted, scaled copies of $|x|$—one for each corner."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": "I2",
+   "work": "Test a 1-corner polygonal function on $[0, 4]$ through $(0, 1)$, $(2, 3)$, $(4, 9)$:\n- On $[0, 2]$: $\\phi(x) = x + 1$ (slope $1$).\n- On $[2, 4]$: $\\phi(x) = 3x - 3$ (slope $3$).\n\nAt the corner $x = 2$, the slope jumps by $3 - 1 = +2$. Meanwhile, $|x - 2|$ has slope $-1$ on $[0, 2]$ and $+1$ on $[2, 4]$, which is also a slope jump of $+2$ at $x = 2$.\n\nSubtract $1 \\cdot |x - 2|$ from $\\phi(x)$ on each piece:\n- On $[0, 2]$: $(x + 1) - (2 - x) = 2x - 1$.\n- On $[2, 4]$: $(3x - 3) - (x - 2) = 2x - 1$.\n\nBoth pieces give the exact same line $2x - 1$! So $\\phi(x) = (2x - 1) + |x - 2|$ everywhere on $[0, 4]$ (check: at $0$ gives $1$; at $2$ gives $3$; at $4$ gives $9$).",
+   "why": "Let's try subtracting a shifted absolute value from the simplest possible cornered polygonal function to see if the corner disappears."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": "I2",
+   "work": "Test a 2-corner polygonal function on $[0, 3]$ through $(0, 0)$, $(1, 2)$, $(2, 1)$, $(3, 4)$:\n- On $[0, 1]$: $\\phi(x) = 2x$ (slope $2$).\n- On $[1, 2]$: $\\phi(x) = 3 - x$ (slope $-1$).\n- On $[2, 3]$: $\\phi(x) = 3x - 5$ (slope $3$).\n\nCheck the slope jumps at the two corners:\n- At $x = 1$: slope jumps by $(-1) - 2 = -3$. Since $c_1 |x - 1|$ jumps in slope by $2c_1$, pick $c_1 = -\\frac{3}{2}$.\n- At $x = 2$: slope jumps by $3 - (-1) = +4$. Since $c_2 |x - 2|$ jumps in slope by $2c_2$, pick $c_2 = 2$.\n\nNow compute the leftover $L(x) = \\phi(x) - \\bigl(-\\frac{3}{2}|x - 1| + 2|x - 2|\\bigr)$ on each subinterval:\n- On $[0, 1]$: $-\\frac{3}{2}(1 - x) + 2(2 - x) = \\frac{5}{2} - \\frac{1}{2}x$, so $L(x) = 2x - (\\frac{5}{2} - \\frac{1}{2}x) = \\frac{5}{2}x - \\frac{5}{2}$.\n- On $[1, 2]$: $-\\frac{3}{2}(x - 1) + 2(2 - x) = \\frac{11}{2} - \\frac{7}{2}x$, so $L(x) = (3 - x) - (\\frac{11}{2} - \\frac{7}{2}x) = \\frac{5}{2}x - \\frac{5}{2}$.\n- On $[2, 3]$: $-\\frac{3}{2}(x - 1) + 2(x - 2) = \\frac{1}{2}x - \\frac{5}{2}$, so $L(x) = (3x - 5) - (\\frac{1}{2}x - \\frac{5}{2}) = \\frac{5}{2}x - \\frac{5}{2}$.\n\nAll three pieces collapse to the exact same line $L(x) = \\frac{5}{2}x - \\frac{5}{2}$, giving\n$$\\phi(x) = \\frac{5}{2}x - \\frac{5}{2} - \\frac{3}{2}|x - 1| + 2|x - 2|$$\non $[0, 3]$.",
+   "why": "We should verify that canceling multiple corners with shifted absolute values doesn't make the corners interfere with each other."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R3",
+    "R4"
+   ],
+   "see": "Each term $c_k |x - x_k|$ changes the slope by $2 c_k$ as $x$ crosses $x_k$ and keeps a constant slope everywhere else. So if we choose $c_k$ to be half the slope jump of $\\phi$ at each interior corner $x_k$ and subtract $\\sum c_k |x - x_k|$ from $\\phi$, every corner cancels out and the remaining function has the exact same slope on every subinterval—leaving just one straight line.",
+   "why": "Subtracting the matching multiple of $|x - x_k|$ removes the bend at $x_k$ without introducing bends anywhere else, and a continuous piecewise-linear function whose slope never changes across any partition point would have to break continuity to avoid being a single straight line."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "Every polygonal function $\\phi : [a, b] \\to \\mathbb{R}$ with partition $a = x_0 < x_1 < \\cdots < x_n = b$ and slope $m_i$ on $[x_{i-1}, x_i]$ can be represented on $[a, b]$ as\n$$\\phi(x) = \\alpha x + \\beta + \\sum_{k=1}^{n-1} c_k |x - x_k|,$$\nwhere $c_k = \\frac{m_{k+1} - m_k}{2}$ for $k = 1, \\dots, n-1$, and $\\alpha, \\beta \\in \\mathbb{R}$.\n\n*Proof:* Define $L(x) = \\phi(x) - \\sum_{k=1}^{n-1} c_k |x - x_k|$ on $[a, b]$. Then $L$ is continuous and linear on each subinterval $[x_{i-1}, x_i]$. Across any interior partition point $x_k$, the slope of $\\phi$ changes by $m_{k+1} - m_k$, while the slope of $c_k |x - x_k|$ changes by $2 c_k = m_{k+1} - m_k$ and every other term $c_j |x - x_j|$ ($j \\neq k$) has unchanged slope at $x_k$. Thus the slope of $L$ changes by $0$ at every $x_k$, so $L$ has a single constant slope $\\alpha$ across all subintervals. By continuity at the partition points, $L(x) = \\alpha x + \\beta$ for some $\\beta \\in \\mathbb{R}$ and all $x \\in [a, b]$."
+  },
+  {
+   "id": "I3",
+   "kind": "idea",
+   "from": [
+    "C3"
+   ],
+   "we can": "In the decomposition $\\phi(x) = \\alpha x + \\beta + \\sum_{k=1}^{n-1} c_k |x - x_k|$, the part $\\alpha x + \\beta$ is already a polynomial! All that remains is to uniformly approximate each $|x - x_k|$ on $[a, b]$ by a polynomial. Our known polynomial approximation for $|u|$ only works on $[-1, 1]$, so we can shrink $x - x_k$ by dividing by a large enough constant to fit it inside $[-1, 1]$."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": "I3",
+   "work": "Try approximating $|x - 2|$ on $[1, 6]$ to within $0.05$.\n\nAs $x$ varies over $[1, 6]$, $x - 2$ varies over $[-1, 4]$, which goes outside $[-1, 1]$.\nDivide by the interval length $M = 6 - 1 = 5$: then $u = \\frac{x - 2}{5}$ varies over $[-0.2, 0.8] \\subseteq [-1, 1]$, and\n$$|x - 2| = 5 \\left|\\frac{x - 2}{5}\\right|.$$\n\nSince we can uniformly approximate $|u|$ on $[-1, 1]$ by polynomials, pick a polynomial $q(u)$ with $|q(u) - |u|| < 0.01$ for all $u \\in [-1, 1]$, and define\n$$p(x) = 5 q\\left(\\frac{x - 2}{5}\\right).$$\nSubstituting the linear expression $\\frac{x - 2}{5}$ into a polynomial $q$ still produces a polynomial in $x$. For every $x \\in [1, 6]$, since $\\frac{x - 2}{5} \\in [-1, 1]$,\n$$\\bigl|p(x) - |x - 2|\\bigr| = 5 \\left|q\\left(\\frac{x - 2}{5}\\right) - \\left|\\frac{x - 2}{5}\\right|\\right| < 5 \\cdot 0.01 = 0.05.$$",
+   "why": "Let's check on a concrete interval wider than $[-1, 1]$ how rescaling affects both the domain and the approximation error."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R5"
+   ],
+   "see": "Dividing $x - c$ by the interval length $M = b - a$ maps every $x \\in [a, b]$ (when $c \\in [a, b]$) into $[-1, 1]$. Substituting $\\frac{x - c}{M}$ into a polynomial approximation $q(u)$ of $|u|$ on $[-1, 1]$ and multiplying by $M$ produces a polynomial approximating $|x - c|$ on $[a, b]$, and the error simply scales by the fixed factor $M$.",
+   "why": "Two points inside $[a, b]$ can never be farther apart than the interval's length $b - a$, so dividing by $b - a$ always lands inside $[-1, 1]$, and scaling the polynomial back up by $b - a$ only multiplies the error by that same constant rather than distorting the polynomial."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "For any closed interval $[a, b]$ with $a < b$, any $c \\in [a, b]$, and any $\\delta > 0$, there exists a polynomial $p_c(x)$ such that $|p_c(x) - |x - c|| < \\delta$ for all $x \\in [a, b]$.\n\n*Proof:* Set $M = b - a > 0$. By the uniform polynomial approximation of $|u|$ on $[-1, 1]$, choose a polynomial $q(u)$ such that $|q(u) - |u|| < \\delta / M$ for all $u \\in [-1, 1]$. Define $p_c(x) = M q\\bigl(\\frac{x - c}{M}\\bigr)$, which is a polynomial in $x$. Since both $x$ and $c$ belong to $[a, b]$, we have $|x - c| \\le b - a = M$, so $\\frac{x - c}{M} \\in [-1, 1]$. Hence\n$$\\bigl|p_c(x) - |x - c|\\bigr| = M \\left|q\\left(\\frac{x - c}{M}\\right) - \\left|\\frac{x - c}{M}\\right|\\right| < M \\cdot \\frac{\\delta}{M} = \\delta$$\nfor all $x \\in [a, b]$."
+  },
+  {
+   "id": "I4",
+   "kind": "idea",
+   "from": [
+    "C2",
+    "C3",
+    "C4"
+   ],
+   "we can": "Now we have all the pieces: approximate $f$ within $\\epsilon/2$ by a polygonal function $\\phi$, write $\\phi$ as a line plus finitely many weighted corners $c_k |x - x_k|$, and replace each $|x - x_k|$ by a close polynomial $p_k(x)$. If we budget the accuracy of each $p_k$ tightly enough to account for the weights $|c_k|$, the combined polynomial should stay within $\\epsilon/2$ of $\\phi$, and therefore within $\\epsilon$ of $f$."
+  },
+  {
+   "id": "R6",
+   "kind": "rough",
+   "from": "I4",
+   "work": "Test the full error budget on $[0, 3]$ with target $\\epsilon = 0.2$, using our polygonal function from R4:\n$$\\phi(x) = \\frac{5}{2}x - \\frac{5}{2} - \\frac{3}{2}|x - 1| + 2|x - 2|,$$\nsupposing $|f(x) - \\phi(x)| < \\frac{\\epsilon}{2} = 0.1$ on $[0, 3]$.\n\nWe have $0.1$ left for approximating $\\phi$. The absolute weights are $|c_1| = 1.5$ and $|c_2| = 2$, with sum $S = 1.5 + 2 = 3.5$.\nChoose accuracy $\\delta = \\frac{0.1}{S + 1} = \\frac{0.1}{4.5} \\approx 0.0222$ (say $\\delta = 0.02$), and pick polynomials $p_1(x), p_2(x)$ satisfying $|p_1(x) - |x - 1|| < 0.02$ and $|p_2(x) - |x - 2|| < 0.02$ on $[0, 3]$.\n\nForm the polynomial\n$$p(x) = \\frac{5}{2}x - \\frac{5}{2} - \\frac{3}{2}p_1(x) + 2p_2(x).$$\nThen for every $x \\in [0, 3]$:\n- $|\\phi(x) - p(x)| \\le 1.5\\bigl||x - 1| - p_1(x)\\bigr| + 2\\bigl||x - 2| - p_2(x)\\bigr| < 1.5(0.02) + 2(0.02) = 0.07 < 0.1$.\n- $|f(x) - p(x)| \\le |f(x) - \\phi(x)| + |\\phi(x) - p(x)| < 0.1 + 0.07 = 0.17 < 0.2$.\n\nNote also: if $\\phi$ had no interior corners at all ($S = 0$), $\\phi$ would already be a polynomial and using $S + 1$ in the denominator still avoids division by zero.",
+   "why": "We want to see how to divide the remaining $\\epsilon/2$ budget cleanly among weighted corners so that the combined error never exceeds $\\epsilon$ and edge cases like $c_k = 0$ cause no trouble."
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "from": [
+    "R6"
+   ],
+   "see": "Because a fixed polygonal approximation $\\phi$ has only finitely many corners, the sum of its corner weights $S = \\sum |c_k|$ is a fixed finite number. Approximating every corner $|x - x_k|$ to within $\\frac{\\epsilon}{2(S + 1)}$ forces the weighted sum of corner errors strictly below $\\epsilon/2$, and combining that with $|f - \\phi| < \\epsilon/2$ puts a single polynomial $p$ within $\\epsilon$ of $f$ across the entire interval—without ever needing $f$ to be differentiable.",
+   "why": "A finite weighted sum of arbitrarily small errors can always be forced below $\\epsilon/2$ and a finite linear combination of polynomials is still a polynomial, so this could only break down if there were infinitely many corners, which cannot happen for a fixed polygonal function."
+  },
+  {
+   "id": "C5",
+   "kind": "conclusion",
+   "from": [
+    "O4"
+   ],
+   "so": "**Theorem 6.7.1 (Weierstrass Approximation Theorem):** Yes—if $f : [a, b] \\to \\mathbb{R}$ is continuous (even nowhere differentiable), then for every $\\epsilon > 0$ there exists a polynomial $p(x)$ such that $|f(x) - p(x)| < \\epsilon$ for all $x \\in [a, b]$.\n\n*Proof:* If $a = b$, the constant polynomial $p(x) = f(a)$ works trivially, so assume $a < b$. Given $\\epsilon > 0$:\n1. By Theorem 6.7.3 (C2), choose a polygonal function $\\phi : [a, b] \\to \\mathbb{R}$ with partition $a = x_0 < x_1 < \\cdots < x_n = b$ such that $|f(x) - \\phi(x)| < \\epsilon/2$ for all $x \\in [a, b]$.\n2. By C3, write $\\phi(x) = \\alpha x + \\beta + \\sum_{k=1}^{n-1} c_k |x - x_k|$ on $[a, b]$. (If $n = 1$, the sum is empty and $\\phi$ is already a polynomial, so $p = \\phi$ finishes the proof.)\n3. Set $S = \\sum_{k=1}^{n-1} |c_k| \\ge 0$ and $\\delta = \\frac{\\epsilon}{2(S + 1)} > 0$. By C4, for each $k = 1, \\dots, n-1$, choose a polynomial $p_k(x)$ such that $|p_k(x) - |x - x_k|| < \\delta$ for all $x \\in [a, b]$.\n4. Define $p(x) = \\alpha x + \\beta + \\sum_{k=1}^{n-1} c_k p_k(x)$. As a finite linear combination of polynomials, $p(x)$ is a polynomial.\n5. For every $x \\in [a, b]$,\n$$|\\phi(x) - p(x)| = \\left|\\sum_{k=1}^{n-1} c_k\\bigl(|x - x_k| - p_k(x)\\bigr)\\right| \\le \\sum_{k=1}^{n-1} |c_k| \\cdot \\bigl||x - x_k| - p_k(x)\\bigr| < \\sum_{k=1}^{n-1} |c_k| \\cdot \\frac{\\epsilon}{2(S + 1)} = \\frac{S}{S + 1} \\cdot \\frac{\\epsilon}{2} < \\frac{\\epsilon}{2}.$$\n6. By the triangle inequality, for all $x \\in [a, b]$,\n$$|f(x) - p(x)| \\le |f(x) - \\phi(x)| + |\\phi(x) - p(x)| < \\frac{\\epsilon}{2} + \\frac{\\epsilon}{2} = \\epsilon.$$"
+  }
+ ],
+ "prompt": "L11",
+ "shape_problems": []
+}

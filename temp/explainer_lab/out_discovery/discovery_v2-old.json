@@ -1,0 +1,220 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "try": "Run all four prefixes of the first sample second by second, grouping equal neighbours into blocks.",
+   "work": "Prefix 1: (2,0)\nt=0: [00]\nt=1: [0]\nt=2: []  -> 2s\n\nPrefix 2: (2,0), (1,1)\nt=0: [00][1]\nt=1: [0]\nt=2: []  -> 2s\n\nPrefix 3: (2,0), (1,1), (3,0)\nt=0: [00][1][000]\nt=1: [0][00] = [000]\nt=2: [00]\nt=3: [0]\nt=4: []  -> 4s\n\nPrefix 4: (2,0), (1,1), (3,0), (5,1)\nt=0: [00][1][000][11111]\nt=1: [0][00][1111] = [000][1111]\nt=2: [00][111]\nt=3: [0][11]\nt=4: [1]\nt=5: []  -> 5s"
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": "problem",
+   "try": "Run prefixes 3 and 4 of the second sample second by second.",
+   "work": "Prefix 3: (4,6), (1,3), (4,6)\nt=0: [6666][3][6666]\nt=1: [666][666] = [666666]\nt=2: [66666]\nt=3: [6666]\nt=4: [666]\nt=5: [66]\nt=6: [6]\nt=7: []  -> 7s\n\nPrefix 4: (4,6), (1,3), (4,6), (4,0)\nt=0: [6666][3][6666][0000]\nt=1: [666][666][000] = [666666][000]\nt=2: [66666][00]\nt=3: [6666][0]\nt=4: [666]\nt=5: [66]\nt=6: [6]\nt=7: []  -> 7s"
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1",
+    "R2"
+   ],
+   "see": "Each second, every block shrinks by 1 element, and whenever a block vanishes, the blocks on its left and right join into one if they have the same value, like [0] and [00] joining into [000] at t=1 in R1 and [666] and [666] joining into [666666] at t=1 in R2.",
+   "why": "Inside a block of equal numbers, every element except the first matches its left neighbour, so it survives. Only the first element of each block is either at the front of the array or different from the block before it, so it gets deleted. Once a block between two blocks of the same value disappears, those two blocks touch and become one."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R1",
+    "R2"
+   ],
+   "see": "Appending a new block on the right never changes what happens to the old prefix: in R1 prefix 3's part is [000], [00], [0], [] at t=1,2,3,4 both before and after (5,1) is added, and in R2 prefix 3's part is [666666], [66666], [6666], [666], ... both before and after (4,0) is added.",
+   "why": "Each element only looks at its left neighbour to see if it gets deleted. Nothing further to the right can ever reach back and change that. So the old prefix plays out the exact same sequence of states every second regardless of what is added after it."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "At each second, every maximal contiguous block of equal values shrinks by $1$, empty blocks disappear, and adjacent surviving blocks with the same value merge into a single maximal block.",
+   "because": "In a maximal block $s_l = \\dots = s_r$, every $s_k$ with $l < k \\le r$ satisfies $s_k = s_{k-1}$ and survives, while $s_l$ has either $l = 1$ or $s_l \\neq s_{l-1}$ and is deleted. Concatenating the remaining elements keeps surviving blocks in order, so any two that become adjacent with the same value now form one maximal block."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "When a new block is appended to the right of a prefix $P$, the remaining elements from $P$ after $t$ seconds are identical for every $t \\ge 0$ to what $P$ leaves on its own.",
+   "because": "We induct on $t$. At $t = 0$, the elements of $P$ are unchanged. Assume at time $t$ the surviving elements of $P$ form the same prefix $P_t$, sitting before the surviving elements of the new block. Every element of $P_t$ only inspects its left neighbour, which lies inside $P_t$ (or does not exist), so the exact same elements of $P_t$ are deleted during second $t + 1$, producing the same $P_{t+1}$."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1",
+    "C2"
+   ],
+   "next": "Since the old prefix evolves unchanged, track what the new block sees immediately to its left at each second and how the new block's remaining size changes."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": "I1",
+   "try": "Track the old prefix's rightmost surviving value, the new block's size, and the combined array's rightmost value at each second for sample 1 prefix 3 and sample 2 prefix 4.",
+   "work": "Sample 1: prefix (2,0),(1,1) + new block (3,0) marked as 0'\nt=0: 00 1 | 0'0'0'      prefix end: 1     new size: 3   overall end: 0\nt=1: 0 | 0'0'           prefix end: 0     new size: 2   overall end: 0\nt=2: (empty) | 0'0'     prefix end: none  new size: 2   overall end: 0\nt=3: (empty) | 0'       prefix end: none  new size: 1   overall end: 0\nt=4: (empty) | (empty)  prefix end: none  new size: 0   overall end: none\n\nSample 2: prefix (4,6),(1,3),(4,6) + new block (4,0) marked as 0'\nt=0: 6666 3 6666 | 0'0'0'0'  prefix end: 6     new size: 4   overall end: 0\nt=1: 666666 | 0'0'0'         prefix end: 6     new size: 3   overall end: 0\nt=2: 66666 | 0'0'            prefix end: 6     new size: 2   overall end: 0\nt=3: 6666 | 0'               prefix end: 6     new size: 1   overall end: 0\nt=4: 666 | (empty)           prefix end: 6     new size: 0   overall end: 6\nt=5: 66 | (empty)            prefix end: 6     new size: 0   overall end: 6\nt=6: 6 | (empty)             prefix end: 6     new size: 0   overall end: 6\nt=7: (empty) | (empty)       prefix end: none  new size: 0   overall end: none"
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": "I1",
+   "try": "Test a case where the old prefix ends in the new block's value at two separate times: prefix (5,0), (3,1), (2,0), (1,2) with new block (4,0).",
+   "work": "Prefix alone:\nt=0: 00000 111 00 2  -> end: 2\nt=1: 0000 11 0       -> end: 0\nt=2: 000 1           -> end: 1\nt=3: 00              -> end: 0\nt=4: 0               -> end: 0\nt=5: (empty)         -> end: none\n\nWith new block (4,0) marked as 0':\nt=0: 00000 111 00 2 | 0'0'0'0'  prefix end: 2     new size: 4   overall end: 0\nt=1: 0000 11 0 | 0'0'0'         prefix end: 0     new size: 3   overall end: 0\nt=2: 000 1 | 0'0'0'             prefix end: 1     new size: 3   overall end: 0\nt=3: 00 | 0'0'                  prefix end: 0     new size: 2   overall end: 0\nt=4: 0 | 0'0'                   prefix end: 0     new size: 2   overall end: 0\nt=5: (empty) | 0'0'             prefix end: none  new size: 2   overall end: 0\nt=6: (empty) | 0'               prefix end: none  new size: 1   overall end: 0\nt=7: (empty) | (empty)          prefix end: none  new size: 0   overall end: none"
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R3",
+    "R4"
+   ],
+   "see": "While the new block is alive, its size drops by 0 whenever the old prefix ends in the same value and drops by 1 otherwise: in R4, the new 0-block keeps its size across t=1, 3, 4 (prefix end 0) and loses 1 across t=0, 2, 5, 6 (prefix end 2, 1, or none).",
+   "why": "Every element of the new block has the same value, so none of its elements after the first can ever be deleted. Its first element only checks the rightmost surviving element of the old prefix right next to it. If that element has the same value, it shields the new block and takes the deletion instead; otherwise, the new block loses its first element."
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "from": [
+    "R3",
+    "R4"
+   ],
+   "see": "The combined array ends in the new block's value at every second before the new block dies, and from the moment it dies onward it ends in whatever the old prefix ended in—for instance in R3, (4,0) dies at t=4, so the combined array ends in 0 for t=0..3 and in 6 for t=4..6.",
+   "why": "As long as at least one element of the new block is still alive, it sits at the very right end of the array and hides the old prefix. Once the new block becomes empty, the right end of the array is once again the last surviving element of the old prefix."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O3",
+    "C2"
+   ],
+   "so": "Let $R(t)$ be the value of the rightmost surviving element of the current prefix at time $t$ (or $\\text{none}$ if it is empty at time $t$); when block $(a, b)$ is appended, it stays non-empty for $0 \\le t < T$ and becomes empty at time $T$, where $T$ is the smallest time such that the number of seconds $t \\in \\{0, 1, \\dots, T - 1\\}$ with $R(t) \\neq b$ equals $a$.",
+   "because": "All surviving elements of the new block equal $b$, so no element after its first can differ from its left neighbour. By C2, the element immediately to the left of the new block's first element at time $t$ has value $R(t)$ (or does not exist if $R(t) = \\text{none}$). Hence during second $t + 1$ the new block shrinks by $1$ if $R(t) \\neq b$ and by $0$ if $R(t) = b$. Starting from size $a$, it reaches size $0$ at the exact time $T$ when $a$ such drops have occurred."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O4",
+    "C2",
+    "C3"
+   ],
+   "so": "After appending $(a, b)$ with death time $T$, the updated rightmost-value sequence satisfies $R'(t) = b$ for $0 \\le t < T$ and $R'(t) = R(t)$ for $t \\ge T$, and the strength of the prefix is the smallest $t$ with $R'(t) = \\text{none}$.",
+   "because": "For $0 \\le t < T$, the new block is non-empty and sits at the right end of the array, so the rightmost element has value $b$. For $t \\ge T$, the new block is empty, so by C2 the remaining array matches the old prefix at time $t$, giving $R'(t) = R(t)$. An array is empty at time $t$ if and only if it has no rightmost element, i.e. $R'(t) = \\text{none}$, and once empty it stays empty, so the first such $t$ is its strength."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C3",
+    "C4"
+   ],
+   "next": "Since $a_i$ can be up to $10^9$ and we cannot store $R(t)$ second by second, trace $R(t)$ as maximal constant time intervals across full samples to see how the intervals change."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": "I2",
+   "try": "Trace $R(t)$ as maximal constant intervals through Sample 2: (4,6), (1,3), (4,6), (4,0), (7,6), (6,3).",
+   "work": "Start: [0, inf): none\n\n1. (4,6): [0, inf):none gives 4 -> T=4\n   [0,4):6, [4,inf):none   (removed 0, added 1, strength 4)\n\n2. (1,3): [0,4):6 gives 1 -> T=1\n   [0,1):3, [1,4):6, [4,inf):none   (removed 0, added 1, strength 4)\n\n3. (4,6): [0,1):3 gives 1 (3 left); [1,4):6 gives 0 (3 left); [4,inf):none gives 3 -> T=7\n   [0,7):6, [7,inf):none   (removed 2, added 1, strength 7)\n\n4. (4,0): [0,7):6 gives 4 -> T=4\n   [0,4):0, [4,7):6, [7,inf):none   (removed 0, added 1, strength 7)\n\n5. (7,6): [0,4):0 gives 4 (3 left); [4,7):6 gives 0 (3 left); [7,inf):none gives 3 -> T=10\n   [0,10):6, [10,inf):none   (removed 2, added 1, strength 10)\n\n6. (6,3): [0,10):6 gives 6 -> T=6\n   [0,6):3, [6,10):6, [10,inf):none   (removed 0, added 1, strength 10)\n\nTotals: 6 finite intervals added, 4 removed."
+  },
+  {
+   "id": "R6",
+   "kind": "rough",
+   "from": "I2",
+   "try": "Trace $R(t)$ as maximal constant intervals through Sample 3: (9,0), (7,1), (5,0), (7,1), (9,0), (1,1), (2,0).",
+   "work": "Start: [0, inf): none\n\n1. (9,0): T=9\n   [0,9):0, [9,inf):none   (removed 0, strength 9)\n\n2. (7,1): [0,9):0 gives 7 -> T=7\n   [0,7):1, [7,9):0, [9,inf):none   (removed 0, strength 9)\n\n3. (5,0): [0,7):1 gives 5 -> T=5\n   [0,5):0, [5,7):1, [7,9):0, [9,inf):none   (removed 0, strength 9)\n\n4. (7,1): [0,5):0 gives 5 (2 left); [5,7):1 gives 0 (2 left); [7,9):0 gives 2 (0 left) -> T=9\n   [0,9):1, [9,inf):none   (removed 3, strength 9)\n\n5. (9,0): [0,9):1 gives 9 (0 left) -> T=9\n   [0,9):0, [9,inf):none   (removed 1, strength 9)\n\n6. (1,1): [0,9):0 gives 1 -> T=1\n   [0,1):1, [1,9):0, [9,inf):none   (removed 0, strength 9)\n\n7. (2,0): [0,1):1 gives 1 (1 left); [1,9):0 gives 0 (1 left); [9,inf):none gives 1 -> T=10\n   [0,10):0, [10,inf):none   (removed 2, strength 10)\n\nTotals: 7 finite intervals added, 6 removed."
+  },
+  {
+   "id": "O5",
+   "kind": "observation",
+   "from": [
+    "R5",
+    "R6"
+   ],
+   "see": "Each new block scans intervals starting from t=0, wipes out a prefix of intervals (like 2 intervals in steps 3 and 5 of R5 and 3 intervals in step 4 of R6), possibly trims the left end of the interval where it stops, and puts one new interval at the front.",
+   "why": "Overwriting the whole stretch from 0 to T with the new value destroys every earlier interval that finishes at or before T, while leaving everything after T untouched. So only the front of the interval list is ever modified, and only one new interval is created at each step."
+  },
+  {
+   "id": "C5",
+   "kind": "conclusion",
+   "from": [
+    "O5",
+    "C4"
+   ],
+   "so": "Representing $R(t)$ as maximal constant finite intervals $[0, r_k), [r_k, r_{k-1}), \\dots, [r_2, r_1)$ with distinct adjacent values (and $\\text{none}$ on $[r_1, \\infty)$), appending $(a, b)$ removes all intervals ending at or before $T$, trims the start of the interval containing $T$ if $T$ falls strictly inside one, and inserts $[0, T)$ of value $b$ at the front, merging it with the next interval if that interval also has value $b$.",
+   "because": "By C4, $R'(t) = b$ on $[0, T)$ and $R'(t) = R(t)$ on $[T, \\infty)$. Every interval $[l, r)$ with $r \\le T$ lies inside $[0, T)$ and is completely overwritten. If an interval $[l, r)$ has $l < T < r$, its surviving part is $[T, r)$, which still ends at $r$ with the same value. Since $T \\ge a \\ge 1$, the new interval $[0, T)$ is non-empty; merging it with an adjacent surviving interval $[T, r)$ when both have value $b$ restores distinct adjacent values."
+  },
+  {
+   "id": "I3",
+   "kind": "idea",
+   "from": [
+    "C5"
+   ],
+   "next": "Store the finite intervals in a stack of (value, end_time) pairs with the smallest end time on top, maintain a running time t and remaining drops rem during each update, and test stopping inside an interval versus stopping right on a boundary."
+  },
+  {
+   "id": "R7",
+   "kind": "rough",
+   "from": "I3",
+   "try": "Run the stack update with running time t and remaining drops rem on three cases: stopping inside an interval, stopping at a boundary before the same value, and stopping at a boundary before a different value.",
+   "work": "Stack written bottom to top as (val, end):\n\nCase A: stack [(6,7)], add (4,0)\n  t=0, rem=4\n  top (6,7): [0,7) len 7, 6!=0, rem=4 < 7 -> stop\n  push (0, 0+4)=(0,4) -> stack [(6,7), (0,4)], bottom end: 7\n  intervals: [0,4):0, [4,7):6\n\nCase B: (5,0), (2,1), (2,0)\n  after (5,0),(2,1): stack [(0,5), (1,2)]\n  add (2,0): t=0, rem=2\n  top (1,2): [0,2) len 2, 1!=0, rem=2 >= 2 -> pop, rem=0, t=2\n  top (0,5): [2,5) 0==0 -> pop, t=5, rem=0\n  empty -> push (0, 5+0)=(0,5) -> stack [(0,5)], bottom end: 5\n  array check: t=0: 00000 11 00 (end 0), t=1: 0000 1 0 (end 0), t=2: 000 (end 0), t=3: 00, t=4: 0, t=5: []\n\nCase C: (5,2), (2,1), (2,0)\n  after (5,2),(2,1): stack [(2,5), (1,2)]\n  add (2,0): t=0, rem=2\n  top (1,2): [0,2) len 2, 1!=0, rem=2 >= 2 -> pop, rem=0, t=2\n  top (2,5): [2,5) len 3, 2!=0, rem=0 < 3 -> stop\n  push (0, 2+0)=(0,2) -> stack [(2,5), (0,2)], bottom end: 5\n  array check: t=0: 22222 11 00 (end 0), t=1: 2222 1 0 (end 0), t=2: 222 (end 2), t=3: 22, t=4: 2, t=5: []"
+  },
+  {
+   "id": "O6",
+   "kind": "observation",
+   "from": [
+    "R7"
+   ],
+   "see": "Starting from t=0 and rem=a, each top entry (c, r) covers [t, r): if c equals the new value b we pop it and advance t to r (even when rem=0, as in Case B); if c != b and rem >= r - t we pop it, subtract r - t from rem, and advance t to r; otherwise we stop without changing (c, r) (as in Cases A and C) and push (b, t + rem).",
+   "why": "Because intervals sit back to back starting at 0, the end of each popped interval is the start of the next one. A same-value interval causes zero drops if drops remain, and if rem is already 0 it merges with the new front interval—either way it gets swallowed up to r. When we stop inside a different-value interval [t, r), pushing (b, t + rem) above it automatically moves its left endpoint from t to t + rem while keeping its end time r unchanged."
+  },
+  {
+   "id": "O7",
+   "kind": "observation",
+   "from": [
+    "R5",
+    "R6",
+    "R7"
+   ],
+   "see": "The end time of the rightmost finite interval (the bottom stack entry) always equals the prefix strength—4, 4, 7, 7, 10, 10 in R5, 9, 9, 9, 9, 9, 9, 10 in R6, and 7, 5, 5 in R7—and total intervals removed across a whole test never exceed total intervals added (4 vs 6 in R5 and 6 vs 7 in R6).",
+   "why": "Because the intervals are ordered from smallest end time on top to largest at the bottom, the bottom entry's end time is the exact moment R(t) switches to none. Also, every block adds only one entry to the stack, and once an entry is popped it never comes back, so the total number of pops across all blocks cannot outnumber the total number of pushes."
+  },
+  {
+   "id": "C6",
+   "kind": "conclusion",
+   "from": [
+    "O6",
+    "C5"
+   ],
+   "so": "Maintaining a stack of pairs $(c_1, r_1), \\dots, (c_k, r_k)$ from bottom to top with $r_1 > \\dots > r_k > 0$ and $c_j \\neq c_{j-1}$ (representing $R(t) = c_j$ on $[r_{j+1}, r_j)$ with $r_{k+1} = 0$, and $\\text{none}$ on $[r_1, \\infty)$), processing $(a_i, b_i)$ by setting $t = 0$, $\\text{rem} = a_i$, repeatedly popping top $(c, r)$ while the stack is non-empty and either $c = b_i$ (setting $t \\leftarrow r$) or $c \\neq b_i$ and $\\text{rem} \\ge r - t$ (setting $\\text{rem} \\leftarrow \\text{rem} - (r - t)$ and $t \\leftarrow r$), and finally pushing $(b_i, t + \\text{rem})$ correctly updates $R(t)$ and preserves all stack invariants.",
+   "because": "Initially the stack is empty, representing $R(t) = \\text{none}$ on $[0, \\infty)$. Assume the representation and invariants hold before pair $(a_i, b_i)$. Throughout the loop, $t$ is the left endpoint of the current top interval (or the last popped end time if empty), $\\text{rem} \\ge 0$, the number of seconds $s \\in [0, t)$ with $R(s) \\neq b_i$ equals $a_i - \\text{rem}$, and $t + \\text{rem} \\ge a_i \\ge 1$ never decreases. For top entry $(c, r)$ covering $[t, r)$ with $r > t$: if $c = b_i$, then $[t, r)$ contributes $0$ drops, so popping and setting $t \\leftarrow r$ preserves the count whether $\\text{rem} > 0$ (skipping a shielded interval) or $\\text{rem} = 0$ (merging an adjacent $b_i$-interval into $[0, r)$); if $c \\neq b_i$ and $\\text{rem} \\ge r - t$, then $[t, r)$ contributes $r - t$ drops, so popping and updating $\\text{rem} \\leftarrow \\text{rem} - (r - t) \\ge 0$ and $t \\leftarrow r$ preserves the invariant; if $c \\neq b_i$ and $\\text{rem} < r - t$, the loop stops with $t + \\text{rem} < r$ and $c \\neq b_i$, leaving $(c, r)$ on the stack to cover $[t + \\text{rem}, r)$ and pushing $(b_i, t + \\text{rem})$. If the stack becomes empty, $R(s) = \\text{none} \\neq b_i$ for $s \\ge t$, so the remaining $\\text{rem}$ drops finish at $t + \\text{rem}$, and pushing $(b_i, t + \\text{rem})$ represents $[0, t + \\text{rem}): b_i$ and $[t + \\text{rem}, \\infty): \\text{none}$. By C5, $R'(t)$ is represented exactly and both strict end-time order and distinct adjacent values hold."
+  },
+  {
+   "id": "C7",
+   "kind": "conclusion",
+   "from": [
+    "O7",
+    "C4",
+    "C6"
+   ],
+   "so": "Process the pairs $(a_i, b_i)$ for $i = 1, \\dots, n$ with the stack update in C6 using 64-bit integers for $t$, $\\text{rem}$, and end times, and after each pair output the end time of the bottom stack entry; this runs in $O(n)$ time and $O(n)$ space.",
+   "because": "By C6, after processing the first $i$ pairs, the stack has end times $r_1 > \\dots > r_k > 0$, so $R(t) \\neq \\text{none}$ on $[0, r_1)$ and $R(t) = \\text{none}$ on $[r_1, \\infty)$. By C4, $r_1$—the bottom stack entry's end time—is the strength of the $i$-th prefix. End times can reach $\\sum_{i=1}^n a_i \\le 3 \\cdot 10^{14}$, so 64-bit integers prevent overflow. Each of the $n$ pairs pushes one entry onto the stack, and every entry is popped at most once across the entire run, so the inner loop does at most $n$ pops and at most $n$ stopping checks in total, giving $O(n)$ time and $O(n)$ space."
+  }
+ ],
+ "shape_problems": []
+}

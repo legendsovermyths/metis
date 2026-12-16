@@ -1,0 +1,311 @@
+[outline] 7 topics, 14 subtopics
+[write] 1/14 Coefficient Form vs. Point-Value Form (1164 words)
+[write] 2/14 The Real Bottleneck: Choosing the Evaluation Points (1003 words)
+[write] 3/14 Exploiting Parity with Opposite Pairs (1178 words)
+[write] 4/14 Keeping the Recursion Alive with n-th Roots of Unity (1509 words)
+[write] 5/14 The Cooley-Tukey Algorithm and Recurrence (1747 words)
+[write] 6/14 The DFT as a Vandermonde Matrix (1203 words)
+[write] 7/14 Orthogonality and Why Inverse FFT Is the Same Algorithm (1574 words)
+[write] 8/14 Unrolling Recursion into Bit-Reversal Permutation (1567 words)
+[write] 9/14 In-Place Butterflies and Floating-Point Precision Limits (2000 words)
+[outline] 7 topics, 14 subtopics
+[write] 1/14 Coefficient Form vs. Point-Value Form (1164 words)
+[write] 2/14 The Real Bottleneck: Choosing the Evaluation Points (1003 words)
+[write] 3/14 Exploiting Parity with Opposite Pairs (1178 words)
+[write] 4/14 Keeping the Recursion Alive with n-th Roots of Unity (1509 words)
+[write] 5/14 The Cooley-Tukey Algorithm and Recurrence (1747 words)
+[write] 6/14 The DFT as a Vandermonde Matrix (1203 words)
+[write] 7/14 Orthogonality and Why Inverse FFT Is the Same Algorithm (1574 words)
+[write] 8/14 Unrolling Recursion into Bit-Reversal Permutation (1567 words)
+[write] 9/14 In-Place Butterflies and Floating-Point Precision Limits (2000 words)
+[write] 10/14 The Minimal Algebraic Ingredients of FFT (1928 words)
+[write] 11/14 NTT-Friendly Primes and Exact Modular Convolution (2370 words)
+[write] 12/14 The Index-Sum Signature (i + j = k): Counting and Generating Functions (2004 words)
+[outline] 7 topics, 14 subtopics
+[write] 1/14 Coefficient Form vs. Point-Value Form (1164 words)
+[write] 2/14 The Real Bottleneck: Choosing the Evaluation Points (1003 words)
+[write] 3/14 Exploiting Parity with Opposite Pairs (1178 words)
+[write] 4/14 Keeping the Recursion Alive with n-th Roots of Unity (1509 words)
+[write] 5/14 The Cooley-Tukey Algorithm and Recurrence (1747 words)
+[write] 6/14 The DFT as a Vandermonde Matrix (1203 words)
+[write] 7/14 Orthogonality and Why Inverse FFT Is the Same Algorithm (1574 words)
+[write] 8/14 Unrolling Recursion into Bit-Reversal Permutation (1567 words)
+[write] 9/14 In-Place Butterflies and Floating-Point Precision Limits (2000 words)
+[write] 10/14 The Minimal Algebraic Ingredients of FFT (1928 words)
+[write] 11/14 NTT-Friendly Primes and Exact Modular Convolution (2370 words)
+[write] 12/14 The Index-Sum Signature (i + j = k): Counting and Generating Functions (2004 words)
+[write] 13/14 The Index-Difference Signature (i - j = k): Reversal and String Matching (1851 words)
+[write] 14/14 Self-Referencing Convolutions: Divide-and-Conquer FFT (2158 words)
+[plan] 13 lessons; problems: none
+[discover] L2: 16 nodes; shape: ok
+[discover] L3: 18 nodes; shape: ok
+[discover] L4: 17 nodes; shape: ok
+[discover] L6: 26 nodes; shape: ok
+[discover] L1: 18 nodes; shape: ok
+[discover] L7: 14 nodes; shape: ok
+[discover] L5: 20 nodes; shape: ok
+[discover] L8: 20 nodes; shape: ok
+[discover] L10: 18 nodes; shape: ok
+[discover] L9: 22 nodes; shape: ok
+[discover] L13: 19 nodes; shape: ok
+[discover] L11: 20 nodes; shape: ok
+[discover] L12: 30 nodes; shape: ok
+[narrate] L1 1/18 R1: Why Coefficient Multiplication Is Slow
+[narrate] L5 1/20 R1: Writing Out the $n = 4$ Equations
+[narrate] L3 1/18 R1: Climbing Backward from 1
+[narrate] L6 1/26 R1: Tracing Where the Indices Land
+[narrate] L7 1/14 R1: Sizing Up the FFT and the Output Grid
+[narrate] L2 1/16 R1: Watching Horner's Method on Four Ordinary Points
+[narrate] L4 1/17 R1: Trying the Even–Odd Split on the 4-th Roots of Unity
+[narrate] L1 2/18 R2: Plugging In Concrete Numbers
+[narrate] L8 1/20 R1: Hunting for a 4-Cycle in Small Prime Fields
+[narrate] L6 2/26 R2: Rewriting the Positions in Binary
+[narrate] L5 2/20 O1: Symmetry and Cancellation in the Grid
+[narrate] L7 2/14 R2: Where `f64` Starts Skipping Integers
+[narrate] L2 2/16 O1: Every Point Is an Island
+[narrate] L3 2/18 R2: Climbing to $n = 8$
+[narrate] L1 3/18 O1: Why the Cross-Terms Vanish
+[narrate] L4 2/17 R2: Splitting All the Way Down to Size 1
+[narrate] L6 3/26 O1: The Bits Are Reversed
+[narrate] L3 3/18 O1: Spotting the $z^n = 1$ Pattern
+[narrate] L7 3/14 O1: The Wall at $2^{53}$ — and Why $c_0$ Is Still a Mystery
+[narrate] L1 4/18 C1: Pointwise Addition and Multiplication
+[narrate] L2 3/16 C1: The $\Theta(n^2)$ Wall and Our One Degree of Freedom
+[narrate] L5 3/20 C1: Evaluation as a Matrix, Interpolation as Its Inverse
+[narrate] L2 4/16 I1: Trying Opposite Pairs
+[narrate] L8 2/20 R2: Testing More Primes with a Primitive Root
+[narrate] L1 5/18 I1: The Point-Value Representation—and One Big Question
+[narrate] L4 3/17 O1: The Same Problem at Half the Size
+[narrate] L3 4/18 C1: The $n$-th Roots of Unity
+[narrate] L7 4/14 C1: Mechanism 1: Output Representability
+[narrate] L6 4/26 C1: The Bit-Reversal Formula
+[narrate] L3 5/18 I1: Switching to Angles with Euler's Formula
+[narrate] L7 5/14 I1: Looking Inside the Pipeline
+[narrate] L6 5/26 O2: Every Move Is a Clean Two-Way Trade
+[narrate] L5 4/20 C2: Isolating $a_0$ with a Weight Vector
+[narrate] L2 5/16 R2: Testing Opposite Pairs on Our Degree-3 Example
+[narrate] L1 6/18 R3: Testing Degrees 0 and 1
+[narrate] L8 3/20 O1: When a Size-n Cycle Exists
+[narrate] L4 4/17 C1: Naming the DFT and Its Recursive Split
+[narrate] L7 6/14 R3: Checking the Largest Value in the Frequency Domain
+[narrate] L6 6/26 C2: Involution and the In-Place Swap Rule
+[narrate] L2 6/16 R3: Trying a Longer Polynomial (n = 6)
+[narrate] L1 7/18 R4: Testing Degree 2 with Two Points and Three Points
+[narrate] L3 6/18 R3: Rewriting the Points in Angle Form
+[narrate] L5 5/20 I1: Copying the Trick for the Other Columns
+[narrate] L4 5/17 O2: Two Outputs from One Multiplication
+[narrate] L1 8/18 O2: One More Point Than the Degree
+[narrate] L8 4/20 C1: Primitive Roots of Unity and the Exact Condition on p
+[narrate] L7 7/14 R4: How an Error in $C(1)$ Reaches $c_0$
+[narrate] L2 7/16 O2: Two Shared Halves Behind Every Opposite Pair
+[narrate] L3 7/18 O2: Evenly Spaced Around the Unit Circle
+[narrate] L5 6/20 R2: Testing the Conjugate Weights on Column 1
+[narrate] L6 7/26 R3: Comparing rev[i] with rev[i >> 1] for n = 8
+[narrate] L4 6/17 C2: The Combine Equations and the Recursive Cooley-Tukey FFT
+[narrate] L7 8/14 O2: Why a Huge Bin Corrupts a Tiny Term
+[narrate] L8 5/20 I1: What Else Does Forward FFT Need Without a Circle?
+[narrate] L1 9/18 C2: Uniqueness of Point-Value Form
+[narrate] L3 8/18 C2: The Principal n-th Root of Unity
+[narrate] L2 8/16 C2: The Even–Odd Split Identities
+[narrate] L4 7/17 I1: Checking How Fast It Runs
+[narrate] L1 10/18 I2: How Many Points Does the Product Need?
+[narrate] L7 9/14 C2: Mechanism 2: DC-Bin Error Leakage
+[narrate] L6 8/26 O3: Why `rev[i >> 1]` Almost Gives Us `rev[i]`
+[narrate] L3 9/18 O3: Wrapping Around the Circle
+[narrate] L2 9/16 C3: Halving the Problem Plus an $O(n)$ Combine Step
+[narrate] L4 8/17 R3: Counting Work Level by Level
+[narrate] L3 10/18 C3: Powers Wrap Around Modulo $n$
+[narrate] L7 10/14 I2: Testing Both Errors Side by Side
+[narrate] L6 9/26 C3: The $O(n)$ Bit-Reversal Recurrence
+[narrate] L1 11/18 R5: Testing How Many Points a Product Needs
+[narrate] L8 6/20 R3: Testing the Negation Property and Factoring $\omega^n - 1$
+[narrate] L2 10/16 I2: Can We Repeat the Split?
+[narrate] L4 9/17 O3: Flat Work on Every Level
+[narrate] L3 11/18 I2: Inspecting small levels in index notation
+[narrate] L5 7/20 R3: Testing Columns 2 and 3, Then Stacking the Weights
+[narrate] L1 12/18 O3: Why $d + 1$ Points Are Not Enough for the Product
+[narrate] L6 10/26 I2: Walking Bottom-Up Without Recursion
+[narrate] L8 7/20 O2: Where the Zero Has to Land
+[narrate] L3 12/18 R4: Matching Opposite Pairs by Index
+[narrate] L7 11/14 R5: Testing Concrete (n, M) Pairs Around 2^53
+[narrate] L2 11/16 R4: Trying Level 1 on Our $n = 4$ Example
+[narrate] L5 8/20 O2: The Conjugate Matrix Inverts $V_4$
+[narrate] L1 13/18 C3: The Exact Number of Shared Points
+[narrate] L4 10/17 C3: Proving the O(n log n) Runtime
+[narrate] L3 13/18 O4: Halfway Around Means Opposite
+[narrate] L8 8/20 C2: Proving the Negation Property in Any Field
+[narrate] L4 11/17 I2: Plugging FFT into Polynomial Multiplication
+[narrate] L7 12/14 R6: Leaving Room for Many Butterfly Passes
+[narrate] L2 12/16 R5: Testing Other Real Point Sets
+[narrate] L3 14/18 C4: The Negation Property
+[narrate] L5 9/20 C3: Reducing the Inverse to a Geometric Sum
+[narrate] L1 14/18 I3: Building Switch Polynomials for Existence
+[narrate] L6 11/26 R4: Tracing Bottom-Up Combines on n = 4
+[narrate] L4 12/17 R4: Multiplying a Degree-2 and Degree-3 Polynomial
+[narrate] L2 13/16 O3: Squaring Pushes Every Real Point to the Positive Side
+[narrate] L8 9/20 R4: Squaring Roots Down the Recursion
+[narrate] L5 10/20 I2: Beyond Opposite Pairs
+[narrate] L7 13/14 O3: Both Barriers Track the Same Product: n·M²
+[narrate] L3 15/18 R5: Squaring the roots down from 8 to 1
+[narrate] L1 15/18 R6: Building Three Switch Polynomials by Hand
+[narrate] L6 12/26 O4: Each Combine Step Pairs Two Disjoint Slots
+[narrate] L2 14/16 C4: At Most One Level on the Real Line
+[narrate] L5 11/20 R4: Testing an Odd Size: $n = 3$
+[narrate] L3 16/18 O5: What Squaring Does to the Subscript and the Circle
+[narrate] L8 10/20 O3: What Squaring Really Did
+[narrate] L4 13/17 R5: Trying $n = 4$ Roots of Unity
+[narrate] L7 14/14 C3: The Exact Ceiling on $n$ and $M$
+[narrate] L1 16/18 O4: Why the Switch Recipe Always Works
+[narrate] L2 15/16 C5: Why One Level Only Cuts the Work in Half
+[narrate] L5 12/20 R5: Testing edge cases with n = 6
+[narrate] L6 13/26 C4: The Three-Loop In-Place Butterfly Pass
+[narrate] L4 14/17 O5: Why the High Terms Wrap Around
+[narrate] L3 17/18 C5: The Halving Lemma
+[narrate] L9 1/22 R1: Testing Both Primes for Powers of Two
+[narrate] L2 16/16 I3: Stepping Off the Real Line
+[narrate] L8 11/20 C3: Proving the Halving Lemma in Any Field
+[narrate] L5 13/20 O3: Why Every Off-Diagonal Sum Collapses to Zero
+[narrate] L6 14/26 I3: A Tempting Shortcut for Twiddle Factors
+[narrate] L1 17/18 C4: Lagrange Interpolation and Losslessness
+[narrate] L4 15/17 C5: Wrap-Around and Cyclic Convolution
+[narrate] L3 18/18 C6: Keeping the Parity Split Alive All the Way Down
+[narrate] L9 2/22 O1: How Many Times Can We Halve?
+[narrate] L10 1/18 R1: Counting Pairs by Hand
+[narrate] L1 18/18 I4: The Evaluate–Multiply–Interpolate Blueprint
+[narrate] L5 14/20 C4: Proving $V_n \overline{V_n} = n I_n$ for Every $n$
+[narrate] L4 16/17 O4: Why We Pad Up to $n = 8$
+[narrate] L6 15/26 R5: Testing Chained Multiplications on Real Numbers
+[narrate] L9 3/22 C1: NTT-Friendly Primes and the Size Ceiling
+[narrate] L11 1/20 R1: Trying Subset-Sum Counting by Hand and with Polynomials
+[narrate] L12 1/30 R1: Testing Matches with Arithmetic
+[narrate] L6 16/26 O5: Why Chained Multiplications Drift
+[narrate] L8 12/20 R5: Testing Matrix Inversion in $\mathbb{Z}_{17}$ and $\mathbb{Z}_5$
+[narrate] L5 15/20 C5: The Closed-Form Inverse and Coefficient Formula
+[narrate] L10 2/18 R2: Counting by Frequency Instead of by Copy
+[narrate] L4 17/17 C4: The Zero-Padding Rule
+[narrate] L11 2/20 O1: Why Multiplying (1 + x^w) Counts Every Subset
+[narrate] L12 2/30 O1: Why Squaring Stops Cancellation
+[narrate] L6 17/26 C5: Direct Trig Instead of Chaining
+[narrate] L5 16/20 I3: Could Interpolation Just Be Another FFT?
+[narrate] L8 13/20 O4: Why the Inverse Matrix Works Without Conjugation
+[narrate] L10 3/18 O1: The Polynomial Multiplication Pattern
+[narrate] L13 1/19 R1: Tracing a Small Example and Seeing Why Naive Ideas Fail
+[narrate] L9 4/22 R2: Testing Overflow Limits and Modular Twiddles
+[narrate] L12 3/30 C1: Exact Matching as a Squared-Error Sum
+[narrate] L11 3/20 C1: Writing Subset-Sum Counting as a Polynomial Product
+[narrate] L5 17/20 R6: Testing the Reversed Roots on $n = 4$ and $n = 8$
+[narrate] L6 18/26 I4: How Many Roots Do We Really Need?
+[narrate] L8 14/20 C5: Dividing by $n$ in Any Field
+[narrate] L9 5/22 O2: Exact 64-Bit Arithmetic and Zero-Drift Roots
+[narrate] L10 4/18 C1: The Index-Sum Convolution Formula
+[narrate] L12 4/30 I1: Turning Wildcards into an Off Switch
+[narrate] L11 4/20 I1: The First Instinct: Multiply One by One
+[narrate] L13 2/19 R2: Mapping Dependencies in a Source-Target Grid
+[narrate] L5 18/20 R7: Tracing the Reversed FFT on $n = 4$
+[narrate] L6 19/26 R6: Listing Every Twiddle Factor for n = 8
+[narrate] L10 5/18 I1: Turning Frequency Arrays into Polynomials
+[narrate] L9 6/22 C2: Nested Modular Roots and Exact 64-Bit Butterflies
+[narrate] L12 5/30 R2: Testing the Weighted Score on "caabb" and "a?b"
+[narrate] L13 3/19 O1: The Upper Triangle and the Column-to-Row Lock
+[narrate] L8 15/20 C4: Proving Inverse Primitivity and Orthogonality in Any Field
+[narrate] L5 19/20 O4: Why Flipping the Direction Preserves the Recursion
+[narrate] L11 5/20 R2: Tracing the One-by-One Loop on Weight-1 Items
+[narrate] L6 20/26 O6: Every Smaller Stage Picks Even-Indexed Roots
+[narrate] L9 7/22 I1: Plugging Modular Math into the Iterative FFT
+[narrate] L10 6/18 R3: Testing the Polynomial Encoding on Our Small Example
+[narrate] L8 16/20 I3: From the Field Checklist Back to $\mathbb{Z}_p$
+[narrate] L13 4/19 C1: The Exact Dependency Rule
+[narrate] L12 6/30 O2: Why the Wildcard Score Works
+[narrate] L11 6/20 O2: Why the Growing Accumulator Drags Us Down
+[narrate] L5 20/20 C6: Inverse FFT in $O(n \log n)$ Time
+[narrate] L10 7/18 R4: Packing Half a Million Pairs Into the Same Small Range
+[narrate] L6 21/26 C6: Only $n/2$ Trig Calls and $n - 1$ Table Entries
+[narrate] L13 5/19 I1: Splitting in Half to Carve Out an Offline Block
+[narrate] L12 7/30 C2: The Exact Wildcard Mismatch Score
+[narrate] L9 8/22 R3: Hand-Tracing a Full NTT Multiplication Modulo 17
+[narrate] L11 7/20 C2: Why One-by-One FFT Loses to Knapsack DP
+[narrate] L12 8/30 I2: Untangling $T$ and $P$ by Expanding
+[narrate] L6 22/26 I5: Packing All Roots into One Flat Array
+[narrate] L9 9/22 O3: Same Butterfly Machine, Exact Integer Output
+[narrate] L8 17/20 R6: Testing $n^{-1}$ and Running the Full $\mathbb{Z}_{17}$ Round Trip
+[narrate] L10 8/18 O2: Why the Polynomials Stayed Small
+[narrate] L11 8/20 I2: Grouping Multiplications Into a Balanced Tree
+[narrate] L8 18/20 O5: The Inverse of n Comes for Free
+[narrate] L13 6/19 R3: Testing the Midpoint Split on $N = 3$ and $N = 7$
+[narrate] L9 10/22 C3: The Complete Iterative NTT Recipe
+[narrate] L10 9/18 C2: The Ordinary Generating Function Translation
+[narrate] L12 9/30 R3: Expanding the Mismatch Sum on Our Example
+[narrate] L6 23/26 R7: Tracing the Roots Table for n = 8 and n = 16
+[narrate] L11 9/20 R3: Testing Divide-and-Conquer on Equal Weights
+[narrate] L13 7/19 R4: Testing Shifted and Odd-Length Sub-Intervals
+[narrate] L9 11/22 I2: Sidestepping the Modulus
+[narrate] L10 10/18 I2: Shifting Negative Values Upward
+[narrate] L6 24/26 O7: Every Lower Slot Copies Double Its Index
+[narrate] L12 10/30 O3: Two Sliding Windows and One Constant
+[narrate] L8 19/20 C6: The Exact Prime Condition and the $\mathbb{Z}_{17}$ Setup
+[narrate] L11 10/20 R4: Testing Divide-and-Conquer on Skewed Weights
+[narrate] L10 11/18 R5: Trying the Shift on Negative Numbers
+[narrate] L13 8/19 O3: Why the Cross-Sum Always Lands at C[j - l - 1]
+[narrate] L12 11/30 C3: The Cross-Correlation Form of the Mismatch Score
+[narrate] L9 12/22 R4: Measuring the Unreduced Product
+[narrate] L8 20/20 I2: Replacing Complex Conjugation with the Inverse Root
+[narrate] L10 12/18 O3: Why the Shift Doubles in the Product
+[narrate] L11 11/20 O4: Why Depth Multiplies Every Degree
+[narrate] L6 25/26 C7: The Drift-Free Roots Table and Complete Iterative FFT
+[narrate] L12 12/30 I3: Turning a Difference into a Sum
+[narrate] L9 13/22 O4: One Problem Behind Both Failures
+[narrate] L13 9/19 O2: Three Disjoint Pieces of the Triangle
+[narrate] L11 12/20 C4: The Depth Formula for Any Merge Tree
+[narrate] L6 26/26 I1: Why We Thought to Reuse Smaller Bit-Reversals
+[narrate] L10 13/18 C3: The Offset Rule for Negative Values
+[narrate] L9 14/22 C4: Pinning Down the 78-Bit Gap and Our Two Routes
+[narrate] L12 13/30 R4: Testing the Backwards Relabeling
+[narrate] L11 13/20 I3: Merging the Smallest Degrees First
+[narrate] L13 10/19 C2: Pinning Down the Cross-Block Convolution
+[narrate] L9 15/22 I3: Splitting Each Coefficient in Half
+[narrate] L10 14/18 I3: Start with What We Already Have: Squaring A(x)
+[narrate] L12 14/30 O4: Differences Turn Into Sums
+[narrate] L13 11/19 I2: Left, Push, Right: An In-Order Recursion
+[narrate] L11 14/20 R5: Tracing the Min-Heap on {1, 1, 2, 4}
+[narrate] L10 15/18 R6: Testing $A(x)^2$ on $S_1 = \{1, 2, 2, 4\}$
+[narrate] L12 15/30 C4: The Reversal Trick
+[narrate] L13 12/19 R5: Tracing `solve(0, 3)` Step by Step
+[narrate] L9 16/22 R5: Testing the Base-$2^{15}$ Split
+[narrate] L11 15/20 R6: Testing the Min-Heap on Skewed Weights
+[narrate] L12 16/30 I4: Plugging Reversal into the Mismatch Score
+[narrate] L10 16/18 R7: Testing a Value Repeated Three Times
+[narrate] L9 17/22 O5: Halving the Bits Clears the 53-Bit Wall
+[narrate] L13 13/19 R6: Testing Squaring at the Base Case
+[narrate] L11 16/20 R7: Testing the Tall-Tree Worry
+[narrate] L12 17/30 R5: Running the Two Convolutions by Hand
+[narrate] L10 17/18 O4: What Is Inside $A(x)^2$
+[narrate] L9 18/22 C5: Strategy 1: Base-$2^{15}$ Coefficient Splitting (Split-FFT)
+[narrate] L13 14/19 O4: Everything to the Left Is Already Done
+[narrate] L11 17/20 O5: Why the Min-Heap Always Beats the Balanced Tree
+[narrate] L10 18/18 C4: The Exact Formula for Unordered Distinct Pairs
+[narrate] L12 18/30 O5: Full Overlaps in the Middle, Edges Outside
+[narrate] L12 19/30 C5: Wildcard Matching in $O(n \log n)$ Time
+[narrate] L9 19/22 I4: Idea: Widening the Modulus with Multiple NTT Primes
+[narrate] L13 15/19 C3: The Exact Contract of CDQ Divide-and-Conquer FFT
+[narrate] L11 18/20 C5: Proving the $O(N \log^2 N)$ Bound for the Min-Heap Schedule
+[narrate] L13 16/19 I3: Measuring the Cost Level by Level
+[narrate] L12 20/30 I5: Wildcards in the Text Too
+[narrate] L9 20/22 R6: Testing Three Primes and Mixed-Radix Reconstruction
+[narrate] L11 19/20 O3: Every Level Sums to at Most N
+[narrate] L13 17/19 R7: Tallying the Work Level by Level
+[narrate] L11 20/20 C3: Proving the Divide-and-Conquer Time Bound
+[narrate] L9 21/22 O6: No Wrap-Around and No Big Integers
+[narrate] L13 18/19 O5: A Shrinking Staircase of Work
+[narrate] L12 21/30 R6: Testing Wildcards in the Text
+[narrate] L9 22/22 C6: Strategy 2: Three-Prime NTT + CRT (Garner's Algorithm)
+[narrate] L13 19/19 C4: The Exact Runtime and the Three Signatures
+[narrate] L12 22/30 O6: Two Things the Symmetric Score Changes
+[narrate] L12 23/30 C6: Wildcards in Both Strings via Three Convolutions
+[narrate] L12 24/30 I6: Two Practical Questions Before Coding
+[narrate] L12 25/30 R7: Testing Point-Value Merging at $x = 1$ and $x = -1$
+[narrate] L12 26/30 O7: Linearity Lets Us Combine Before Inverting
+[narrate] L12 27/30 C7: Sharing One Inverse Transform
+[narrate] L12 28/30 R8: Testing Huge Codes and Small Moduli
+[narrate] L12 29/30 O8: Two Ways Large Sums Break — and Why Scrambling Saves NTT
+[narrate] L12 30/30 C8: Choosing Arithmetic Safely for Large Alphabets
+[view] /Users/anirudhsingh/Desktop/Projects/Metis/temp/journey_lab/concept/fft_ai/index.html

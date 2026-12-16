@@ -1,0 +1,14 @@
+{
+ "chosen": "The History of the Rightmost Edge",
+ "why": "It starts from the problem's fundamental causality—deletions only look one step left—which immediately forces both left-to-right processing and the exact state we must keep: the chronological schedule of which block sits at the rightmost edge of the prefix over time. From that single physical definition, every piece of the algorithm becomes unavoidable: the stack must strictly decrease in lifetime from bottom to top because an older block only becomes rightmost after newer ones vanish, overshadowed blocks are popped because they can never be the right edge again, y < l_top holds automatically whenever a same-color partner is exposed, adding l_top - y paused-erosion seconds is exact, and the prefix's total strength is simply when the final rightmost survivor dies at the bottom of the stack.",
+ "others": [
+  {
+   "name": "Following One Block's Quest Leftward",
+   "weakness": "Framing the stack as an 'obstacle staircase' requires extra justification for why hidden same-color allies further left can be safely forgotten, whereas viewing the stack as the prefix's right-edge schedule over time makes it immediately obvious that nothing else inside the prefix can ever be touched."
+  },
+  {
+   "name": "Elimination Tournament of Peak Lifetimes",
+   "weakness": "It begins by treating the x + z - y merge rule as an abstract, almost symmetric algebraic reduction on pre-existing lifetimes, which obscures the strict left-to-right causality that actually makes lifetimes well-defined and makes the point of view harder to discover naturally."
+  }
+ ]
+}

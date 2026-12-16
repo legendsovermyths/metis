@@ -1,0 +1,132 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Shrink the hat to $3$ slips $\\{1, 2, 3\\}$ and draw $2$ slips without replacement. There are $3 \\times 2 = 6$ equally likely ordered sequences:\n\n$$(1,2),\\ (1,3),\\ (2,1),\\ (2,3),\\ (3,1),\\ (3,2).$$\n\nCount the outcomes for $Y_1$ (first draw) and $Y_2$ (second draw):\n- $Y_1 = 1$: $(1,2), (1,3) \\implies P(Y_1 = 1) = 2/6 = 1/3$.\n- $Y_1 = 2$: $(2,1), (2,3) \\implies P(Y_1 = 2) = 2/6 = 1/3$.\n- $Y_1 = 3$: $(3,1), (3,2) \\implies P(Y_1 = 3) = 2/6 = 1/3$.\n\nNow check $Y_2$:\n- $Y_2 = 1$: $(2,1), (3,1) \\implies P(Y_2 = 1) = 2/6 = 1/3$.\n- $Y_2 = 2$: $(1,2), (3,2) \\implies P(Y_2 = 2) = 2/6 = 1/3$.\n- $Y_2 = 3$: $(1,3), (2,3) \\implies P(Y_2 = 3) = 2/6 = 1/3$.\n\nNotice the twist: if we *knew* $Y_1 = 3$, then $Y_2$ could never be $3$; yet across all $6$ sequences before seeing any draw, $Y_2 = 3$ still has probability $2/6 = 1/3$, identical to $Y_1$.",
+   "why": "With $100$ slips and $5$ draws there are billions of sequences, so scaling down to $3$ slips and $2$ draws lets us list every sequence and compute the exact PMFs of the first and last draws."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Try a slightly larger hat with $4$ slips $\\{1, 2, 3, 4\\}$ and draw $3$ slips without replacement. There are $4 \\times 3 \\times 2 = 24$ equally likely sequences.\n\n- **First draw $Y_1$:** Fixing $Y_1 = 4$ leaves $3 \\times 2 = 6$ ways to pick $(Y_2, Y_3)$ from $\\{1, 2, 3\\}$, so $P(Y_1 = 4) = 6/24 = 1/4$. The exact same count gives $P(Y_1 = k) = 6/24 = 1/4$ for each $k \\in \\{1, 2, 3, 4\\}$.\n- **Last draw $Y_3$:** Fixing $Y_3 = 4$ gives the $6$ sequences $(1,2,4), (1,3,4), (2,1,4), (2,3,4), (3,1,4), (3,2,4)$, so $P(Y_3 = 4) = 6/24 = 1/4$. Similarly, each $k \\in \\{1, 2, 3, 4\\}$ lands in slot $3$ in $6$ sequences, so $P(Y_3 = k) = 1/4$.\n- **Middle draw $Y_2$:** Fixing $Y_2 = 4$ leaves $3$ choices for $Y_1$ and $2$ remaining choices for $Y_3$, giving $3 \\times 2 = 6$ sequences, so $P(Y_2 = k) = 6/24 = 1/4$ for every $k \\in \\{1, 2, 3, 4\\}$.",
+   "why": "Testing a second small case with $3$ draws checks whether the equal PMFs in the $3$-slip hat still hold when there are more draws and middle positions."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1",
+    "R2"
+   ],
+   "see": "For the first draw $Y_1$, every number in the hat has the exact same probability: $1/3$ when there are $3$ slips, and $1/4$ when there are $4$ slips.",
+   "why": "Before we draw, every slip is physically identical, so if one number had a higher chance of being picked first, another number would have to have a lower chance for no reason at all."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "Picking one number uniformly at random from a finite, nonempty set of numbers $C$ defines the **Discrete Uniform** distribution, written $X \\sim \\text{DUnif}(C)$. Because all $|C|$ outcomes are equally likely and a valid PMF sums to $1$, its PMF is $P(X = x) = 1/|C|$ for $x \\in C$ (and $0$ otherwise), and for any subset $A \\subseteq C$,\n$$P(X \\in A) = \\sum_{x \\in A} \\frac{1}{|C|} = \\frac{|A|}{|C|}.$$\nFor the $100$-slip hat, the first draw satisfies $Y_1 \\sim \\text{DUnif}(\\{1, 2, \\dots, 100\\})$ with $P(Y_1 = k) = 1/100$ for $k = 1, \\dots, 100$."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R1",
+    "R2"
+   ],
+   "see": "Even though draws without replacement depend on each other, every later draw ($Y_2$ in the $3$-slip hat, and both $Y_2$ and $Y_3$ in the $4$-slip hat) has the exact same uniform probabilities as $Y_1$: $1/3$ per slip in the $3$-slip hat and $1/4$ per slip in the $4$-slip hat.",
+   "why": "Before seeing any draws, no number prefers landing in the first slot over the last slot, because if one number were less likely to appear last then some other number would have to be favored to take its place, breaking the symmetry among all the slips."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "Yes, before seeing any of the draws, $Y_5$ has the exact same PMF as $Y_1$. Formally, there are $100 \\times 99 \\times 98 \\times 97 \\times 96$ equally likely $5$-slip sequences without replacement. For any fixed position $j \\in \\{1, 2, 3, 4, 5\\}$ and any fixed number $k \\in \\{1, \\dots, 100\\}$, placing $k$ in position $j$ leaves $99 \\times 98 \\times 97 \\times 96$ ways to fill the other $4$ positions, so\n$$P(Y_j = k) = \\frac{99 \\times 98 \\times 97 \\times 96}{100 \\times 99 \\times 98 \\times 97 \\times 96} = \\frac{1}{100}.$$\nThus, unconditionally, $Y_j \\sim \\text{DUnif}(\\{1, 2, \\dots, 100\\})$ for every $j = 1, \\dots, 5$. Intuitively, we can imagine $5$ people reaching into the hat *simultaneously* and taking one slip each: their slips are dependent, yet individually each person holds a uniformly random slip."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C2"
+   ],
+   "we can": "Now that we know every single draw $Y_j$ has the same probability $1/100$ of being slip $100$, let's go back to our small $3$-slip and $4$-slip hats and count how many sequences contain the highest-numbered slip—both without replacement and with replacement—to see how the draw probabilities combine and how the two sampling methods compare."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": "I1",
+   "work": "In the $3$-slip hat $\\{1, 2, 3\\}$ with $2$ draws, find the probability of drawing slip $3$:\n\n**Without replacement ($6$ sequences):**\n- $\\{Y_1 = 3\\}$: $(3,1), (3,2)$ — $2$ sequences ($2/6 = 1/3$).\n- $\\{Y_2 = 3\\}$: $(1,3), (2,3)$ — $2$ sequences ($2/6 = 1/3$).\n- There is **no overlap** between these two sets, so $2 + 2 = 4$ sequences contain $3$:\n$$P(Y_1 = 3 \\text{ or } Y_2 = 3) = \\frac{1}{3} + \\frac{1}{3} = \\frac{2}{3} \\approx 0.667.$$\n\n**With replacement ($3^2 = 9$ sequences):**\n$$(1,1),\\ (1,2),\\ (1,3),\\ (2,1),\\ (2,2),\\ (2,3),\\ (3,1),\\ (3,2),\\ (3,3).$$\n- $\\{X_1 = 3\\}$: $(3,1), (3,2), (3,3)$ — $3$ sequences ($1/3$).\n- $\\{X_2 = 3\\}$: $(1,3), (2,3), (3,3)$ — $3$ sequences ($1/3$).\n- Here $(3,3)$ appears in **both** sets! So adding $3 + 3$ overcounts by $1$, leaving $5$ sequences with at least one $3$, i.e., $5/9 \\approx 0.556$.\n- Counting the complement (sequences with *no* $3$) is cleaner: $(1,1), (1,2), (2,1), (2,2)$ gives $2^2 = 4$ sequences, so\n$$P(X_1 = 3 \\text{ or } X_2 = 3) = 1 - \\frac{4}{9} = 1 - \\left(\\frac{2}{3}\\right)^2 = \\frac{5}{9} \\approx 0.556.$$",
+   "why": "Comparing the two sampling rules side by side on the $3$-slip hat makes the exact sequences containing $3$ (and any overlaps) completely visible."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": "I1",
+   "work": "In the $4$-slip hat $\\{1, 2, 3, 4\\}$ with $3$ draws, find the probability of drawing slip $4$:\n\n**Without replacement ($24$ sequences):**\n- $\\{Y_1 = 4\\}$: $6$ sequences ($6/24 = 1/4$).\n- $\\{Y_2 = 4\\}$: $6$ sequences ($6/24 = 1/4$).\n- $\\{Y_3 = 4\\}$: $6$ sequences ($6/24 = 1/4$).\n- Because slip $4$ can appear in at most one position, these three groups of $6$ are completely separate, giving $6 + 6 + 6 = 18$ sequences:\n$$P(Y_j = 4 \\text{ for some } j) = \\frac{1}{4} + \\frac{1}{4} + \\frac{1}{4} = \\frac{3}{4} = 0.75.$$\n\n**With replacement ($4^3 = 64$ sequences):**\n- Now slip $4$ can repeat—sequences like $(4,4,1)$ or $(4,4,4)$ belong to two or all three of $\\{X_1 = 4\\}, \\{X_2 = 4\\}, \\{X_3 = 4\\}$—so simply adding $1/4 + 1/4 + 1/4$ overcounts.\n- Instead, count the complement (sequences with *no* $4$): each of the $3$ draws chooses from $\\{1, 2, 3\\}$, giving $3^3 = 27$ sequences:\n$$P(X_j = 4 \\text{ for at least one } j) = 1 - \\frac{27}{64} = 1 - \\left(\\frac{3}{4}\\right)^3 = \\frac{37}{64} \\approx 0.578.$$",
+   "why": "Testing $3$ draws from $4$ slips confirms how the overlap issue grows with more draws under replacement while the without-replacement events stay completely disjoint."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R3",
+    "R4"
+   ],
+   "see": "Without replacement, the events that the target slip appears on draw $1$, draw $2$, and so on never overlap, so the probability of drawing it is simply the sum of the individual draw probabilities ($1/3 + 1/3 = 2/3$ in the $3$-slip hat and $1/4 + 1/4 + 1/4 = 3/4$ in the $4$-slip hat).",
+   "why": "Once a slip is pulled out of the hat it cannot be drawn again, so if two of these events could happen together the exact same slip would have to appear in two different positions at once."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "For $5$ draws without replacement from $100$ slips, the events $\\{Y_1 = 100\\}, \\{Y_2 = 100\\}, \\dots, \\{Y_5 = 100\\}$ are pairwise disjoint. Using $P(Y_j = 100) = 1/100$ for each $j$, additivity of probability gives\n$$P(Y_j = 100 \\text{ for some } j \\in \\{1, \\dots, 5\\}) = \\sum_{j=1}^{5} P(Y_j = 100) = \\frac{5}{100} = 0.05.$$\n(As a sanity check, the number of $100$-slips drawn follows $\\text{HGeom}(1, 99, 5)$, which also gives $\\binom{1}{1}\\binom{99}{4}/\\binom{100}{5} = 5/100$; equivalently, picking $5$ of $100$ blank slips and randomly writing $1, \\dots, 100$ afterward gives a $5/100$ chance that $100$ lands on a chosen slip.)"
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "from": [
+    "R3",
+    "R4"
+   ],
+   "see": "With replacement, the events that the target slip appears on different draws overlap (such as $(3,3)$ in the $3$-slip hat and $(4,4,1)$ or $(4,4,4)$ in the $4$-slip hat), whereas counting the complement—sequences that avoid the target slip on every draw—immediately gives $1 - (2/3)^2 = 5/9$ and $1 - (3/4)^3 = 37/64$.",
+   "why": "Avoiding the target slip on every draw simply leaves the remaining slips as choices at every step, whereas if we tried to add the individual draw probabilities directly we would overcount every sequence where the target slip repeats."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O4"
+   ],
+   "so": "Let $X_1, \\dots, X_5$ be the $5$ draws with replacement from $\\{1, \\dots, 100\\}$. There are $100^5$ equally likely sequences, and $99^5$ sequences avoid $100$ on every draw (choosing from $\\{1, \\dots, 99\\}$ at each step). Taking complements gives\n$$P(X_j = 100 \\text{ for at least one } j) = 1 - P(X_1 \\neq 100, \\dots, X_5 \\neq 100) = 1 - \\left(\\frac{99}{100}\\right)^5 \\approx 0.04901.$$\n(Equivalently, the number of times $100$ is drawn follows $B \\sim \\text{Bin}(5, 1/100)$, so $P(B \\ge 1) = 1 - P(B = 0) = 1 - (99/100)^5$.)"
+  },
+  {
+   "id": "O5",
+   "kind": "observation",
+   "from": [
+    "R3",
+    "R4"
+   ],
+   "see": "In both small hats, drawing the target slip is strictly more likely without replacement than with replacement ($2/3 \\approx 0.667 > 5/9 \\approx 0.556$ for $3$ slips, and $3/4 = 0.75 > 37/64 \\approx 0.578$ for $4$ slips).",
+   "why": "Drawing without replacement guarantees every draw checks a fresh slip, whereas if putting slips back ever gave a higher chance of finding the target, wasting draws on slips you already saw would somehow help your search."
+  },
+  {
+   "id": "C5",
+   "kind": "conclusion",
+   "from": [
+    "O5"
+   ],
+   "so": "In the $100$-slip hat, the probability of drawing $100$ without replacement strictly exceeds the probability of drawing $100$ at least once with replacement:\n$$0.05 = \\frac{5}{100} > 1 - \\left(\\frac{99}{100}\\right)^5 \\approx 0.04901.$$\nExpanding $(1 - 0.01)^5 = 1 - 5(0.01) + 10(0.01)^2 - 10(0.01)^3 + 5(0.01)^4 - (0.01)^5 \\approx 0.95099 > 0.95$ confirms the strict inequality. The two probabilities are very close (differing by only about $0.001$) because when taking just $5$ draws from $100$ slips with replacement, drawing the same slip more than once is uncommon, so only a small amount of probability is lost to overlap."
+  }
+ ],
+ "prompt": "L5",
+ "shape_problems": []
+}

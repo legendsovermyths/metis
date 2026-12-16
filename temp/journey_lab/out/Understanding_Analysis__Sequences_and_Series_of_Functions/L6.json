@@ -1,0 +1,183 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Try applying our usual uniform-convergence tool, the Weierstrass M-Test (Corollary 6.4.5), to $g(x) = \\sum_{n=1}^{\\infty} \\frac{(-1)^n x^n}{n}$ on $[0, 1]$.\n\nFor each $n$, the largest value of $\\left|\\frac{(-1)^n x^n}{n}\\right|$ on $[0, 1]$ occurs at $x = 1$, giving $M_n = \\frac{1}{n}$.\n\nPartial sums of $\\sum M_n$: $1,\\; 1.5,\\; 1.8333,\\; 2.0833,\\; \\dots$ — this is the harmonic series, which diverges, so the M-Test fails.\n\nEven on a single tail from $k = 10$ to $k = 20$ at $x = 1$:\n- With absolute values: $\\frac{1}{10} + \\frac{1}{11} + \\dots + \\frac{1}{20} \\approx 0.7688$.\n- Keeping the signs: $\\frac{1}{10} - \\frac{1}{11} + \\frac{1}{12} - \\dots + \\frac{1}{20} \\approx 0.0769$.",
+   "why": "The Weierstrass M-Test is what proved uniform convergence on $[-c, c]$ for $c < 1$, so the first instinct is to see why it breaks down when we include the endpoint $x = 1$."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Instead of taking absolute values term by term, compute the actual signed Cauchy tail $T_{3,8}(x) = \\sum_{k=4}^{8} \\frac{(-1)^k x^k}{k} = \\frac{x^4}{4} - \\frac{x^5}{5} + \\frac{x^6}{6} - \\frac{x^7}{7} + \\frac{x^8}{8}$ at several points $x \\in [0, 1]$:\n\n- At $x = 1$: $0.25 - 0.20 + 0.1667 - 0.1429 + 0.125 = 0.1988$.\n- At $x = 0.9$: $0.1640 - 0.1181 + 0.0886 - 0.0683 + 0.0538 = 0.1200$.\n- At $x = 0.5$: $0.0156 - 0.0063 + 0.0026 - 0.0011 + 0.0005 = 0.0114$.\n- At $x = 0.1$: $0.000025 - 0.000002 + 0.00000017 - \\dots \\approx 0.0000232$.",
+   "why": "To check whether uniform convergence on $[0, 1]$ still looks true even without the M-Test, we directly inspect the size of a tail $T_{m,n}(x)$ across $[0, 1]$."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1",
+    "R2"
+   ],
+   "see": "In R1, taking absolute values destroys the alternating cancellation (inflating the $k=10\\dots 20$ tail from $0.0769$ to $0.7688$ and making $\\sum M_n$ diverge). Yet in R2, keeping the signs intact, the tail $T_{3,8}(x)$ is largest at the endpoint $x = 1$ ($0.1988$) and shrinks steadily as $x$ decreases ($0.1200$ at $0.9$, $0.0114$ at $0.5$, $0.0000232$ at $0.1$).",
+   "why": "Multiplying the endpoint terms by the shrinking positive factors $x^4 \\ge x^5 \\ge \\dots \\ge x^8 \\ge 0$ seems to damp the whole tail rather than ruin its cancellation, whereas if it disrupted the cancellation we would see some $x < 1$ produce a larger tail than $x = 1$."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "Because conditional convergence relies on cancellation, the Weierstrass M-Test cannot establish uniform convergence on $[0, R]$. Instead, we should use the Cauchy Criterion for Uniform Convergence of Series (Theorem 6.4.4) directly on the signed tail $\\sum_{k=m+1}^{n} a_k x^k$, seeking a uniform upper bound for $x \\in [0, R]$ in terms of the convergent endpoint series $\\sum a_k R^k$."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1"
+   ],
+   "we can": "Factor each term in the tail as $a_k x^k = (a_k R^k) \\left(\\frac{x}{R}\\right)^k$, separating the endpoint numbers $c_k = a_k R^k$ (whose tails we know are small) from the nonnegative decreasing weights $b_k = \\left(\\frac{x}{R}\\right)^k$ for $x \\in [0, R]$. Let's test on simple numbers whether multiplying a sequence with small partial sums by nonnegative decreasing weights $b_1 \\ge b_2 \\ge \\dots \\ge 0$ can ever blow up the sum."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": [
+    "I1"
+   ],
+   "work": "Test weighted sums $\\sum_{k=1}^{n} c_k b_k$ on toy sequences $c_k$ and weights $b_k \\ge 0$:\n\n1. Take $c = (1, -1)$ and decreasing weights $b = (1, 0.5)$:\n   - Total sum $c_1 + c_2 = 0$, partial sums $s_1 = 1, s_2 = 0$ (max $|s_k|$ is $A = 1$).\n   - Weighted sum: $1(1) + (-1)(0.5) = 0.5$ (not $0$, even though the total sum was $0$!).\n\n2. Take $c = (5, -5)$ and $b = (1, 0.5)$:\n   - Partial sums $s_1 = 5, s_2 = 0$ ($A = 5$).\n   - Weighted sum: $5(1) + (-5)(0.5) = 2.5 \\le 5 \\cdot 1 = A b_1$.\n\n3. Take $c = (1, -2, 2, -1)$, whose partial sums are $s_1 = 1,\\; s_2 = -1,\\; s_3 = 1,\\; s_4 = 0$ (so every $|s_k| \\le A = 1$):\n   - Decreasing $b = (0.9, 0.8, 0.5, 0.2)$: $1(0.9) - 2(0.8) + 2(0.5) - 1(0.2) = 0.1$, and $|0.1| \\le 1 \\cdot 0.9 = 0.9$.\n   - Decreasing $b = (0.9, 0.9, 0.1, 0.1)$: $1(0.9) - 2(0.9) + 2(0.1) - 1(0.1) = -0.8$, and $|-0.8| \\le 0.9$.\n   - Decreasing $b = (0.9, 0, 0, 0)$: $1(0.9) = 0.9$, hitting $A b_1 = 0.9$ exactly.\n   - Non-decreasing $b = (0.9, 0.1, 0.9, 0.1)$: $1(0.9) - 2(0.1) + 2(0.9) - 1(0.1) = 2.4 > 0.9$!",
+   "why": "Before trying to prove a general inequality for $\\sum c_k b_k$, we need to see what actually controls its size—the total sum alone, or all intermediate partial sums—and whether monotonicity of $b_k$ is essential."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R3"
+   ],
+   "see": "Even when the total sum is $0$ (as with $c = (1, -1)$), the weighted sum can be nonzero ($0.5$), so the final sum alone cannot bound $\\sum c_k b_k$. However, whenever the weights are nonnegative and decreasing, the weighted sum never exceeded $A b_1$, where $A$ bounds *all* partial sums $|s_k|$ (giving $2.5 \\le 5$, $0.1 \\le 0.9$, $|-0.8| \\le 0.9$, and hitting $0.9$ for $(0.9, 0, 0, 0)$). When the weights were allowed to go back up ($0.9, 0.1, 0.9, 0.1$), the sum jumped to $2.4$, violating $A b_1 = 0.9$.",
+   "why": "Decreasing weights only shed weight as $k$ increases, so they can keep at most one partial-sum-sized slice of weight $b_1$; if weights can drop and rise again, they can weight positive terms heavily and negative terms lightly over and over."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "We conjecture Abel's Lemma: if $b_1 \\ge b_2 \\ge \\dots \\ge b_n \\ge 0$ and the partial sums $s_k = a_1 + \\dots + a_k$ satisfy $|s_k| \\le A$ for all $k$, then $|a_1 b_1 + \\dots + a_n b_n| \\le A b_1$. To prove this, we need to rewrite $\\sum_{k=1}^{n} a_k b_k$ in terms of the partial sums $s_k$ (which we have a bound $A$ on) rather than the individual terms $a_k$."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C2"
+   ],
+   "we can": "Substitute $a_1 = s_1$ and $a_k = s_k - s_{k-1}$ for $k \\ge 2$ into $a_1 b_1 + \\dots + a_n b_n$, and regroup by each $s_k$ to see what weights end up multiplying the partial sums."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": [
+    "I2"
+   ],
+   "work": "Perform the substitution and regrouping for $n = 3$:\n$$a_1 b_1 + a_2 b_2 + a_3 b_3 = s_1 b_1 + (s_2 - s_1)b_2 + (s_3 - s_2)b_3 = s_1(b_1 - b_2) + s_2(b_2 - b_3) + s_3 b_3.$$\nWe can also write $s_3 b_3 = s_3(b_3 - b_4) + s_3 b_4$ (introducing $b_4$ with $b_3 \\ge b_4 \\ge 0$) to get $s_3 b_4 + \\sum_{k=1}^{3} s_k(b_k - b_{k+1})$.\n\nTest this identity on $c = (1, -2, 2, -1)$ (so $s = (1, -1, 1, 0)$, $A = 1$) with decreasing weights $b = (0.9, 0.8, 0.5, 0.2)$:\n$$s_1(b_1 - b_2) + s_2(b_2 - b_3) + s_3(b_3 - b_4) + s_4 b_4 = 1(0.1) + (-1)(0.3) + 1(0.3) + 0(0.2) = 0.1.$$\nNow apply the triangle inequality to the regrouped form:\n$$|1|(0.1) + |-1|(0.3) + |1|(0.3) + |0|(0.2) \\le 1 \\cdot (0.1 + 0.3 + 0.3 + 0.2) = 1 \\cdot 0.9 = 0.9.$$\nNotice the sum of the weight differences $(0.9 - 0.8) + (0.8 - 0.5) + (0.5 - 0.2) + 0.2 = 0.9$ telescopes to $b_1$!\n\nCompare with the non-decreasing weights $b = (0.9, 0.1, 0.9, 0.1)$:\nThe differences are $0.8,\\; -0.8,\\; 0.8,\\; 0.1$. Taking absolute values gives $|0.8| + |-0.8| + |0.8| + |0.1| = 2.5$, which fails to telescope because $-0.8$ flipped sign.",
+   "why": "Testing the regrouped formula symbolically for $n = 3$ and numerically on our $n = 4$ examples reveals how $|s_k| \\le A$ and monotonicity of $b_k$ interact."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R4"
+   ],
+   "see": "Rewriting $\\sum_{k=1}^{n} a_k b_k$ via $a_k = s_k - s_{k-1}$ transfers the differences onto the weights, producing $s_n b_{n+1} + \\sum_{k=1}^{n} s_k(b_k - b_{k+1})$ (or $s_n b_n + \\sum_{k=1}^{n-1} s_k(b_k - b_{k+1})$). When $b_1 \\ge b_2 \\ge \\dots \\ge 0$, every coefficient $b_k - b_{k+1}$ and $b_{n+1}$ is nonnegative, so after applying the triangle inequality and replacing $|s_k|$ by $A$, the coefficients telescope cleanly back to $b_1$ ($0.1 + 0.3 + 0.3 + 0.2 = 0.9$).",
+   "why": "Nonnegativity of $b_k - b_{k+1}$ ensures $|b_k - b_{k+1}| = b_k - b_{k+1}$ so intermediate $b_k$ terms cancel in pairs; if any difference were negative (like $-0.8$), taking absolute values would reverse its sign and destroy the telescoping."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "**Lemma 6.5.3 (Abel's Lemma)** holds: if $b_1 \\ge b_2 \\ge b_3 \\ge \\dots \\ge 0$ and the partial sums $s_k = a_1 + \\dots + a_k$ satisfy $|s_k| \\le A$ for all $k \\in \\mathbb{N}$, then for every $n \\in \\mathbb{N}$, summation by parts yields\n$$\\left|\\sum_{k=1}^{n} a_k b_k\\right| = \\left|s_n b_{n+1} + \\sum_{k=1}^{n} s_k(b_k - b_{k+1})\\right| \\le A b_{n+1} + \\sum_{k=1}^{n} A(b_k - b_{k+1}) = A b_{n+1} + A(b_1 - b_{n+1}) = A b_1.$$"
+  },
+  {
+   "id": "I3",
+   "kind": "idea",
+   "from": [
+    "C1",
+    "C3"
+   ],
+   "we can": "Apply Abel's Lemma not from $k = 0$, but to a Cauchy tail starting after index $m$: rewrite $\\sum_{k=m+1}^{n} a_k x^k = \\sum_{j=1}^{n-m} (a_{m+j} R^{m+j}) \\left(\\frac{x}{R}\\right)^{m+j}$. The partial sums of the shifted terms $a_{m+j} R^{m+j}$ are just Cauchy tails of the convergent series $\\sum a_k R^k$, so we can make their bound $A$ smaller than $\\frac{\\epsilon}{2}$ uniformly by choosing $m$ large enough."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": [
+    "I3"
+   ],
+   "work": "Test this tail-application of Abel's Lemma with tolerance $\\epsilon = 0.2$ (so target $A = \\frac{\\epsilon}{2} = 0.1$):\n\n1. For $g(x) = \\sum_{n=1}^{\\infty} \\frac{(-1)^n x^n}{n}$ ($R = 1$), start after $m = 10$. The endpoint tail $\\sum_{k=11}^{p} \\frac{(-1)^k}{k}$ has partial sums:\n   - $p = 11$: $-\\frac{1}{11} \\approx -0.0909$\n   - $p = 12$: $-\\frac{1}{11} + \\frac{1}{12} \\approx -0.0076$\n   - $p = 13$: $-\\frac{1}{11} + \\frac{1}{12} - \\frac{1}{13} \\approx -0.0845$\n   Every partial sum for $p > m \\ge 10$ stays below $\\frac{1}{11} \\approx 0.0909 < 0.1 = \\frac{\\epsilon}{2}$.\n   For any $x \\in [0, 1]$, the weights $x^{11} \\ge x^{12} \\ge \\dots \\ge 0$ are decreasing and start at $x^{11} \\le 1$. Abel's Lemma gives\n   $$\\left|\\sum_{k=11}^{n} \\frac{(-1)^k x^k}{k}\\right| \\le 0.1 \\cdot x^{11} \\le 0.1 < 0.2 = \\epsilon.$$\n   At $x = 0.9$, the bound is $0.1 \\cdot 0.9^{11} \\approx 0.0314 < 0.2$; at $x = 1$, it is $0.1 < 0.2$. The same $N = 10$ works for every $x \\in [0, 1]$.\n\n2. For $R = 2$ with $\\sum_{n=1}^{\\infty} \\frac{(-1)^n}{n \\cdot 2^n} x^n$ on $[0, 2]$, the endpoint terms are again $a_k R^k = \\frac{(-1)^k}{k}$, and at $x = 1.5$ the weights are $\\left(\\frac{1.5}{2}\\right)^{10+j} = (0.75)^{10+j}$, giving bound $0.1 \\cdot (0.75)^{11} \\approx 0.0042 < 0.2$. For every $x \\in [0, 2]$, $\\left(\\frac{x}{2}\\right)^{m+1} \\le 1$, so the tail is $\\le 0.1 < 0.2$.",
+   "why": "Walking through concrete tolerances and radii verifies that the threshold $N$ comes solely from the endpoint series and works uniformly for all $x \\in [0, R]$."
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "from": [
+    "R5"
+   ],
+   "see": "Choosing $N$ solely from the Cauchy criterion for the convergent numerical series $\\sum a_k R^k$ so that $\\left|\\sum_{k=m+1}^{p} a_k R^k\\right| < \\frac{\\epsilon}{2}$ for all $p > m \\ge N$ automatically bounds all partial sums of the shifted sequence $\\tilde{a}_j = a_{m+j} R^{m+j}$ by $A = \\frac{\\epsilon}{2}$. For every $x \\in [0, R]$, the weights $\\tilde{b}_j = (x/R)^{m+j}$ are nonnegative, decreasing, and have first term $(x/R)^{m+1} \\le 1$, so Abel's Lemma bounds the tail at $x$ by $\\frac{\\epsilon}{2}(x/R)^{m+1} \\le \\frac{\\epsilon}{2} < \\epsilon$ with $N$ completely independent of $x$.",
+   "why": "Because $N$ depends only on the endpoint series at $x = R$ and $0 \\le x/R \\le 1$ guarantees both monotonicity and $\\tilde{b}_1 \\le 1$, varying $x$ across $[0, R]$ can never increase the upper bound past $\\epsilon/2$."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O4"
+   ],
+   "so": "**Theorem 6.5.4 (Abel's Theorem, positive endpoint)** holds: if $g(x) = \\sum_{n=0}^{\\infty} a_n x^n$ converges at $x = R > 0$, then for every $\\epsilon > 0$ there exists $N \\in \\mathbb{N}$ such that $|\\sum_{k=m+1}^{p} a_k R^k| < \\frac{\\epsilon}{2}$ for all $p > m \\ge N$. Applying Abel's Lemma to $\\tilde{a}_j = a_{m+j} R^{m+j}$ and $\\tilde{b}_j = (x/R)^{m+j}$ yields\n$$\\left|\\sum_{k=m+1}^{n} a_k x^k\\right| \\le \\frac{\\epsilon}{2}\\left(\\frac{x}{R}\\right)^{m+1} \\le \\frac{\\epsilon}{2} < \\epsilon$$\nfor all $n > m \\ge N$ and all $x \\in [0, R]$. By Theorem 6.4.4, the power series converges uniformly on $[0, R]$. In particular, $g(x) = \\sum_{n=1}^{\\infty} \\frac{(-1)^n x^n}{n}$ converges uniformly on $[0, 1]$, and by Theorem 6.4.2, $g$ is continuous at $x = 1$."
+  },
+  {
+   "id": "I4",
+   "kind": "idea",
+   "from": [
+    "C4"
+   ],
+   "we can": "Check how this extends to a negative convergent endpoint $x = -R < 0$ (by substituting $t = -x$) and from there to any compact subset $K$ of the domain of convergence $A$, since a compact set is always trapped between its own minimum and maximum."
+  },
+  {
+   "id": "R6",
+   "kind": "rough",
+   "from": [
+    "I4"
+   ],
+   "work": "1. Negative endpoint example: $h(x) = \\sum_{n=1}^{\\infty} \\frac{x^n}{n}$ converges at $x = -1$. Setting $x = -t$ for $t \\in [0, 1]$ rewrites it as $\\sum_{n=1}^{\\infty} \\frac{(-1)^n t^n}{n}$, which converges at $t = 1 > 0$. By C4 it converges uniformly for $t \\in [0, 1]$, which means $h(x)$ converges uniformly for $x \\in [-1, 0]$.\n\n2. Compact subset example: for $g(x) = \\sum_{n=1}^{\\infty} \\frac{(-1)^n x^n}{n}$ with domain $A = (-1, 1]$, consider $K = [-0.8, 1] \\subseteq A$.\n   - $K$ attains its minimum $x_0 = -0.8 \\in A$ and maximum $x_1 = 1 \\in A$, so $K \\subseteq [-0.8, 0] \\cup [0, 1]$.\n   - The negative-endpoint version gives uniform convergence on $[-0.8, 0]$ (threshold $N_-$) and C4 gives uniform convergence on $[0, 1]$ (threshold $N_+$).\n   - Taking $N = \\max(N_-, N_+)$ gives uniform convergence on $[-0.8, 1] = K$.\n   - If instead $K' = [0.2, 1]$, then $K' \\subseteq [0, 1]$ already sits on one side of $0$, where C4 gives uniform convergence directly.",
+   "why": "Testing a negative endpoint and two compact sets (one straddling $0$, one on a single side of $0$) shows how Abel's Theorem combines to cover any compact subset of $A$."
+  },
+  {
+   "id": "O5",
+   "kind": "observation",
+   "from": [
+    "R6"
+   ],
+   "see": "Substituting $x = -t$ turns convergence of $\\sum a_n x^n$ at any negative point $-R < 0$ into convergence of $\\sum (a_n(-1)^n) t^n$ at $t = R > 0$, immediately giving uniform convergence on $[-R, 0]$. Furthermore, any nonempty compact subset $K \\subseteq A$ contains its minimum $x_0 \\in A$ and maximum $x_1 \\in A$, so $K \\subseteq [x_0, x_1]$, which is covered by $[x_0, 0]$ (if $x_0 < 0$) and/or $[0, x_1]$ (if $x_1 > 0$), on each of which Abel's Theorem guarantees uniform convergence.",
+   "why": "Uniform convergence on two sets merges into uniform convergence on their union by taking the larger threshold $N$, and restricting to a subset $K \\subseteq [x_0, x_1]$ can only make the uniform error smaller."
+  },
+  {
+   "id": "C5",
+   "kind": "conclusion",
+   "from": [
+    "O5"
+   ],
+   "so": "**Theorem 6.5.4 (Abel's Theorem, negative endpoint)** holds: if $\\sum_{n=0}^{\\infty} a_n x^n$ converges at $x = -R < 0$, then applying the positive-endpoint result to $\\sum_{n=0}^{\\infty} (a_n (-1)^n) t^n$ at $t = R$ proves that $\\sum_{n=0}^{\\infty} a_n x^n$ converges uniformly on $[-R, 0]$."
+  },
+  {
+   "id": "C6",
+   "kind": "conclusion",
+   "from": [
+    "O5"
+   ],
+   "so": "**Theorem 6.5.5** holds: if a power series $\\sum_{n=0}^{\\infty} a_n x^n$ converges pointwise on $A \\subseteq \\mathbb{R}$, then it converges uniformly on every compact set $K \\subseteq A$ (since any nonempty compact $K$ has minimum $x_0 \\in A$ and maximum $x_1 \\in A$, and Abel's Theorem yields uniform convergence on $[x_0, 0]$ when $x_0 < 0$ and on $[0, x_1]$ when $x_1 > 0$, hence on $[x_0, x_1] \\supseteq K$). Consequently, every point $c \\in A$ lies in a compact subinterval of $A$ containing a relative neighborhood of $c$ in $A$ (for instance $[c - \\delta, c + \\delta]$ for interior points, $[0, R]$ at $c = R$, or $[-R, 0]$ at $c = -R$, and trivially if $A = \\{0\\}$), so by Theorem 6.4.2 the power series defines a continuous function on all of $A$."
+  }
+ ],
+ "prompt": "L6",
+ "shape_problems": []
+}

@@ -1,0 +1,143 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Start with the length-$8$ array $[a_0, a_1, a_2, a_3, a_4, a_5, a_6, a_7]$ and trace the recursive even-odd splits all the way to the base cases (leaves):\n\n- **Level 0 (length $8$):** $[a_0, a_1, a_2, a_3, a_4, a_5, a_6, a_7]$\n- **Level 1 (even vs. odd indices, length $4$):**\n  - Left: $[a_0, a_2, a_4, a_6]$\n  - Right: $[a_1, a_3, a_5, a_7]$\n- **Level 2 (even vs. odd positions inside each half, length $2$):**\n  - From left: $[a_0, a_4]$ and $[a_2, a_6]$\n  - From right: $[a_1, a_5]$ and $[a_3, a_7]$\n- **Level 3 (leaves, length $1$):**\n  - $[a_0],\\; [a_4],\\; [a_2],\\; [a_6],\\; [a_1],\\; [a_5],\\; [a_3],\\; [a_7]$\n\nReading the leaves left-to-right gives the index order: $0, 4, 2, 6, 1, 5, 3, 7$.",
+   "why": "If we want to run the FFT bottom-up without splitting into new arrays at each level, our first instinct is to see where each element ends up at the bottom of the recursion tree for $n = 8$."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": "R1",
+   "work": "Suppose we permute the array up front into the leaf order from R1:\n$$a = [a_0, a_4, a_2, a_6, a_1, a_5, a_3, a_7]$$\nNow run the butterfly combine stages bottom-up inside this single array:\n\n- **Stage 1 (blocks of $\\text{len}=2$, $\\omega_2^0 = 1$):**\n  - Slots $(0, 1)$: read $(a_0, a_4)$, write $(a_0 + a_4,\\; a_0 - a_4)$ back into slots $(0, 1)$ $\\rightarrow$ now $a[0..1] = \\text{DFT}(a_0, a_4)$.\n  - Slots $(2, 3)$: read $(a_2, a_6)$, write $(a_2 + a_6,\\; a_2 - a_6)$ back into slots $(2, 3)$ $\\rightarrow$ now $a[2..3] = \\text{DFT}(a_2, a_6)$.\n  - Slots $(4, 5)$: read $(a_1, a_5)$, write $(a_1 + a_5,\\; a_1 - a_5)$ back into slots $(4, 5)$ $\\rightarrow$ now $a[4..5] = \\text{DFT}(a_1, a_5)$.\n  - Slots $(6, 7)$: read $(a_3, a_7)$, write $(a_3 + a_7,\\; a_3 - a_7)$ back into slots $(6, 7)$ $\\rightarrow$ now $a[6..7] = \\text{DFT}(a_3, a_7)$.\n\n- **Stage 2 (blocks of $\\text{len}=4$, $\\omega_4^0 = 1,\\; \\omega_4^1 = i$):**\n  - In block $a[0..3]$, the left half $a[0..1] = (y_0^0, y_1^0)$ is $\\text{DFT}(a_0, a_4)$ and the right half $a[2..3] = (y_0^1, y_1^1)$ is $\\text{DFT}(a_2, a_6)$.\n    - $j=0$: read slots $(0, 2)$, write $(y_0^0 + y_0^1,\\; y_0^0 - y_0^1)$ back into slots $(0, 2)$.\n    - $j=1$: read slots $(1, 3)$, write $(y_1^0 + i y_1^1,\\; y_1^0 - i y_1^1)$ back into slots $(1, 3)$.\n    - Check: slot $0$ is $a_0 + a_2 + a_4 + a_6$, slot $1$ is $(a_0 - a_4) + i(a_2 - a_6)$, slot $2$ is $a_0 - a_2 + a_4 - a_6$, slot $3$ is $(a_0 - a_4) - i(a_2 - a_6)$ — exactly $\\text{DFT}(a_0, a_2, a_4, a_6)$!\n  - In block $a[4..7]$, the same two butterflies on slots $(4, 6)$ and $(5, 7)$ overwrite $a[4..7]$ with $\\text{DFT}(a_1, a_3, a_5, a_7)$.\n\n- **Stage 3 (block of $\\text{len}=8$, $\\omega_8^j = e^{2\\pi i j / 8}$):**\n  - Left half $a[0..3]$ is $\\text{DFT}(a_0, a_2, a_4, a_6)$ and right half $a[4..7]$ is $\\text{DFT}(a_1, a_3, a_5, a_7)$.\n  - For $j = 0, 1, 2, 3$: read slots $(j, j+4)$, write $(u + \\omega_8^j v,\\; u - \\omega_8^j v)$ back into slots $(j, j+4)$.\n  - Every pair $(0,4), (1,5), (2,6), (3,7)$ is disjoint, and $a[0..7]$ now holds the complete $\\text{DFT}(a_0, \\dots, a_7)$ in natural order.",
+   "why": "Let's test whether starting from the leaf order actually lets every butterfly stage overwrite the array in-place without clobbering any value still needed later in the stage."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R2"
+   ],
+   "see": "Once the array starts in recursion-leaf order, every butterfly stage operates on independent blocks of size $\\text{len}$, and inside each block every butterfly reads one pair of slots separated by $\\text{len}/2$ and writes its two outputs directly back into those exact same two slots without touching any other slot.",
+   "why": "Because laying out the array in leaf order places the two half-DFTs of every subproblem side by side and each butterfly only couples slot $j$ of the left half with slot $j$ of the right half, whereas if two butterflies ever shared a slot, writing in-place would clobber a value the second butterfly still needed."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "After permuting the input array into recursion-leaf order, the entire FFT runs bottom-up and completely in-place using $O(1)$ extra memory: for each block size $\\text{len} = 2, 4, \\dots, n$ and each block start $i = 0, \\text{len}, 2\\text{len}, \\dots, n - \\text{len}$, iterate $j = 0, \\dots, \\text{len}/2 - 1$, compute $u = a[i+j]$ and $v = \\omega_{\\text{len}}^j a[i + j + \\text{len}/2]$, and overwrite $a[i+j] \\leftarrow u + v$ and $a[i + j + \\text{len}/2] \\leftarrow u - v$ (using $\\omega_{\\text{len}}^{-j}$ and dividing every entry by $n$ at the end for the inverse FFT)."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1"
+   ],
+   "we can": "We need a general rule for the leaf order $0, 4, 2, 6, 1, 5, 3, 7$ that works for any $n = 2^m$. Since every recursive split is a binary choice (even vs. odd index), writing both the slot position and the original element index in binary should reveal the exact pattern."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": "I1",
+   "work": "Compare each slot index with the original element index sitting in it, written in binary, for $n = 4$ (leaf order $0, 2, 1, 3$) and $n = 8$ (leaf order $0, 4, 2, 6, 1, 5, 3, 7$):\n\n**For $n = 4$ ($2$-bit indices):**\n- slot $0 = 00_2 \\leftarrow a_0\\; (00_2)$\n- slot $1 = 01_2 \\leftarrow a_2\\; (10_2)$\n- slot $2 = 10_2 \\leftarrow a_1\\; (01_2)$\n- slot $3 = 11_2 \\leftarrow a_3\\; (11_2)$\n\n**For $n = 8$ ($3$-bit indices):**\n- slot $0 = 000_2 \\leftarrow a_0\\; (000_2)$\n- slot $1 = 001_2 \\leftarrow a_4\\; (100_2)$\n- slot $2 = 010_2 \\leftarrow a_2\\; (010_2)$\n- slot $3 = 011_2 \\leftarrow a_6\\; (110_2)$\n- slot $4 = 100_2 \\leftarrow a_1\\; (001_2)$\n- slot $5 = 101_2 \\leftarrow a_5\\; (101_2)$\n- slot $6 = 110_2 \\leftarrow a_3\\; (011_2)$\n- slot $7 = 111_2 \\leftarrow a_7\\; (111_2)$\n\nNotice also which indices move for $n=8$: $1 \\leftrightarrow 4$ and $3 \\leftrightarrow 6$ simply trade places, while $0, 2, 5, 7$ stay put.",
+   "why": "Writing the slot and element indices side by side in binary for $n = 4$ and $n = 8$ lets us read off the exact relationship between them."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R3"
+   ],
+   "see": "In both $n = 4$ and $n = 8$, the binary representation of the element sitting in slot $i$ is the exact left-to-right bit reversal of the binary representation of $i$.",
+   "why": "Because the first split uses an element's lowest bit to send it to the left or right half (fixing the highest bit of its final slot) and each deeper split uses the next higher bit to fix the next lower slot bit, whereas if the splits did not peel off bits in exact reverse order, elements of the same recursive subproblem would not stay grouped in contiguous blocks."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R3"
+   ],
+   "see": "The permutation breaks completely into fixed points (palindromic bit patterns like $000_2, 010_2, 101_2, 111_2$) and disjoint pairs that swap with each other ($1 \\leftrightarrow 4$ and $3 \\leftrightarrow 6$).",
+   "why": "Because reversing a bit string twice always returns the exact same bit string, whereas if the permutation contained cycles of length three or more, simple pairwise swaps could not apply it in-place."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "For any $n = 2^m$, the required up-front permutation is the **bit-reversal permutation**, which places element $a_i$ at slot $\\text{rev}_m(i)$, where $\\text{rev}_m(i)$ is obtained by reversing the $m$ binary bits of $i$."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "Because $\\text{rev}_m(\\text{rev}_m(i)) = i$ (bit-reversal is an involution), we can apply the entire permutation in-place with $O(1)$ extra memory by scanning $i = 0, 1, \\dots, n-1$ and swapping $a[i]$ with $a[\\text{rev}_m(i)]$ only when $i < \\text{rev}_m(i)$, so every pair is swapped exactly once."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C2",
+    "C3"
+   ],
+   "we can": "Reversing all $m = \\log_2 n$ bits of $i$ from scratch at every step takes $O(n \\log n)$ time total, and storing a lookup table of previous reversals would violate our $O(1)$ extra memory budget. Instead, as $i$ steps from $0$ to $n-1$, we can maintain $j = \\text{rev}_m(i)$ in a single variable and see how $j$ updates when $i$ increases by $1$."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": "I2",
+   "work": "List every step $i \\to i + 1$ alongside $j = \\text{rev}_3(i) \\to \\text{rev}_3(i+1)$ for $n = 8$ ($m = 3$), tracking which bits flip:\n\n1. $i: 000 \\to 001$ (flip last $0$) $\\quad|\\quad j: 000 \\to 100$ (flip first $0$) — $1$ flip\n2. $i: 001 \\to 010$ (clear trailing $1$, flip next $0$) $\\quad|\\quad j: 100 \\to 010$ (clear leading $1$, flip next $0$) — $2$ flips\n3. $i: 010 \\to 011$ (flip last $0$) $\\quad|\\quad j: 010 \\to 110$ (flip first $0$) — $1$ flip\n4. $i: 011 \\to 100$ (clear two trailing $1$s, flip next $0$) $\\quad|\\quad j: 110 \\to 001$ (clear two leading $1$s, flip next $0$) — $3$ flips\n5. $i: 100 \\to 101$ (flip last $0$) $\\quad|\\quad j: 001 \\to 101$ (flip first $0$) — $1$ flip\n6. $i: 101 \\to 110$ (clear trailing $1$, flip next $0$) $\\quad|\\quad j: 101 \\to 011$ (clear leading $1$, flip next $0$) — $2$ flips\n7. $i: 110 \\to 111$ (flip last $0$) $\\quad|\\quad j: 011 \\to 111$ (flip first $0$) — $1$ flip\n\nBit-flip count per position in $j$:\n- Leftmost bit (mask $4 = n/2$): $7$ flips\n- Middle bit (mask $2 = n/4$): $3$ flips\n- Rightmost bit (mask $1 = n/8$): $1$ flip\n- Total flips: $7 + 3 + 1 = 11 < 2 \\times 8 = 16$.",
+   "why": "Writing out the binary transitions of $i$ and $j$ side by side for $n = 8$ should show us both how to update $j$ directly and how many bit flips it costs."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": "I2",
+   "work": "Check the bit-flip counts for the next power of two, $n = 16$ ($m = 4$, $15$ increments of $j$):\n\n- $0000 \\to 1000$ ($1$ flip)\n- $1000 \\to 0100$ ($2$ flips)\n- $0100 \\to 1100$ ($1$ flip)\n- $1100 \\to 0010$ ($3$ flips)\n- $0010 \\to 1010$ ($1$ flip)\n- $1010 \\to 0110$ ($2$ flips)\n- $0110 \\to 1110$ ($1$ flip)\n- $1110 \\to 0001$ ($4$ flips)\n- $0001 \\to 1001$ ($1$ flip)\n- $1001 \\to 0101$ ($2$ flips)\n- $0101 \\to 1101$ ($1$ flip)\n- $1101 \\to 0011$ ($3$ flips)\n- $0011 \\to 1011$ ($1$ flip)\n- $1011 \\to 0111$ ($2$ flips)\n- $0111 \\to 1111$ ($1$ flip)\n\nBit-flip count per position in $j$:\n- Bit $3$ (mask $8 = n/2$): $15$ flips (every step)\n- Bit $2$ (mask $4 = n/4$): $7$ flips (every $2$nd step)\n- Bit $1$ (mask $2 = n/8$): $3$ flips (every $4$th step)\n- Bit $0$ (mask $1 = n/16$): $1$ flip (every $8$th step)\n- Total flips: $15 + 7 + 3 + 1 = 26 < 2 \\times 16 = 32$.",
+   "why": "Testing $n = 16$ lets us verify whether the total number of bit flips really grows linearly with $n$ rather than as $n \\log n$."
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "from": [
+    "R4"
+   ],
+   "see": "Moving $j$ from $\\text{rev}_m(i)$ to $\\text{rev}_m(i+1)$ is the exact mirror image of adding $1$ in ordinary binary: starting at the leftmost bit ($n/2$), we clear every consecutive leading $1$ to $0$ moving rightward, and flip the first $0$ we reach to $1$.",
+   "why": "Because $j$ is simply $i$ written backwards so the carry chain of $i + 1$ that flips consecutive $1$s from right to left in $i$ must flip consecutive $1$s from left to right in $j$, whereas if $j$ did not propagate its carry from the left, $j$ would immediately fall out of sync with $\\text{rev}_m(i)$."
+  },
+  {
+   "id": "O5",
+   "kind": "observation",
+   "from": [
+    "R4",
+    "R5"
+   ],
+   "see": "Across all $n - 1$ steps, the leftmost bit flips at every step, the second bit flips half as often, the third bit a quarter as often, and so on ($7+3+1=11$ for $n=8$ and $15+7+3+1=26$ for $n=16$), keeping the total number of bit flips strictly below $2n$.",
+   "why": "Because reaching a bit $k$ positions from the left requires all $k$ bits to its left to be $1$—which occurs only once every $2^k$ increments—whereas if every step had to inspect all $\\log_2 n$ bits, the total bit flips would grow like $n \\log n$ instead of staying below $2n$."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O4"
+   ],
+   "so": "We generate and apply the entire bit-reversal permutation in-place using only $O(1)$ extra memory (`j` and `bit`): initialize $j = 0$, and for $i = 1, 2, \\dots, n - 1$, set $\\text{bit} = n / 2$; while $(j \\;\\&\\; \\text{bit}) \\neq 0$, flip that bit ($j \\leftarrow j \\oplus \\text{bit}$) and shift right ($\\text{bit} \\leftarrow \\text{bit} / 2$); then flip the first zero bit ($j \\leftarrow j \\oplus \\text{bit}$). After updating $j = \\text{rev}_m(i)$, swap $a[i]$ and $a[j]$ if $i < j$."
+  },
+  {
+   "id": "C5",
+   "kind": "conclusion",
+   "from": [
+    "O5"
+   ],
+   "so": "The bit at depth $k$ from the left (mask $n / 2^{k+1}$) is flipped only when $i$ is a multiple of $2^k$ in $\\{1, \\dots, n - 1\\}$, which happens exactly $n / 2^k - 1$ times. Summing over all $k = 0, 1, \\dots, \\log_2 n - 1$, the total number of bit flips across the entire loop is $\\sum_{k=0}^{\\log_2 n - 1} (n / 2^k - 1) = 2n - 2 - \\log_2 n < 2n$, proving that generating and applying the bit-reversal permutation takes $O(n)$ total time and $O(1)$ extra memory."
+  }
+ ],
+ "shape_problems": []
+}

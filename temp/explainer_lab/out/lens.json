@@ -1,0 +1,125 @@
+{
+ "lenses": [
+  {
+   "name": "The History of the Rightmost Edge",
+   "view": "Remember only what any future block appended on the right will actually touch over time.",
+   "story": "Notice that deletion rules for any element depend solely on what is immediately to its left, meaning future blocks appended on the right never alter the fate of earlier blocks. Thus, we can build the answer left-to-right if we remember what the right edge of the current prefix looks like at every second in the future. As cosmic rays strike, the current rightmost block shrinks until it vanishes, exposing an older survivor to its left, which then becomes the new rightmost block until it vanishes too. Therefore, the complete future interface of our prefix is just a decreasing sequence of lifetimes and colors: the blocks that take turns being the rightmost survivor. When a new block of color c and size l arrives, it touches the top of this sequence first, losing one element per second as long as it touches a different color. If its size l is at least the top survivor's lifetime, it outlives that survivor and moves on to touch the next survivor down the stack. If it ever touches a survivor of its own color c after y seconds of waiting, its erosion pauses completely until that left partner dies at second l_top, extending the new block's total lifetime to l + (l_top - y). Once it hits a different-colored survivor that outlives it, it vanishes before ever looking deeper, so we simply place it on top of the survivor list and read the prefix's total strength from the longest-lived survivor at the bottom.",
+   "cases": [
+    {
+     "part": "Stack of pairs (c, l)",
+     "meaning": "The exact chronological schedule of which color c sits at the right end of the prefix up to second l, ordered from latest survivor at the bottom to earliest at the top."
+    },
+    {
+     "part": "Initialize current block to (b_i, a_i) and y = 0",
+     "meaning": "Before touching same-color allies, the newly appended block has a_i elements to lose, and 0 seconds have elapsed before its first contact."
+    },
+    {
+     "part": "Condition c_top != c and l_top <= l: pop and set y = max(y, l_top)",
+     "meaning": "The new block survives past second l_top when this different-colored neighbor vanishes; y records the exact second this neighbor clears out to expose the next one, and the popped neighbor can never be the rightmost block of a larger prefix again."
+    },
+    {
+     "part": "Condition c_top != c and l_top > l: break loop",
+     "meaning": "This different-colored neighbor outlives the new block, acting as a permanent wall that erodes the new block to death before anything further left is ever exposed."
+    },
+    {
+     "part": "Condition c_top == c: pop and set l = l_top + l - y (leaving y unchanged)",
+     "meaning": "At second y, all intervening blocks have vanished and the new block touches a same-color partner; its erosion pauses from second y to second l_top, adding l_top - y shield seconds to its life and absorbing the partner into one combined rightmost block."
+    },
+    {
+     "part": "Push (c, l) onto stack",
+     "meaning": "Record that for the first l seconds, this new (possibly merged) block is the rightmost survivor of the prefix."
+    },
+    {
+     "part": "Read answer from bottom of stack",
+     "meaning": "The array becomes empty precisely when the very last rightmost survivor finally disappears."
+    }
+   ],
+   "retractions": [],
+   "new_ideas": [
+    "Left-only dependence: appending to the right never changes the deletion times of existing elements.",
+    "Right-edge schedule: a prefix's entire future interaction with new blocks is summarized by the sequence of blocks that become rightmost over time.",
+    "Erosion pause: touching a same-color block pauses element loss until the left partner completely vanishes."
+   ]
+  },
+  {
+   "name": "Following One Block's Quest Leftward",
+   "view": "Follow the newly added block as it tries to reach same-color shields to its left before burning out.",
+   "story": "Every block loses one element per second unless its immediate left neighbor has the exact same color, which shields it from cosmic rays. So to know when the whole prefix becomes empty—which is just the maximum death time of any block—we follow each newly added block and calculate its exact death time. Starting with life l = a_i, the new block burns one unit of life per second while waiting for different-colored obstacles on its left to burn out and get out of the way. Any earlier block that was already outlived by a block to its right is irrelevant, because that bigger block acts as a taller wall, so the obstacles our new block faces form a strictly taller staircase of walls going leftward. As long as our block's life l is at least the height l_top of the nearest wall of a different color, our block outlasts that wall, remembers the tallest wall height y it had to wait out so far, and steps over it—permanently discarding that wall since our block is now an even taller barrier for future blocks. If it steps up to a wall of its own color c after waiting y seconds, it still has l - y elements left, and the friendly wall shields them until second l_top, boosting its death time to l_top + (l - y) and letting it continue climbing leftward with newfound strength. The moment it faces a different-colored wall taller than its current life l, it burns out against that wall, settles onto the staircase itself, and the tallest wall at the bottom of the staircase gives the prefix's total strength.",
+   "cases": [
+    {
+     "part": "Stack of pairs (c, l)",
+     "meaning": "The staircase of undefeated obstacles to the left, strictly increasing in death time from top (nearest) to bottom (farthest)."
+    },
+    {
+     "part": "Initialize current block to (b_i, a_i) and y = 0",
+     "meaning": "The new block begins its leftward quest with a_i seconds of unshielded life and has waited out 0 seconds of obstacles so far."
+    },
+    {
+     "part": "Condition c_top != c and l_top <= l: pop and set y = max(y, l_top)",
+     "meaning": "Our block outlasts this obstacle, updates the time y required for the path to clear, and replaces this shorter obstacle as a taller barrier for any future blocks."
+    },
+    {
+     "part": "Condition c_top != c and l_top > l: break loop",
+     "meaning": "Our block hits an insurmountable different-colored wall and completely burns out at second l before the wall disappears."
+    },
+    {
+     "part": "Condition c_top == c: pop and set l = l_top + l - y (leaving y unchanged)",
+     "meaning": "After burning y elements waiting for obstacles to clear, our remaining l - y elements reach a friendly shield that protects them until second l_top, boosting our total death time to l_top + l - y; y stays unchanged because this ally is not an obstacle."
+    },
+    {
+     "part": "Push (c, l) onto stack",
+     "meaning": "Having finished its quest, our block becomes the newest, shortest step at the front of the obstacle staircase."
+    },
+    {
+     "part": "Read answer from bottom of stack",
+     "meaning": "The tallest wall at the far left of the staircase is the maximum death time among all blocks seen so far."
+    }
+   ],
+   "retractions": [],
+   "new_ideas": [
+    "Shielding vs. burning: a block loses 1 element per second until it touches a same-color ally, which shields its remaining elements until the ally dies.",
+    "Obstacle staircase: any block outlived by a block to its right is hidden behind a taller wall and can be forgotten."
+   ]
+  },
+  {
+   "name": "Elimination Tournament of Peak Lifetimes",
+   "view": "Reduce the sequence of blocks by repeatedly resolving the smallest local valleys and adjacent allies.",
+   "story": "Suppose every block already knew its lifetime; if a block of color c1 with lifetime x and another of color c1 with lifetime z are separated by blocks whose maximum lifetime is y, they will eventually touch if and only if both outlive the separator, meaning y <= min(x, z). When they do touch at second y, their combined lifetime becomes x + z - y, effectively replacing the whole subsegment from x to z with a single block of lifetime x + z - y. Conversely, if a block's lifetime is smaller than or equal to an adjacent neighbor of a different color, it dies before ever crossing that neighbor, and since its lifetime is no larger than the neighbor's, it can only matter as a separator y if that neighbor itself gets crossed later. Processing left to right, we maintain a cleanly reduced chain of blocks whose lifetimes strictly decrease from left to right and whose adjacent colors always differ. When a new block (c, l) arrives at the right end, it violates the decreasing invariant whenever the block to its left has a different color and lifetime l_top <= l, so we absorb that smaller block into a running separator height y = max(y, l_top). If this exposes a block of the same color c, our decreasing invariant guarantees that everything popped in between had lifetime y < l_top, while our popping rule guarantees y <= l, so the merge condition y <= min(l_top, l) holds automatically! We fuse them into a single block of lifetime l_top + l - y, which is strictly larger than l, and keep reducing leftward until the chain is strictly decreasing again, leaving the global maximum neatly at the front.",
+   "cases": [
+    {
+     "part": "Stack of pairs (c, l)",
+     "meaning": "The canonical, irreducible prefix where lifetimes strictly decrease left-to-right and no two neighbors share a color."
+    },
+    {
+     "part": "Initialize current block to (b_i, a_i) and y = 0",
+     "meaning": "Introduce a new leaf into the reduction with base weight a_i and an empty separator height y = 0 between it and its immediate neighbor."
+    },
+    {
+     "part": "Condition c_top != c and l_top <= l: pop and set y = max(y, l_top)",
+     "meaning": "Restore the strictly decreasing invariant by eliminating a dominated block on the left, folding its lifetime into the separator height y that sits before deeper blocks."
+    },
+    {
+     "part": "Condition c_top != c and l_top > l: break loop",
+     "meaning": "Both invariants (strictly decreasing lifetimes and distinct adjacent colors) are now satisfied, so no further reductions or merges are possible."
+    },
+    {
+     "part": "Condition c_top == c: pop and set l = l_top + l - y (leaving y unchanged)",
+     "meaning": "Resolve an adjacent same-color pair across the accumulated separator y; because the stack was decreasing (y < l_top) and we only popped dominated blocks (y <= l), the condition y <= min(l_top, l) is automatically met."
+    },
+    {
+     "part": "Push (c, l) onto stack",
+     "meaning": "Append the fully reduced block to the canonical decreasing chain."
+    },
+    {
+     "part": "Read answer from bottom of stack",
+     "meaning": "Because the reduced chain is strictly decreasing from bottom to top, the first element holds the maximum lifetime of the entire prefix."
+    }
+   ],
+   "retractions": [],
+   "new_ideas": [
+    "Pairwise fusion rule: two same-color blocks of lifetimes x and z separated by peak lifetime y <= min(x, z) fuse into lifetime x + z - y.",
+    "Monotonic invariant: maintaining strictly decreasing lifetimes with alternating colors makes the fusion condition y <= min(x, z) automatic whenever two same-color blocks meet."
+   ]
+  }
+ ]
+}

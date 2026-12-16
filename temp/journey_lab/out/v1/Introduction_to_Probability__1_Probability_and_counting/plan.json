@@ -1,0 +1,211 @@
+{
+ "title": "1 Probability and counting",
+ "lessons": [
+  {
+   "id": "L1",
+   "title": "Sample spaces, events, and set language",
+   "question": "You draw one card from a standard 52-card deck and keep it hidden. A friend answers yes or no to only four questions: A (it is an ace), B (it is black), D (it is a diamond), and H (it is a heart). Which of the following can you determine with certainty from those four answers, and how would you write each in terms of A, B, D, and H: (i) the card is a red non-ace, (ii) the card is black (using only D and H), and (iii) the card is a spade? Why is (iii) impossible no matter how cleverly you combine the four answers? Next, suppose you flip a coin 10 times and know, for each j = 1, ..., 10, whether flip j was Heads (call this A_j). Express 'at least one flip is Heads', 'no flip is Heads', and 'at least two consecutive flips are Heads' using A_1, ..., A_10, and show why 'it is not the case that at least one flip is Heads' always means the exact same thing as 'every flip is Tails'. What mathematical model turns all of these English descriptions into objects you can manipulate rigorously?",
+   "lands_on": [
+    "Definition 1.2.1 (Sample space and event): the sample space S is the set of all possible outcomes of an experiment, an event A is a subset of S, and A occurs if the actual outcome is in A.",
+    "Pebble World visualization for finite sample spaces, where each pebble is an outcome and each event is a collection of pebbles.",
+    "Set-operation dictionary between English and sets: union A \\cup B (at least one), intersection A \\cap B (both), complement A^c (not A), A \\subseteq B (A implies B), mutually exclusive events (A \\cap B = \\emptyset), and partitions of S.",
+    "De Morgan's laws: (A \\cup B)^c = A^c \\cap B^c and (A \\cap B)^c = A^c \\cup B^c (and their generalizations to finitely many events).",
+    "Examples 1.2.2 (10 coin flips) and 1.2.3 (52-card deck)."
+   ],
+   "why": "Vague English reasoning cannot prove why 'spade' is impossible to construct from A, B, D, and H; the student is forced to model the 52 individual cards as atomic elements (pebbles) and each condition as a subset, seeing that spades and clubs are never separated by A, B, D, and H. Proving the equivalence of negated English statements naturally forces union, intersection, complement, and De Morgan's laws.",
+   "uses": [],
+   "given": [
+    "Basic set notation: \\in (element of), \\subseteq (subset), \\cup (union), \\cap (intersection), ^c (complement), and \\emptyset (empty set).",
+    "A standard 52-card deck consists of 4 suits (spades and clubs are black; hearts and diamonds are red), each with 13 ranks (Ace, 2 through 10, Jack, Queen, King)."
+   ],
+   "pages": [
+    3,
+    6
+   ]
+  },
+  {
+   "id": "L2",
+   "title": "The naive definition of probability and its limits",
+   "question": "When you draw a card from a well-shuffled 52-card deck, assigning a probability to 'heart', 'red non-ace', or 'not an ace' seems effortless: count the favorable cards and divide by 52. Now a friend applies that exact same rule to two other questions: (1) 'Either there is life on Mars or there isn't—2 possibilities, 1 favorable—so the probability of life on Mars is 1/2. Likewise, either there is intelligent life on Mars or there isn't, so the probability of intelligent life on Mars is also 1/2.' (2) 'When you roll two fair six-sided dice, the sum is an integer from 2 to 12—11 possible outcomes—so the probability of rolling a 12 is 1/11.' Both conclusions feel wrong, and (1) contradicts itself. State the general counting formula being used (along with what it implies for the complement of an event), diagnose exactly why it contradicts itself in (1) and fails in (2), and specify what must be true of a sample space before this formula is valid.",
+   "lands_on": [
+    "Definition 1.3.1 (Naive definition of probability): for an event A in a finite sample space S of equally likely outcomes, P_{\\text{naive}}(A) = |A|/|S|.",
+    "Complement rule in the naive setting: P_{\\text{naive}}(A^c) = 1 - P_{\\text{naive}}(A).",
+    "Valid grounds for applying the naive definition: physical symmetry, equal likelihood by design (such as a simple random sample), and use as a null model.",
+    "Pitfalls of misapplying the naive definition without justification, illustrated by the internal contradiction in assigning probability 1/2 both to life on Mars and to intelligent life on Mars."
+   ],
+   "why": "Dividing favorable outcomes by total outcomes works so cleanly on a shuffled deck that students are tempted to treat it as universal. Confronting the Mars contradiction and the 11-sums dice fallacy forces them to uncover the hidden assumptions of finiteness and equal likelihood and articulate when those assumptions are actually justified.",
+   "uses": [
+    "L1"
+   ],
+   "given": [
+    "|A| denotes the number of elements (size) of a finite set A, and P(A) denotes the probability of event A."
+   ],
+   "pages": [
+    6,
+    8
+   ]
+  },
+  {
+   "id": "L3",
+   "title": "The multiplication rule and ordered sampling",
+   "question": "An ice cream shop offers 2 cone types (cake, waffle) and 3 flavors (chocolate, vanilla, strawberry). Draw a branching diagram to count all possible orders—first picking cone then flavor, and then picking flavor then cone—and notice what breaks if chocolate is forbidden on a waffle cone (just as counting white squares is effortless on an 8 x 8 chessboard but messy on a crossword puzzle grid). Now use that same branching idea, without drawing the entire tree, to count: (a) the possible gold-silver-bronze podium finishes in a 10-person race with no ties, and the ways all n runners can finish; (b) the ordered samples of size k drawn one at a time from a jar of n numbered balls, first putting each ball back before the next draw and second leaving each drawn ball out; and (c) the total number of distinct events (subsets) definable on a 52-card deck. State the general counting rule behind all of these and the exact condition it requires.",
+   "lands_on": [
+    "Theorem 1.4.1 (Multiplication rule): if Experiment A has a possible outcomes and for each of those Experiment B has b possible outcomes, the compound experiment has ab possible outcomes (visualized via tree diagrams; chronological order is not required, but the branching factor b must be the same for every outcome of A).",
+    "Example 1.4.6 (Subsets): a set with n elements has 2^n subsets (giving 2^{52} events for a 52-card deck).",
+    "Theorem 1.4.7 (Sampling with replacement): choosing k times from n objects with replacement, where order matters, yields n^k possible outcomes.",
+    "Theorem 1.4.8 (Sampling without replacement): choosing k times from n objects without replacement, where order matters, yields n(n-1)\\cdots(n-k+1) outcomes for 1 \\le k \\le n and 0 outcomes for k > n.",
+    "Example 1.4.9 (Permutations and factorials): there are n! permutations (orderings) of 1, 2, ..., n."
+   ],
+   "why": "Listing outcomes or drawing full trees becomes impossible as soon as there are 10 runners or 52 cards, forcing the student to abstract regular branching into the multiplication rule—while the forbidden-chocolate menu and crossword grid pinpoint the exact requirement of constant branching. Applying this single rule to binary choices, repeatable draws, and non-repeatable draws directly produces 2^n, n^k, n(n-1)\\cdots(n-k+1), and n!.",
+   "uses": [
+    "L1"
+   ],
+   "given": [
+    "Factorial notation: n! = n(n-1)\\cdots 1 for any positive integer n, with the convention 0! = 1."
+   ],
+   "pages": [
+    8,
+    12
+   ]
+  },
+  {
+   "id": "L4",
+   "title": "Labeling objects and the birthday problem",
+   "question": "First, settle a famous blunder by Gottfried Leibniz: he argued that when rolling two fair dice, a sum of 11 and a sum of 12 are equally likely because each can be formed in only one way (5+6 versus 6+6). Find the true probabilities of 11 and 12 and pinpoint what went wrong in Leibniz's setup. Next, bring that same care to a room of k people (assuming 365 equally likely birthdays and no influence between people's birthdays): what is the probability that at least two people share a birthday? Try counting the 'at least one match' outcomes directly for k = 3 or k = 4 to see why the cases quickly tangle—then find a clean way to compute the exact probability for any k, and find the smallest group size k for which a match has greater than 50% probability.",
+   "lands_on": [
+    "Labeling objects (1.4.11): giving distinct labels or IDs to objects or people prevents treating distinguishable outcomes as identical and ensures equally likely outcomes.",
+    "Example 1.4.12 (Leibniz's mistake): labeling two fair dice A and B yields 36 equally likely ordered pairs, making a sum of 11 (probability 2/36 = 1/18) twice as likely as a sum of 12 (probability 1/36).",
+    "Example 1.4.10 (Birthday problem): using complements with sampling with replacement and sampling without replacement, P(\\text{at least one match}) = 1 - \\frac{365 \\cdot 364 \\cdots (365 - k + 1)}{365^k} for k \\le 365, which first exceeds 0.5 at k = 23 and exceeds 0.99 at k = 57."
+   ],
+   "why": "Leibniz's mistake forces the discipline of labeling objects (dice A and B, or people 1 through k) before applying the naive definition. In the birthday problem, directly counting 'at least one match' explodes into overlapping cases of pairs, triples, and multiple matches, forcing the student to pivot to the complement and combine sampling without replacement with sampling with replacement.",
+   "uses": [
+    "L1",
+    "L2",
+    "L3"
+   ],
+   "given": [
+    "Assume a 365-day year (excluding February 29), with every day equally likely for each person and people's birthdays not influencing one another."
+   ],
+   "pages": [
+    12,
+    14
+   ]
+  },
+  {
+   "id": "L5",
+   "title": "Adjusting for overcounting and binomial coefficients",
+   "question": "Label 4 people 1, 2, 3, 4. List all ways to: (a) pick a president and vice president, (b) pick a 2-person committee with no titles, and (c) split the 4 people into two unnamed teams of 2. Notice how each count shrinks by an exact factor from the previous one. Now scale up without listing: find a general formula for \\binom{n}{k}, the number of unordered committees of size k from n people (including what happens when k > n), and count all distinct rearrangements of the letters in STATISTICS. Then put your formula to work on three challenges: find the coefficient of x^k y^{n-k} in (x + y)^n, find the probability of a full house (three of one rank and two of another) in 5-card poker, and settle Samuel Pepys's gambling question to Isaac Newton—which is most likely: at least one 6 in 6 fair die rolls, at least two 6's in 12 rolls, or at least three 6's in 18 rolls?",
+   "lands_on": [
+    "Adjusting for overcounting: if a counting method counts every distinct outcome exactly c times, dividing by c yields the true count (Example 1.4.13 committees and teams; Example 1.4.18 permutations of words with repeated letters such as LALALAAA and STATISTICS).",
+    "Definition 1.4.14 (Binomial coefficient): \\binom{n}{k} is the number of subsets of size k of a set of size n.",
+    "Theorem 1.4.15 (Binomial coefficient formula): \\binom{n}{k} = \\frac{n(n-1)\\cdots(n-k+1)}{k!} = \\frac{n!}{(n-k)!k!} for k \\le n, and \\binom{n}{k} = 0 for k > n (with computational caution 1.4.16 against computing huge factorials directly).",
+    "Example 1.4.19 (Binomial theorem): (x + y)^n = \\sum_{k=0}^n \\binom{n}{k} x^k y^{n-k} for any nonnegative integer n.",
+    "Probability applications using binomial coefficients: Example 1.4.20 (full house in poker: 13\\binom{4}{3}12\\binom{4}{2}/\\binom{52}{5} \\approx 0.00144) and Example 1.4.21 (Newton-Pepys problem: at least one 6 in 6 rolls has the highest probability, ~0.67 vs. ~0.62 and ~0.60)."
+   ],
+   "why": "The multiplication rule inherently counts ordered lists, so whenever order does not matter (committees, unnamed teams, identical letters in a word, picking which k factors contribute x in (x+y)^n, or choosing which dice show 6), each outcome is counted a uniform c times. Dividing by c directly forces the binomial coefficient formula and unlocks unordered counting and naive probability calculations.",
+   "uses": [
+    "L1",
+    "L2",
+    "L3"
+   ],
+   "given": [
+    "The notation \\binom{n}{k} (read 'n choose k') denotes the number of subsets of size k of a set of size n."
+   ],
+   "pages": [
+    14,
+    18
+   ]
+  },
+  {
+   "id": "L6",
+   "title": "Unordered sampling with replacement (Bose-Einstein)",
+   "question": "An ice cream shop sells 6 kinds of cones, and you buy 2 cones today (possibly the same kind twice). You only care how many of each kind you ate, not the order. There are 6^2 = 36 ordered pairs—why does dividing by 2! to get 18 give the wrong answer, and what is the true count? Now generalize: how many ways can you choose k items with replacement from n types when only the count of each type matters (for instance, picking 7 pastries from 4 varieties, or finding all nonnegative integer solutions to x_1 + x_2 + x_3 + x_4 = 7)? Try picturing 4 labeled bins side by side and dropping 7 identical tally marks into them. Can you find a one-to-one code that turns every arrangement of k tally marks in n bins into a simple choice of positions counted by a single binomial coefficient? Finally, explain why this count must not be used as the denominator of the naive probability formula when each of the k items is sampled uniformly at random.",
+   "lands_on": [
+    "Why uniform overcounting adjustment (n^k / k!) fails for unordered sampling with replacement, because outcomes with repeated items have fewer permutations than outcomes with distinct items (also seen in the 21 unordered pairs of ice cream cones on p. 11).",
+    "Example 1.4.22 (Bose-Einstein counting): via an isomorphism to placing k indistinguishable particles in n distinguishable boxes (encoded as stars/dots and bars/walls), there are \\binom{n+k-1}{k} unordered samples of size k with replacement from n objects—equivalently, \\binom{n+k-1}{k} nonnegative integer solutions to x_1 + \\dots + x_n = k.",
+    "Biohazard 1.4.23: when sampling one by one uniformly with replacement, the n^k ordered samples are equally likely, whereas the \\binom{n+k-1}{k} unordered Bose-Einstein outcomes are not equally likely and must not be used in the naive definition of probability."
+   ],
+   "why": "Dividing n^k by k! fails immediately on the 6-cone problem because repeated choices like (x, x) occur only once while distinct choices (x, y) occur twice. That uneven overcounting forces the student to re-encode the problem isomorphically via walls and dots (stars and bars), yielding \\binom{n+k-1}{k}, while the unequal permutation counts simultaneously expose why naive probability cannot be applied to the unordered outcomes.",
+   "uses": [
+    "L2",
+    "L3",
+    "L5"
+   ],
+   "given": [],
+   "pages": [
+    18,
+    20
+   ]
+  },
+  {
+   "id": "L7",
+   "title": "Story proofs",
+   "question": "Check these four equations for small positive integers (such as m = 3, n = 4, k = 2, and n = 3 in the fourth): (1) \\binom{n}{k} = \\binom{n}{n-k}, (2) n\\binom{n-1}{k-1} = k\\binom{n}{k}, (3) \\binom{m+n}{k} = \\sum_{j=0}^{k} \\binom{m}{j}\\binom{n}{k-j}, and (4) \\frac{(2n)!}{2^n \\cdot n!} = (2n-1)(2n-3)\\cdots 3 \\cdot 1. You can verify (1) and (2) by expanding factorials, but try expanding factorials in (3) and watch the algebra explode. Remembering what binomial coefficients and factorials count, can you prove all four equations with complete rigor—and make it obvious why each is true—without expanding a single factorial?",
+   "lands_on": [
+    "Story proof: a rigorous proof by combinatorial interpretation (counting the same set of possibilities in two different ways) that avoids messy algebra and explains why an identity holds.",
+    "Example 1.5.1 (Choosing the complement): \\binom{n}{k} = \\binom{n}{n-k}.",
+    "Example 1.5.2 (The team captain): n\\binom{n-1}{k-1} = k\\binom{n}{k}.",
+    "Example 1.5.3 (Vandermonde's identity): \\binom{m+n}{k} = \\sum_{j=0}^k \\binom{m}{j}\\binom{n}{k-j}.",
+    "Example 1.5.4 (Partnerships): \\frac{(2n)!}{2^n \\cdot n!} = (2n-1)(2n-3)\\cdots 3 \\cdot 1."
+   ],
+   "why": "Brute-force factorial manipulation hits an algebraic wall on Vandermonde's identity (3), forcing the student to abandon symbol-pushing and invent concrete counting scenarios (committees, captains, mixed groups of juniors and seniors, and pairing 2n people) that both sides of each identity count.",
+   "uses": [
+    "L3",
+    "L5"
+   ],
+   "given": [],
+   "pages": [
+    20,
+    21
+   ]
+  },
+  {
+   "id": "L8",
+   "title": "The general axioms and properties of probability",
+   "question": "The naive formula P(A) = |A|/|S| breaks down in three simple experiments: (a) tossing a bent coin that lands Heads 70% of the time, (b) tossing a fair coin until the first Heads appears (so the sample space {H, TH, TTH, TTTH, ...} is countably infinite), and (c) throwing a dart uniformly at a unit square (where there are uncountably many points, each of probability 0). Picture generalizing Pebble World to pebbles of unequal weights—even infinitely many pebbles, or mud spread over a region—with total mass 1. Write down the shortest possible list of basic rules that any valid probability function P (mapping events to numbers in [0, 1]) must satisfy to handle (a), (b), and (c). Then test whether your rules alone—without ever counting outcomes—suffice to prove that for any events A and B: (1) P(A^c) = 1 - P(A), (2) if A \\subseteq B then P(A) \\le P(B) (killing the Mars fallacy once and for all), and (3) P(A \\cup B) = P(A) + P(B) - P(A \\cap B).",
+   "lands_on": [
+    "Definition 1.6.1 (General definition of probability): a probability space (S, P) consists of a sample space S and a function P mapping events to [0, 1] such that (1) P(\\emptyset) = 0, P(S) = 1, and (2) for any sequence of disjoint events A_1, A_2, ..., P(\\bigcup_{j=1}^\\infty A_j) = \\sum_{j=1}^\\infty P(A_j).",
+    "Generalized Pebble World intuition (pebbles of differing masses, countably infinite pebbles with total mass 1, or mud of mass 1 over an uncountable region).",
+    "Frequentist (long-run frequency) and Bayesian (degree of belief) interpretations of probability, both compatible with the axioms.",
+    "Theorem 1.6.2 (Properties of probability): derived strictly from the two axioms, (1) P(A^c) = 1 - P(A), (2) A \\subseteq B \\implies P(A) \\le P(B), and (3) P(A \\cup B) = P(A) + P(B) - P(A \\cap B)."
+   ],
+   "why": "Unequal weights and infinite sample spaces make |A|/|S| useless, forcing an axiomatic definition modeled on total mass 1 and countable additivity over disjoint events. Proving the three properties without counting forces the student to decompose nested or overlapping events into disjoint pieces (such as B = A \\cup (B \\cap A^c)) so the additivity axiom applies.",
+   "uses": [
+    "L1",
+    "L2"
+   ],
+   "given": [
+    "Events A_1, A_2, ... are called disjoint (mutually exclusive) if A_i \\cap A_j = \\emptyset for all i \\neq j."
+   ],
+   "pages": [
+    21,
+    24
+   ]
+  },
+  {
+   "id": "L9",
+   "title": "Inclusion-exclusion and de Montmort's matching problem",
+   "question": "Shuffle a deck of n cards labeled 1 through n, and flip them over one by one while calling out 1, 2, ..., n aloud. You win if at least one card matches the number you call (for instance, card 7 turns up 7th). Compute your exact probability of winning for n = 2, 3, and 4 by listing all permutations, and guess what happens when n = 100 or n = 1000: does the chance of winning drift toward 0, toward 1, or toward something in between? To solve the game for general n, let A_i be the event that card i lands in position i, so winning is A_1 \\cup A_2 \\cup \\dots \\cup A_n. Notice that P(A_i), P(A_i \\cap A_j), P(A_i \\cap A_j \\cap A_k), and higher intersections are all easy to compute, whereas counting the complement directly does not give a simple multiplication-rule product. Generalize your formula for P(A \\cup B) to 3 overlapping events and then to n overlapping events, and use it to find the exact winning probability for any n and its limit as n grows large.",
+   "lands_on": [
+    "Theorem 1.6.3 (Inclusion-exclusion): for any events A_1, ..., A_n, P(\\bigcup_{i=1}^n A_i) = \\sum_i P(A_i) - \\sum_{i<j} P(A_i \\cap A_j) + \\sum_{i<j<k} P(A_i \\cap A_j \\cap A_k) - \\dots + (-1)^{n+1} P(A_1 \\cap \\dots \\cap A_n) (including the 3-event case).",
+    "Example 1.6.4 (de Montmort's matching problem / derangements): by symmetry and inclusion-exclusion, the probability of at least one matching card in a shuffled deck of n cards is 1 - \\frac{1}{2!} + \\frac{1}{3!} - \\dots + (-1)^{n+1}\\frac{1}{n!}, which approaches 1 - 1/e \\approx 0.63 as n \\to \\infty."
+   ],
+   "why": "Unlike the birthday problem, the complement of a match (a derangement) resists direct counting via the multiplication rule, whereas every intersection of r match events has probability (n-r)!/n!. This forces the student to extend P(A \\cup B) = P(A) + P(B) - P(A \\cap B) to an alternating sum over all intersections (inclusion-exclusion), where symmetry collapses the \\binom{n}{r} equal terms into the truncated series for 1 - 1/e.",
+   "uses": [
+    "L1",
+    "L2",
+    "L3",
+    "L5",
+    "L8"
+   ],
+   "given": [
+    "The Taylor series for 1/e is e^{-1} = 1 - \\frac{1}{1!} + \\frac{1}{2!} - \\frac{1}{3!} + \\cdots."
+   ],
+   "pages": [
+    24,
+    26
+   ]
+  }
+ ],
+ "plan_problems": []
+}

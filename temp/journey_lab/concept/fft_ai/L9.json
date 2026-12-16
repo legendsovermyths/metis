@@ -1,0 +1,183 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "For degree $d = 10^5$, the product has degree $2 \\cdot 10^5$ ($200{,}001$ coefficients), so radix-2 NTT needs the smallest power of two $n \\ge 200{,}001$, which is $n = 2^{18} = 262{,}144$.\n\nBy the NTT existence criterion $n \\mid (p - 1)$, factor out powers of $2$ from $p - 1$ for both moduli:\n- For $p = 998244353$:\n  - $p - 1 = 998{,}244{,}352$\n  - $998{,}244{,}352 / 2^{10} = 974{,}848$\n  - $974{,}848 / 2^{10} = 952$\n  - $952 / 2^3 = 119$ (odd, $7 \\cdot 17$)\n  - So $998244353 - 1 = 119 \\cdot 2^{23}$, supporting power-of-two sizes up to $2^{23} = 8{,}388{,}608 \\gg 262{,}144$.\n- For $p = 10^9 + 7$:\n  - $p - 1 = 1{,}000{,}000{,}006$\n  - $1{,}000{,}000{,}006 / 2 = 500{,}000{,}003$ (odd!)\n  - So $(10^9 + 7) - 1 = 2^1 \\cdot 500{,}000{,}003$, supporting power-of-two sizes up to only $2^1 = 2$.",
+   "why": "We know a size-$n$ NTT exists in $\\mathbb{Z}_p$ if and only if $n$ divides $p - 1$, so the first thing to check is the largest power of two dividing $p - 1$ for each modulus."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Check 32-bit and 64-bit arithmetic limits for $p = 998244353$:\n- $p = 998{,}244{,}353 < 10^9 < 2^{30} = 1{,}073{,}741{,}824$.\n- Largest sum of two reduced residues: $2(p - 1) = 1{,}996{,}488{,}704 < 2^{31} - 1 = 2{,}147{,}483{,}647$ (fits in signed 32-bit integers, and reducing `u + v` takes at most one subtraction).\n- Largest product of two reduced residues: $(p - 1)^2 = 998{,}244{,}352^2 = 996{,}491{,}786{,}299{,}899{,}904 \\approx 9.96 \\times 10^{17} < 2^{63} - 1 \\approx 9.22 \\times 10^{18}$ (fits natively in `i64` and `u64` without `u128`).\n\nNow check how power-of-two roots behave across butterfly stages on the smaller prime $p = 17 = 1 \\cdot 2^4 + 1$ with primitive root $g = 3$ ($3^8 = (3^4)^2 = 81^2 \\equiv 13^2 = 169 \\equiv 16 \\equiv -1 \\pmod{17}$):\n- $\\omega_{16} = 3^{16/16} = 3$\n- $\\omega_8 = 3^{16/8} = 3^2 = 9 \\equiv \\omega_{16}^2 \\pmod{17}$\n- $\\omega_4 = 3^{16/4} = 3^4 \\equiv 13 \\equiv 9^2 = \\omega_8^2 \\pmod{17}$\n- $\\omega_2 = 3^{16/2} = 3^8 \\equiv 16 \\equiv 13^2 = \\omega_4^2 \\pmod{17}$\n- Chained twiddle updates $w \\leftarrow (w \\cdot \\omega_4) \\bmod 17$: $1 \\to 13 \\to 16 \\to 4 \\to 1$, landing back on exact $1$ with zero drift.",
+   "why": "The problem specifically highlights effortless exact iterative NTT inside 64-bit integers for $998244353$, so we should test both the integer overflow bounds and how modular twiddle factors behave across stages."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1"
+   ],
+   "see": "$998244353 - 1$ contains $2^{23}$ as a factor (allowing transforms up to size $8{,}388{,}608$), while $(10^9 + 7) - 1$ stops at $2^1 = 2$ because dividing by $2$ once leaves the odd number $500{,}000{,}003$.",
+   "why": "Radix-2 NTT splits the size in half at every level and needs a $2^m$-th root of unity at each stage, so once $p - 1$ runs out of factors of $2$ the halving stops dead."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R2"
+   ],
+   "see": "Because $998244353 < 2^{30}$, adding two residues stays inside 32-bit integers and multiplying two residues stays well below $2^{63}$, while every power-of-two root is just the square of the next larger one and repeated modular twiddle multiplication never drifts.",
+   "why": "Modular multiplication produces exact integer remainders inside native 64-bit registers, so unlike `f64` rotations on the unit circle there is no rounding error to accumulate across butterfly loops."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "Direct radix-2 NTT requires an **NTT-friendly prime** of the form $p = c \\cdot 2^k + 1$ ($c$ odd) with $2^k \\ge n$. Because $998244353 = 119 \\cdot 2^{23} + 1$ ($k = 23$, primitive root $g = 3$), it supports transforms up to $n = 2^{23}$ (degrees up to $\\approx 4 \\times 10^6$). Because $10^9 + 7 = 2 \\cdot 500{,}000{,}003 + 1$ ($k = 1$), $\\mathbb{Z}_{10^9 + 7}$ supports at most a size-$2$ transform, breaking direct NTT completely."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "For any NTT-friendly prime $p = c \\cdot 2^k + 1 < 2^{30}$ (such as $998244353$), a single primitive root $g$ generates nested exact roots $\\omega_n = g^{(p-1)/n} \\bmod p$ satisfying $\\omega_n^2 \\equiv \\omega_{n/2} \\pmod p$ for all $n = 2^m \\le 2^k$. Every butterfly $(u, v) \\mapsto ((u + wv) \\bmod p,\\ (u - wv) \\bmod p)$ and twiddle update $w \\leftarrow (w \\cdot \\omega_{\\text{len}}) \\bmod p$ runs natively in 64-bit integers (`u64`/`i64`) with zero drift and no `u128` overhead."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1",
+    "C2"
+   ],
+   "we can": "Plug these nested modular roots and Fermat's Little Theorem inverses ($a^{-1} \\equiv a^{p-2} \\pmod p$) straight into the iterative bit-reversal butterfly FFT algorithm, and verify the entire forward–multiply–inverse pipeline by hand on a small polynomial product modulo $17$."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": "I1",
+   "work": "Multiply $A(x) = 1 + 2x$ and $B(x) = 3 + x$ modulo $p = 17$ with $n = 4$, $g = 3$:\n- Constants: $\\omega_4 = 3^{(17-1)/4} = 3^4 \\equiv 13 \\pmod{17}$; by Fermat's Little Theorem, $\\omega_4^{-1} \\equiv 13^{15} \\equiv 4 \\pmod{17}$ (check: $13 \\cdot 4 = 52 = 3 \\cdot 17 + 1 \\equiv 1$) and $4^{-1} \\equiv 4^{15} \\equiv 13 \\pmod{17}$.\n- Zero-padded vectors: $A = [1, 2, 0, 0]$, $B = [3, 1, 0, 0]$.\n\n**1. Forward NTT of $A$ ($\\omega_4 = 13$):**\n- Bit-reversal (swap indices $1, 2$): $[1, 0, 2, 0]$.\n- Stage $\\text{len} = 2$ ($w = 1$): $(1, 0) \\to (1, 1)$ and $(2, 0) \\to (2, 2)$, giving $[1, 1, 2, 2]$.\n- Stage $\\text{len} = 4$ ($w \\in \\{1, 13\\}$):\n  - $(0, 2), w = 1$: $t = 2 \\implies a[0] = 3,\\ a[2] = (1 - 2) \\bmod 17 = 16$.\n  - $(1, 3), w = 13$: $t = (13 \\cdot 2) \\bmod 17 = 9 \\implies a[1] = 10,\\ a[3] = (1 - 9) \\bmod 17 = 9$.\n  - Result: $\\text{NTT}(A) = [3, 10, 16, 9]$.\n\n**2. Forward NTT of $B$ ($\\omega_4 = 13$):**\n- Bit-reversal: $[3, 0, 1, 0]$.\n- Stage $\\text{len} = 2$: $[3, 3, 1, 1]$.\n- Stage $\\text{len} = 4$: $(0, 2)$ with $w = 1 \\implies (4, 2)$; $(1, 3)$ with $w = 13 \\implies (3 + 13, 3 - 13) \\bmod 17 = (16, 7)$.\n- Result: $\\text{NTT}(B) = [4, 16, 2, 7]$.\n\n**3. Pointwise product mod $17$:**\n- $[3\\cdot 4,\\ 10\\cdot 16,\\ 16\\cdot 2,\\ 9\\cdot 7] \\bmod 17 = [12,\\ 7,\\ 15,\\ 12]$.\n\n**4. Inverse NTT ($\\omega_4^{-1} = 4$, scale by $4^{-1} = 13$):**\n- Bit-reversal: $[12, 15, 7, 12]$.\n- Stage $\\text{len} = 2$ ($w = 1$): $(12+15, 12-15) \\equiv (10, 14)$ and $(7+12, 7-12) \\equiv (2, 12)$, giving $[10, 14, 2, 12]$.\n- Stage $\\text{len} = 4$ ($w \\in \\{1, 4\\}$):\n  - $(0, 2), w = 1$: $t = 2 \\implies (12, 8)$.\n  - $(1, 3), w = 4$: $t = (4 \\cdot 12) \\bmod 17 = 14 \\implies (28 \\bmod 17,\\ 0) = (11, 0)$.\n  - Unscaled: $[12, 11, 8, 0]$.\n- Multiply by $4^{-1} = 13 \\pmod{17}$: $[156, 143, 104, 0] \\bmod 17 = [3, 7, 2, 0]$.\n\nExact match with $(1 + 2x)(3 + x) = 3 + 7x + 2x^2$.",
+   "why": "Tracing a complete $n = 4$ multiplication by hand verifies that bit-reversal, in-place butterflies, Fermat inverses, and final scaling all fit together cleanly in $\\mathbb{Z}_p$."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R3"
+   ],
+   "see": "Running the exact same bit-reversal and bottom-up butterfly passes with modular arithmetic and Fermat inverses recovers $[3, 7, 2, 0]$ with zero error and zero floating-point operations.",
+   "why": "Since modular roots of unity obey the exact same algebraic identities as complex roots of unity, swapping complex arithmetic for arithmetic modulo $p$ preserves every butterfly stage identically."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "The complete iterative NTT runs in $O(n \\log n)$ using the exact skeleton of iterative FFT: (1) bit-reversal permutation (`i.reverse_bits() >> (BITS - log_n)`), (2) bottom-up butterfly stages $\\text{len} = 2, 4, \\dots, n$ with $\\omega_{\\text{len}} = g^{(p-1)/\\text{len}} \\bmod p$ (inverted via $\\omega_{\\text{len}}^{p-2} \\bmod p$ when `invert == true`), branchless modular add/sub, and exact twiddle update $w \\leftarrow (w \\cdot \\omega_{\\text{len}}) \\bmod p$, and (3) final scaling by $n^{p-2} \\bmod p$ on the inverse pass."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C1",
+    "C3"
+   ],
+   "we can": "Since direct NTT modulo $10^9 + 7$ is impossible, see if we can compute the exact unreduced integer product $A(x)B(x)$ over $\\mathbb{Z}$ first—using either `f64` FFT or a single NTT modulo $998244353$—and reduce modulo $10^9 + 7$ at the very end."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": "I2",
+   "work": "Measure the worst-case unreduced integer product for $d = 10^5$ ($n = 2^{18} = 262{,}144$) and coefficients in $[0, M - 1]$ where $M = 10^9 + 7$:\n- Maximum exact coefficient of $C(x) = A(x)B(x)$ over $\\mathbb{Z}$:\n  $$c_{\\max} = (d + 1)(M - 1)^2 = 100{,}001 \\cdot (10^9 + 6)^2 \\approx 1.00002 \\times 10^{23} \\approx 2^{76.4}$$\n- L7 FFT error-threshold scale:\n  $$n \\cdot M^2 = 2^{18} \\cdot (10^9 + 7)^2 \\approx 2.62 \\times 10^{23} \\approx 2^{77.8}$$\n  (And even up to $n = 10^6$, $n \\cdot (M - 1)^2 \\approx 10^{24} \\approx 2^{79.7}$.)\n\nCompare against our two existing $O(n \\log n)$ tools:\n1. **Single `f64` FFT:** exact ceiling is $2^{53} \\approx 9.01 \\times 10^{15}$ (practical $2^{50} \\approx 1.13 \\times 10^{15}$). Here $2^{77.8} \\gg 2^{53}$, overflowing precision by ~25 bits.\n2. **Single NTT modulo $998244353$:** modulus is $\\approx 10^9 \\approx 2^{30}$. Here $10^{23} \\gg 10^9$, so each exact integer wraps around modulo $998244353$ roughly $10^{14}$ times, destroying the value needed to compute $c_i \\bmod (10^9 + 7)$.",
+   "why": "Quantifying the exact size of the unreduced coefficients shows precisely why neither plain `f64` FFT nor a single NTT works out of the box—and by how many bits each falls short."
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "from": [
+    "R4"
+   ],
+   "see": "The exact integer product coefficients reach $\\approx 10^{23}$ (roughly 77–78 bits), exceeding `f64` precision (53 bits) by about 25 bits and exceeding a single 30-bit NTT prime by about 48 bits.",
+   "why": "Both existing transforms fail for the same single reason—the exact output integers are too wide to fit inside one transform's dynamic range—so any fix must either shrink the numbers being convolved or widen the exact modular range."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O4"
+   ],
+   "so": "Exact $O(n \\log n)$ multiplication modulo $M = 10^9 + 7$ requires bridging a ~78-bit dynamic range ($c_{\\max} \\le (d+1)(M-1)^2 \\approx 10^{23}$, and $n(M-1)^2 \\lesssim 10^{24}$ for $n \\le 10^6$). This opens two clean routes: (1) **shrink the input coefficients** so sub-convolutions fit beneath the 53-bit `f64` FFT wall, or (2) **expand the exact NTT modulus** past $10^{24}$ by combining multiple NTT-friendly primes."
+  },
+  {
+   "id": "I3",
+   "kind": "idea",
+   "from": [
+    "C4"
+   ],
+   "we can": "Take Route 1: split every ~30-bit residue modulo $10^9 + 7$ into two ~15-bit halves in base $B = 2^{15}$—just like writing a two-digit number—so that convolving the halves stays comfortably below the 53-bit `f64` ceiling."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": "I3",
+   "work": "Test base-$B$ splitting with $B = 2^{15} = 32{,}768$:\n- Coverage check: $B^2 = 2^{30} = 1{,}073{,}741{,}824 > 10^9 + 7$, so every residue $a \\in [0, 10^9 + 6]$ writes uniquely as $a = a_0 + B \\cdot a_1$ with $0 \\le a_0, a_1 < 2^{15}$.\n  Example for the maximum residue $1{,}000{,}000{,}006$:\n  $a_1 = \\lfloor 1{,}000{,}000{,}006 / 32{,}768 \\rfloor = 30{,}517$, $a_0 = 1{,}000{,}000{,}006 \\bmod 32{,}768 = 18{,}950$.\n  Check: $30{,}517 \\cdot 32{,}768 + 18{,}950 = 999{,}981{,}056 + 18{,}950 = 1{,}000{,}000{,}006$.\n\n- Test the polynomial identity $A B = (A_0 + B A_1)(B_0 + B B_1) = A_0 B_0 + B(A_0 B_1 + A_1 B_0) + B^2 A_1 B_1$ on a concrete base-$10$ toy, $(23 + 14x)(31 + 12x)$:\n  - $A_0 = 3 + 4x,\\ A_1 = 2 + x,\\ B_0 = 1 + 2x,\\ B_1 = 3 + x$.\n  - $C_0 = A_0 B_0 = 3 + 10x + 8x^2$.\n  - $C_1 = A_0 B_1 + A_1 B_0 = (9 + 15x + 4x^2) + (2 + 5x + 2x^2) = 11 + 20x + 6x^2$.\n  - $C_2 = A_1 B_1 = 6 + 5x + x^2$.\n  - Recombine $C_0 + 10 C_1 + 100 C_2$: $(3+110+600) + (10+200+500)x + (8+60+100)x^2 = 713 + 710x + 168x^2$.\n  - Direct check: $23\\cdot 31 = 713$, $23\\cdot 12 + 14\\cdot 31 = 710$, $14\\cdot 12 = 168$.\n\n- Check the `f64` precision bound for $B = 2^{15}$:\n  - For $n = 2^{18}$: $n \\cdot (2^{15})^2 = 2^{18} \\cdot 2^{30} = 2^{48} \\approx 2.81 \\times 10^{14} \\ll 2^{53} \\approx 9.01 \\times 10^{15}$.\n  - Even up to $n = 2^{20}$ (degree up to $5 \\times 10^5$): $n \\cdot (2^{15})^2 = 2^{50} \\approx 1.13 \\times 10^{15} < 2^{53}$ (inside the practical $2^{50}$ ceiling).\n- Recombination modulo $M = 10^9 + 7$: round each $c_0, c_1, c_2$ to an exact `u64`, reduce each modulo $M$, and compute $(c_0 \\bmod M + B \\cdot (c_1 \\bmod M) + (B^2 \\bmod M) \\cdot (c_2 \\bmod M)) \\bmod M$; every product is $< 10^{18} < 2^{60}$, fitting in `u64`.",
+   "why": "Splitting coefficients in base $2^{15}$ should shrink the squared-coefficient scale from 60 bits to 30 bits, so we test the algebra on concrete numbers and check the exact `f64` ceiling."
+  },
+  {
+   "id": "O5",
+   "kind": "observation",
+   "from": [
+    "R5"
+   ],
+   "see": "Writing every residue modulo $10^9 + 7$ in base $B = 2^{15}$ keeps all split coefficients under $2^{15}$, dropping the convolution ceiling $n \\cdot B^2$ from $2^{78}$ down to $2^{48}$ at $n = 2^{18}$ (and $\\le 2^{50}$ up to $n = 2^{20}$)—safely inside `f64` exactness—while the full product is just three weighted convolutions.",
+   "why": "Halving each coefficient's bit-width cuts the bit-width of every pairwise product in half from 60 bits to 30 bits, leaving 23 mantissa bits of headroom for summing $n$ terms without rounding error ever reaching $0.5$."
+  },
+  {
+   "id": "C5",
+   "kind": "conclusion",
+   "from": [
+    "O5"
+   ],
+   "so": "**Strategy 1 — Base-$2^{15}$ Coefficient Splitting (Split-FFT):** Set $B = 2^{15} = 32{,}768$ and split $A(x) = A_0(x) + B A_1(x)$ and $B(x) = B_0(x) + B B_1(x)$ with coefficients in $[0, B - 1]$. Compute the exact integer convolutions $C_0 = A_0 B_0$, $C_1 = A_0 B_1 + A_1 B_0$, and $C_2 = A_1 B_1$ via `f64` FFT and rounding to `u64` (exact for all $n \\le 2^{20}$ since $n B^2 \\le 2^{50} < 2^{53}$), then recombine each coefficient modulo $M = 10^9 + 7$ as $(c_0 \\bmod M + B(c_1 \\bmod M) + (B^2 \\bmod M)(c_2 \\bmod M)) \\bmod M$ in $O(n \\log n)$ time."
+  },
+  {
+   "id": "I4",
+   "kind": "idea",
+   "from": [
+    "C4"
+   ],
+   "we can": "Take Route 2 for zero floating-point arithmetic: run independent exact 64-bit NTTs modulo several distinct NTT-friendly primes whose product exceeds the worst-case exact coefficient $n(M - 1)^2 \\approx 10^{24}$, and reconstruct each coefficient modulo $M$ via the Chinese Remainder Theorem (CRT)."
+  },
+  {
+   "id": "R6",
+   "kind": "rough",
+   "from": "I4",
+   "work": "Count how many 30-bit NTT-friendly primes are needed to exceed $10^{24}$:\n- 1 prime: $\\sim 10^9 \\ll 10^{23}$\n- 2 primes: $\\sim 10^{18} \\ll 10^{23}$\n- 3 primes: $\\sim 10^{26} \\gg 10^{24}$\n\nCheck three classic 64-bit-safe NTT-friendly primes (all $< 2^{30}$, all with primitive root $g = 3$):\n- $p_1 = 998{,}244{,}353 = 119 \\cdot 2^{23} + 1$ (supports $n \\le 2^{23}$)\n- $p_2 = 167{,}772{,}161 = 5 \\cdot 2^{25} + 1$ (supports $n \\le 2^{25}$)\n- $p_3 = 469{,}762{,}049 = 7 \\cdot 2^{26} + 1$ (supports $n \\le 2^{26}$)\n- Product: $p_1 p_2 \\approx 1.675 \\times 10^{17}$, and $p_1 p_2 p_3 \\approx 7.87 \\times 10^{25} \\gg 10^{24} \\gg 1.00 \\times 10^{23}$.\n\nTest step-by-step mixed-radix (Garner) CRT reconstruction on a toy integer so we never need big integers when reducing modulo $M$:\n- Suppose $x \\in [0, 5 \\cdot 7 \\cdot 11 = 385)$ has remainders $r_1 = 3 \\pmod 5$, $r_2 = 2 \\pmod 7$, $r_3 = 9 \\pmod{11}$, and we want $x \\bmod 13$.\n- Write $x = v_1 + v_2 \\cdot 5 + v_3 \\cdot (5 \\cdot 7)$ with $0 \\le v_1 < 5,\\ 0 \\le v_2 < 7,\\ 0 \\le v_3 < 11$:\n  1. $v_1 = r_1 = 3$.\n  2. $3 + 5 v_2 \\equiv 2 \\pmod 7 \\implies 5 v_2 \\equiv -1 \\equiv 6 \\pmod 7$. Since $5^{-1} \\equiv 3 \\pmod 7$, $v_2 = (6 \\cdot 3) \\bmod 7 = 4$. (Now $v_1 + 5 v_2 = 23$.)\n  3. $23 + 35 v_3 \\equiv 9 \\pmod{11} \\implies 1 + 2 v_3 \\equiv 9 \\pmod{11} \\implies 2 v_3 \\equiv 8 \\pmod{11} \\implies v_3 = 4$.\n  4. Exact check: $x = 3 + 4 \\cdot 5 + 4 \\cdot 35 = 163$ ($163 \\equiv 3 \\pmod 5$, $2 \\pmod 7$, $9 \\pmod{11}$).\n  5. Reduce directly modulo $M = 13$ without ever forming $163$: $(3 + 4 \\cdot 5 + 4 \\cdot (35 \\bmod 13)) \\bmod 13 = (3 + 20 + 36) \\bmod 13 = 59 \\bmod 13 = 7$ (check: $163 = 12 \\cdot 13 + 7$).\n\nFor $p_1, p_2, p_3 < 10^9$ and $M = 10^9 + 7$, every $v_i < p_i < 10^9$, so computing $v_1, v_2, v_3$ and reducing modulo $M$ only multiplies numbers $< 10^9 + 7$—always fitting inside `u64`.",
+   "why": "We need to confirm that three real NTT-friendly primes surpass $10^{24}$ and verify that Garner's mixed-radix CRT lets us reduce directly modulo $10^9 + 7$ inside 64-bit integers."
+  },
+  {
+   "id": "O6",
+   "kind": "observation",
+   "from": [
+    "R6"
+   ],
+   "see": "Three 30-bit NTT primes ($998244353$, $167772161$, $469762049$) all support transforms up to at least $2^{23}$ and have product $7.87 \\times 10^{25} \\gg 10^{24}$, while writing each coefficient in mixed-radix form $x = v_1 + v_2 p_1 + v_3 p_1 p_2$ computes $x \\bmod M$ using only 64-bit modular multiplications.",
+   "why": "Because every exact product coefficient is strictly smaller than $p_1 p_2 p_3$, it can never wrap around the combined modulus, so its three remainders determine it uniquely and Garner's representation reduces it modulo $M$ without needing big integers."
+  },
+  {
+   "id": "C6",
+   "kind": "conclusion",
+   "from": [
+    "O6"
+   ],
+   "so": "**Strategy 2 — Three-Prime NTT + CRT (Garner's Algorithm):** Run three exact 64-bit iterative NTTs modulo $p_1 = 998244353$, $p_2 = 167772161$, and $p_3 = 469762049$ (all with $g = 3$, transform ceiling $\\ge 2^{23}$, and $p_1 p_2 p_3 \\approx 7.87 \\times 10^{25} \\gg n(M-1)^2$ for $M = 10^9 + 7$ and $n \\le 10^6$). For each coefficient's remainders $(r_1, r_2, r_3)$, compute the mixed-radix digits\n$$v_1 = r_1, \\quad v_2 = (r_2 - v_1) p_1^{-1} \\bmod p_2, \\quad v_3 = \\big(r_3 - (v_1 + v_2 p_1) \\bmod p_3\\big)(p_1 p_2)^{-1} \\bmod p_3$$\nand output $\\big(v_1 + v_2 (p_1 \\bmod M) + v_3 ((p_1 p_2) \\bmod M)\\big) \\bmod M$—achieving exact $O(n \\log n)$ multiplication modulo any modulus $M$ with zero floating-point operations and zero precision loss."
+  }
+ ],
+ "shape_problems": []
+}

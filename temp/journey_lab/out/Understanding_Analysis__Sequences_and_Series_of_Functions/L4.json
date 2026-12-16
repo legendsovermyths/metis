@@ -1,0 +1,174 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Pick a few specific values of $x$ and compute the first several partial sums $s_k(x) = \\sum_{n=1}^k \\frac{\\sin(nx)}{n^3}$:\n\n- At $x = 0$: $\\sin(0) = 0$, so $s_1(0) = 0$, $s_2(0) = 0$, $s_3(0) = 0$, and in fact $s_k(0) = 0$ for all $k$.\n- At $x = \\frac{\\pi}{2}$:\n  - $s_1(\\pi/2) = \\frac{\\sin(\\pi/2)}{1} = 1$\n  - $s_2(\\pi/2) = 1 + \\frac{\\sin(\\pi)}{8} = 1$\n  - $s_3(\\pi/2) = 1 + 0 + \\frac{\\sin(3\\pi/2)}{27} = 1 - \\frac{1}{27} \\approx 0.96296$\n  - $s_4(\\pi/2) = 1 - \\frac{1}{27} + 0 \\approx 0.96296$\n  - $s_5(\\pi/2) = 1 - \\frac{1}{27} + \\frac{1}{125} \\approx 0.97096$\n- At $x = 1$:\n  - $s_1(1) = \\sin(1) \\approx 0.84147$\n  - $s_2(1) \\approx 0.84147 + \\frac{\\sin(2)}{8} \\approx 0.84147 + 0.11366 = 0.95513$\n  - $s_3(1) \\approx 0.95513 + \\frac{\\sin(3)}{27} \\approx 0.95513 + 0.00523 = 0.96036$\n  - $s_4(1) \\approx 0.96036 + \\frac{\\sin(4)}{64} \\approx 0.96036 - 0.01182 = 0.94854$\n  - $s_5(1) \\approx 0.94854 + \\frac{\\sin(5)}{125} \\approx 0.94854 - 0.00767 = 0.94087$\n\nAt every point we tried, the numbers settle down very quickly because the denominators $1, 8, 27, 64, 125$ grow fast.",
+   "why": "When faced with an infinite series of functions, the most natural first step is to plug in a few concrete numbers for $x$ and compute the first few partial sums to see how the series behaves."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Write out the first few partial sums as functions of $x$ instead of fixing one point at a time:\n\n- $s_1(x) = \\sin(x)$\n- $s_2(x) = \\sin(x) + \\frac{\\sin(2x)}{8}$\n- $s_3(x) = \\sin(x) + \\frac{\\sin(2x)}{8} + \\frac{\\sin(3x)}{27}$\n\nEach individual term $f_n(x) = \\frac{\\sin(nx)}{n^3}$ is continuous and differentiable on $\\mathbb{R}$, with derivative $f'_n(x) = \\frac{n\\cos(nx)}{n^3} = \\frac{\\cos(nx)}{n^2}$. Because $s_1, s_2, s_3$ are finite sums, each $s_k$ is automatically continuous and differentiable on $\\mathbb{R}$, with:\n\n- $s'_1(x) = \\cos(x)$\n- $s'_2(x) = \\cos(x) + \\frac{\\cos(2x)}{4}$\n- $s'_3(x) = \\cos(x) + \\frac{\\cos(2x)}{4} + \\frac{\\cos(3x)}{9}$",
+   "why": "We already know theorems about sequences of continuous and differentiable functions, so we write down the partial sums as functions of $x$ to see what properties each one has."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1",
+    "R2"
+   ],
+   "see": "An infinite series of functions is really just a sequence of ordinary functions—its sequence of partial sums $s_1(x), s_2(x), s_3(x), \\dots$—and whenever every term $f_n$ is continuous or differentiable, every partial sum $s_k$ inherits that property, with $s'_k$ equal to the sum of the first $k$ derivatives.",
+   "why": "Each partial sum is a finite sum of terms, so standard finite-sum rules for continuity and differentiation apply to every $s_k$, whereas without viewing the series through its sequence of partial sums we could not bring our sequence-of-functions theorems to bear at all."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "**Definition 6.4.1 (Convergence of Series of Functions):** For functions $f_n$ defined on $A \\subseteq \\mathbb{R}$, define the $k$-th partial sum $s_k(x) = \\sum_{n=1}^k f_n(x)$. We say $\\sum_{n=1}^{\\infty} f_n(x)$ converges pointwise (respectively, uniformly) on $A$ to $f(x)$ if the sequence of functions $(s_k)$ converges pointwise (respectively, uniformly) on $A$ to $f$. Moreover, if each $f_n$ is continuous (or differentiable) on $A$, then every $s_k$ is continuous (or differentiable, with $s'_k = \\sum_{n=1}^k f'_n$) on $A$."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "**Theorem 6.4.2 (Term-by-term Continuity Theorem):** If each $f_n$ is continuous on $A \\subseteq \\mathbb{R}$ and $\\sum_{n=1}^{\\infty} f_n$ converges uniformly on $A$ to $f$, then $f$ is continuous on $A$. **Proof:** Each partial sum $s_k = \\sum_{n=1}^k f_n$ is continuous on $A$ as a finite sum of continuous functions, and since $s_k \\to f$ uniformly on $A$, the Continuous Limit Theorem (Theorem 6.2.6) guarantees that $f$ is continuous on $A$."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1",
+    "C2"
+   ],
+   "we can": "To prove that $f(x) = \\sum_{n=1}^{\\infty} \\frac{\\sin(nx)}{n^3}$ is well-defined and continuous on $\\mathbb{R}$, we should show that its partial sums $(s_k)$ converge uniformly on $\\mathbb{R}$. Since we do not have a closed-form formula for $f(x)$ to estimate $|s_k(x) - f(x)|$ directly, we can use the Cauchy Criterion for Uniform Convergence (Theorem 6.2.5) and examine $|s_n(x) - s_m(x)|$ instead."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": "I1",
+   "work": "Take $m = 2$ and $n = 5$, and subtract $s_2(x)$ from $s_5(x)$. The first two terms cancel completely:\n$$s_5(x) - s_2(x) = \\left(\\sin x + \\frac{\\sin 2x}{8} + \\frac{\\sin 3x}{27} + \\frac{\\sin 4x}{64} + \\frac{\\sin 5x}{125}\\right) - \\left(\\sin x + \\frac{\\sin 2x}{8}\\right) = \\frac{\\sin 3x}{27} + \\frac{\\sin 4x}{64} + \\frac{\\sin 5x}{125}.$$\n\nCheck the size of $|s_5(x) - s_2(x)|$ at several values of $x$:\n- At $x = \\frac{\\pi}{2}$: $|s_5(\\pi/2) - s_2(\\pi/2)| = \\left|-\\frac{1}{27} + 0 + \\frac{1}{125}\\right| \\approx 0.02904$.\n- At $x = 1$: $|s_5(1) - s_2(1)| \\approx |0.00523 - 0.01182 - 0.00767| = 0.01426$.\n- At $x = 100$: since $|\\sin(300)|, |\\sin(400)|, |\\sin(500)|$ are all at most $1$, the triangle inequality gives\n  $$|s_5(100) - s_2(100)| \\le \\frac{1}{27} + \\frac{1}{64} + \\frac{1}{125} \\approx 0.03704 + 0.01563 + 0.00800 = 0.06066.$$\n\nIn fact, because $|\\sin(kx)| \\le 1$ everywhere, this exact same bound $0.06066$ holds for every $x \\in \\mathbb{R}$ simultaneously.",
+   "why": "We test $|s_n(x) - s_m(x)|$ on a concrete pair $(m, n) = (2, 5)$ across different $x$-values to see how it simplifies and how we can bound it uniformly in $x$."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": "I1",
+   "work": "Now try larger values of $m$ and $n$:\n\n- For $m = 10, n = 13$:\n  $$|s_{13}(x) - s_{10}(x)| = \\left|\\frac{\\sin(11x)}{11^3} + \\frac{\\sin(12x)}{12^3} + \\frac{\\sin(13x)}{13^3}\\right| \\le \\frac{1}{1331} + \\frac{1}{1728} + \\frac{1}{2197} \\approx 0.00179$$\n  for every $x \\in \\mathbb{R}$.\n- For $m = 100, n = 1000$:\n  $$|s_{1000}(x) - s_{100}(x)| = \\left|\\sum_{k=101}^{1000} \\frac{\\sin(kx)}{k^3}\\right| \\le \\sum_{k=101}^{1000} \\frac{|\\sin(kx)|}{k^3} \\le \\sum_{k=101}^{1000} \\frac{1}{k^3}.$$\n\nThe bounding sum is a finite block from the convergent numerical $p$-series $\\sum_{k=1}^{\\infty} \\frac{1}{k^3}$ ($p = 3 > 1$). Even the entire infinite tail from $101$ onward is at most $\\int_{100}^{\\infty} t^{-3}\\,dt = \\frac{1}{2 \\cdot 100^2} = 0.00005$—tiny, and completely independent of $x$.",
+   "why": "We check larger indices $m$ and $n$ to verify that the $x$-free upper bound really shrinks toward $0$ as $m$ and $n$ grow."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R3",
+    "R4"
+   ],
+   "see": "In both R3 and R4, subtracting two partial sums $s_n(x) - s_m(x)$ with $n > m$ cancels the first $m$ terms and leaves only the finite block $f_{m+1}(x) + f_{m+2}(x) + \\cdots + f_n(x)$.",
+   "why": "Since $s_n(x)$ equals $s_m(x)$ plus the terms from $m+1$ to $n$, their difference isolates that tail block; if those tail blocks could not be made uniformly small for all $x$, adding more terms could still shift the sum noticeably at some $x$ and prevent uniform convergence."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "**Theorem 6.4.4 (Cauchy Criterion for Uniform Convergence of Series):** A series $\\sum_{n=1}^{\\infty} f_n$ converges uniformly on $A \\subseteq \\mathbb{R}$ if and only if for every $\\epsilon > 0$, there exists $N \\in \\mathbb{N}$ such that $|f_{m+1}(x) + f_{m+2}(x) + \\cdots + f_n(x)| < \\epsilon$ whenever $n > m \\ge N$ and $x \\in A$. (This follows immediately from applying Theorem 6.2.5 to $s_k = \\sum_{j=1}^k f_j$, since $s_n(x) - s_m(x) = \\sum_{k=m+1}^n f_k(x)$.)"
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R3",
+    "R4"
+   ],
+   "see": "In R3 and R4, we eliminated $x$ completely by trapping each term's absolute value below a constant independent of $x$ ($\\left|\\frac{\\sin(kx)}{k^3}\\right| \\le \\frac{1}{k^3}$) and using the triangle inequality, which trapped the entire tail $|s_n(x) - s_m(x)|$ below the tail of a convergent series of constants ($\\sum \\frac{1}{k^3}$).",
+   "why": "Because a convergent numerical series does not depend on $x$ and its own tails must shrink below any $\\epsilon > 0$ once $m$ and $n$ are large enough, it forces the function-series tails below $\\epsilon$ at every $x$ simultaneously; if the bounding numerical series diverged, its tails would not shrink to $0$ and would give us no small bound."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "**Corollary 6.4.5 (Weierstrass M-Test):** For each $n \\in \\mathbb{N}$, let $f_n$ be defined on $A \\subseteq \\mathbb{R}$, and suppose there exist real numbers $M_n > 0$ (or $M_n \\ge 0$) such that $|f_n(x)| \\le M_n$ for all $x \\in A$. If $\\sum_{n=1}^{\\infty} M_n$ converges, then $\\sum_{n=1}^{\\infty} f_n$ converges uniformly on $A$. **Proof:** Given $\\epsilon > 0$, since $\\sum_{n=1}^{\\infty} M_n$ converges, the Cauchy Criterion for numerical series gives $N \\in \\mathbb{N}$ such that $\\sum_{k=m+1}^n M_k < \\epsilon$ for all $n > m \\ge N$. Then for all $x \\in A$ and $n > m \\ge N$,\n$$\\left|\\sum_{k=m+1}^n f_k(x)\\right| \\le \\sum_{k=m+1}^n |f_k(x)| \\le \\sum_{k=m+1}^n M_k < \\epsilon.$$\nBy Theorem 6.4.4 (C3), $\\sum_{n=1}^{\\infty} f_n$ converges uniformly on $A$. This is the general convergence test for infinite series of functions revealed by our proof."
+  },
+  {
+   "id": "C5",
+   "kind": "conclusion",
+   "from": [
+    "O1",
+    "O3"
+   ],
+   "so": "**$f$ is well-defined and continuous on $\\mathbb{R}$:** For $f_n(x) = \\frac{\\sin(nx)}{n^3}$ on $A = \\mathbb{R}$, we have $|f_n(x)| = \\frac{|\\sin(nx)|}{n^3} \\le \\frac{1}{n^3} =: M_n$ for all $x \\in \\mathbb{R}$. Since $\\sum_{n=1}^{\\infty} \\frac{1}{n^3}$ converges ($p$-series with $p = 3 > 1$), the Weierstrass M-Test (C4) proves that $\\sum_{n=1}^{\\infty} \\frac{\\sin(nx)}{n^3}$ converges uniformly (and hence pointwise) on $\\mathbb{R}$, so $f(x)$ is well-defined on $\\mathbb{R}$. Because each term $\\frac{\\sin(nx)}{n^3}$ is continuous on $\\mathbb{R}$, the Term-by-term Continuity Theorem (C2) proves that $f$ is continuous on $\\mathbb{R}$."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C1",
+    "C4",
+    "C5"
+   ],
+   "we can": "Now we want to determine whether $f$ is differentiable on $\\mathbb{R}$ and find $f'(x)$. Our Differentiable Limit Theorems for sequences (Theorems 6.3.1 and 6.3.3) require uniform convergence of the *derivative* sequence $(s'_k)$ on closed bounded intervals $[a, b]$. We can differentiate $s_k(x)$ term by term, test the resulting series with the Weierstrass M-Test, and see how to handle the fact that our domain is all of $\\mathbb{R}$ rather than a single interval $[a, b]$."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": "I2",
+   "work": "From R2, the derivative of the $k$-th partial sum is\n$$s'_k(x) = \\sum_{n=1}^k f'_n(x) = \\sum_{n=1}^k \\frac{n\\cos(nx)}{n^3} = \\sum_{n=1}^k \\frac{\\cos(nx)}{n^2}.$$\n\nTest concrete values:\n- At $x = 0$: $s'_1(0) = 1$, $s'_2(0) = 1.25$, $s'_3(0) \\approx 1.36111$, $s'_4(0) \\approx 1.42361$.\n- At $x = \\pi$: $s'_1(\\pi) = -1$, $s'_2(\\pi) = -0.75$, $s'_3(\\pi) \\approx -0.86111$, $s'_4(\\pi) \\approx -0.79861$.\n\nTest a tail bound for $m = 10, n = 13$ at any $x \\in \\mathbb{R}$:\n$$|s'_{13}(x) - s'_{10}(x)| = \\left|\\frac{\\cos(11x)}{11^2} + \\frac{\\cos(12x)}{12^2} + \\frac{\\cos(13x)}{13^2}\\right| \\le \\frac{1}{121} + \\frac{1}{144} + \\frac{1}{169} \\approx 0.02113.$$\n\nIn general, every term satisfies $\\left|\\frac{\\cos(nx)}{n^2}\\right| \\le \\frac{1}{n^2}$ for all $x \\in \\mathbb{R}$, and $\\sum_{n=1}^{\\infty} \\frac{1}{n^2}$ still converges ($p$-series with $p = 2 > 1$).",
+   "why": "We differentiate the partial sums and check whether the derivative series still obeys the Weierstrass M-Test on $\\mathbb{R}$."
+  },
+  {
+   "id": "R6",
+   "kind": "rough",
+   "from": "R5",
+   "work": "Theorem 6.3.3 is stated on a closed bounded interval $[a, b]$ and only needs $(s'_k)$ to converge uniformly on $[a, b]$ and $(s_k(x_0))$ to converge at one point $x_0 \\in [a, b]$. Try applying it at concrete points in $\\mathbb{R}$:\n\n- To find $f'(5)$, choose the closed bounded interval $[-10, 10]$, which contains both $x_0 = 0$ and $x = 5$. On $[-10, 10]$: each $s_k$ is differentiable; $(s'_k)$ converges uniformly on $\\mathbb{R}$ (by R5 and the M-Test), hence uniformly on $[-10, 10]$, to $g(x) = \\sum_{n=1}^{\\infty} \\frac{\\cos(nx)}{n^2}$; and at $x_0 = 0 \\in [-10, 10]$, $s_k(0) = 0$ converges to $0$. So Theorem 6.3.3 on $[-10, 10]$ gives $f$ differentiable on $[-10, 10]$ with $f'(5) = g(5) = \\sum_{n=1}^{\\infty} \\frac{\\cos(5n)}{n^2}$.\n- To find $f'(-100)$, pick $[-101, 101]$, which contains both $0$ and $-100$. The exact same conditions hold on $[-101, 101]$, giving $f'(-100) = \\sum_{n=1}^{\\infty} \\frac{\\cos(-100n)}{n^2}$.\n\nNotice that on any closed bounded interval containing $0$, checking convergence of $\\sum f_n(0)$ at that single point together with uniform convergence of $\\sum f'_n$ on the interval is already enough for Theorem 6.3.3 to yield both uniform convergence of $\\sum f_n$ on that interval and $f' = \\sum f'_n$.",
+   "why": "Theorem 6.3.3 applies to closed bounded intervals $[a, b]$, so we test catching specific points like $5$ and $-100$ inside closed bounded intervals to see how to justify differentiability on all of $\\mathbb{R}$."
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "from": [
+    "R5"
+   ],
+   "see": "Differentiating $\\frac{\\sin(nx)}{n^3}$ lowers the power of $n$ in the denominator from $n^3$ to $n^2$, producing $\\frac{\\cos(nx)}{n^2}$, which is still bounded uniformly by $\\frac{1}{n^2}$ for all $x \\in \\mathbb{R}$—and $\\sum \\frac{1}{n^2}$ still converges.",
+   "why": "Since $|\\cos(nx)| \\le 1$ everywhere and $p = 2 > 1$, the derivative series still passes the Weierstrass M-Test on $\\mathbb{R}$; if the original denominator had only been $n^2$, differentiating would leave $\\frac{1}{n}$ and the M-Test would fail."
+  },
+  {
+   "id": "O5",
+   "kind": "observation",
+   "from": [
+    "R6"
+   ],
+   "see": "On any closed bounded interval $[a, b]$ containing a point $x_0$ where $\\sum f_n(x_0)$ converges, uniform convergence of $\\sum f'_n$ on $[a, b]$ immediately feeds the partial sums $(s_k)$ into Theorem 6.3.3; and because any point $x \\in \\mathbb{R}$ can be placed inside a closed bounded interval containing $x_0$ (like $[-10, 10]$ for $5$ or $[-101, 101]$ for $-100$), differentiability and the term-by-term derivative formula hold at every $x \\in \\mathbb{R}$.",
+   "why": "Differentiability at a point $x$ is a local property, so covering $x$ by any closed bounded interval where Theorem 6.3.3 holds is enough to determine $f'(x)$; without uniform convergence of $\\sum f'_n$ on that interval, Theorem 6.3.3 would not apply and the limit of $s'_k$ could disagree with $f'$."
+  },
+  {
+   "id": "C6",
+   "kind": "conclusion",
+   "from": [
+    "O1",
+    "O5"
+   ],
+   "so": "**Theorem 6.4.3 (Term-by-term Differentiability Theorem):** Let $f_n$ be differentiable functions on a closed bounded interval $[a, b]$, and assume $\\sum_{n=1}^{\\infty} f'_n(x)$ converges uniformly to a limit $g(x)$ on $[a, b]$. If there exists a point $x_0 \\in [a, b]$ where $\\sum_{n=1}^{\\infty} f_n(x_0)$ converges, then $\\sum_{n=1}^{\\infty} f_n(x)$ converges uniformly on $[a, b]$ to a differentiable function $f(x)$ satisfying $f'(x) = g(x) = \\sum_{n=1}^{\\infty} f'_n(x)$ on $[a, b]$. **Proof:** Apply the Stronger Differentiable Limit Theorem (Theorem 6.3.3) to the partial sums $s_k = \\sum_{n=1}^k f_n$, using C1 to note that each $s_k$ is differentiable with $s'_k = \\sum_{n=1}^k f'_n$. More generally, if these hypotheses hold on any interval $A \\subseteq \\mathbb{R}$ (such as $A = \\mathbb{R}$), applying this result to every closed bounded subinterval $[a, b] \\subseteq A$ containing $x_0$ shows that $\\sum_{n=1}^{\\infty} f_n$ converges (uniformly on every compact subinterval of $A$) to a differentiable function $f$ on $A$ with $f'(x) = \\sum_{n=1}^{\\infty} f'_n(x)$ for all $x \\in A$."
+  },
+  {
+   "id": "C7",
+   "kind": "conclusion",
+   "from": [
+    "O4",
+    "O5"
+   ],
+   "so": "**$f$ is differentiable on $\\mathbb{R}$ with $f'(x) = \\sum_{n=1}^{\\infty} \\frac{\\cos(nx)}{n^2}$:** Each term $f_n(x) = \\frac{\\sin(nx)}{n^3}$ is differentiable on $\\mathbb{R}$ with $f'_n(x) = \\frac{\\cos(nx)}{n^2}$. For all $x \\in \\mathbb{R}$, $|f'_n(x)| = \\frac{|\\cos(nx)|}{n^2} \\le \\frac{1}{n^2}$, and $\\sum_{n=1}^{\\infty} \\frac{1}{n^2}$ converges ($p$-series with $p = 2 > 1$). By the Weierstrass M-Test (C4), $\\sum_{n=1}^{\\infty} \\frac{\\cos(nx)}{n^2}$ converges uniformly on $\\mathbb{R}$—and hence on every closed bounded interval $[-M, M] \\subset \\mathbb{R}$—to $g(x) = \\sum_{n=1}^{\\infty} \\frac{\\cos(nx)}{n^2}$. Moreover, $\\sum_{n=1}^{\\infty} f_n(0) = 0$ converges at $x_0 = 0$ (indeed, $\\sum_{n=1}^{\\infty} f_n$ converges uniformly on $\\mathbb{R}$ by C5). Given any $x \\in \\mathbb{R}$, choose $M > |x|$ so that $0, x \\in [-M, M]$; Theorem 6.4.3 (C6) applied on $[-M, M]$ yields that $f$ is differentiable at $x$ with $f'(x) = \\sum_{n=1}^{\\infty} \\frac{\\cos(nx)}{n^2}$. Since $x \\in \\mathbb{R}$ was arbitrary, $f$ is differentiable on all of $\\mathbb{R}$ with $f'(x) = \\sum_{n=1}^{\\infty} \\frac{\\cos(nx)}{n^2}$ (and $f'$ is also continuous on $\\mathbb{R}$ by Theorem 6.4.2)."
+  }
+ ],
+ "prompt": "L4",
+ "shape_problems": []
+}

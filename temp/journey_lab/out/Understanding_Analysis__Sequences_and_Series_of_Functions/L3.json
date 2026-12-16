@@ -1,0 +1,250 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Take $h_n(x) = x^{1 + \\frac{1}{2n-1}} = x^{\\frac{2n}{2n-1}}$ on $[-1, 1]$. Its derivative is $h'_n(x) = \\frac{2n}{2n-1} x^{\\frac{1}{2n-1}}$.\n\nEvaluate $h'_n(x)$ at fixed points:\n- At $x = 0$: $h'_n(0) = 0$ for every $n$.\n- At $x = 0.5$:\n  - $n = 1$: $2(0.5)^1 = 1.000$\n  - $n = 2$: $\\frac{4}{3}(0.5)^{1/3} \\approx 1.058$\n  - $n = 5$: $\\frac{10}{9}(0.5)^{1/9} \\approx 1.029$\n  - $n = 50$: $\\frac{100}{99}(0.5)^{1/99} \\approx 1.003 \\to 1$\n- At $x = -0.5$: since $2n-1$ is odd, $h'_n(-0.5) = -h'_n(0.5)$, giving $-1.000, -1.058, -1.029, -1.003 \\to -1$.\n\nSo $h'_n(x)$ converges pointwise to $1$ for $x > 0$, $-1$ for $x < 0$, and $0$ at $x = 0$. Now check near $x = 0$ by picking $x_n = (0.5)^{2n-1} > 0$:\n- $n = 2$: $x_2 = 0.125$, $h'_2(0.125) = \\frac{4}{3}(0.5) \\approx 0.667$ (distance $0.333$ from $1$)\n- $n = 5$: $x_5 \\approx 0.00195$, $h'_5(x_5) = \\frac{10}{9}(0.5) \\approx 0.556$ (distance $0.444$ from $1$)\n- $n = 50$: $x_{50} = (0.5)^{99}$, $h'_{50}(x_{50}) = \\frac{100}{99}(0.5) \\approx 0.505$ (distance $0.495$ from $1$)\n\nEven though $h_n \\to |x|$ uniformly, $(h'_n)$ does not converge uniformly on $[-1, 1]$ (its pointwise limit is even discontinuous at $0$, which by the Continuous Limit Theorem already rules out uniform convergence).",
+   "why": "To diagnose what goes wrong in the first counterexample from the problem statement, we compute the derivatives $h'_n$ numerically and see how they behave."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Take $p_n(x) = \\frac{\\sin(nx)}{n}$ on $[-1, 1]$, where $|p_n(x)| \\le \\frac{1}{n}$ (for $n = 100$, $|p_{100}(x)| \\le 0.01$ everywhere), so $p_n \\to 0$ uniformly.\n\nCompute $p'_n(x) = \\cos(nx)$ at concrete points in $[-1, 1]$:\n- At $x = 0$: $p'_n(0) = \\cos(0) = 1$ for all $n$, so $\\lim p'_n(0) = 1 \\neq 0 = p'(0)$.\n- At $x = \\frac{\\pi}{4} \\approx 0.785$:\n  - $n = 1$: $\\cos(\\pi/4) \\approx 0.707$\n  - $n = 2$: $\\cos(\\pi/2) = 0$\n  - $n = 3$: $\\cos(3\\pi/4) \\approx -0.707$\n  - $n = 4$: $\\cos(\\pi) = -1$\n  - $n = 8$: $\\cos(2\\pi) = 1$\n  It cycles forever and never converges.\n- At $x = 1$: $n = 1 \\implies 0.540$, $n = 2 \\implies -0.416$, $n = 3 \\implies -0.990$, $n = 6 \\implies 0.960$; it oscillates without converging.\n\nHere $(p'_n)$ fails even to converge pointwise on $[-1, 1]$, let alone uniformly.",
+   "why": "We examine the second counterexample in the problem statement to see how its derivatives behave compared to $h'_n$."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": [
+    "R1",
+    "R2"
+   ],
+   "work": "Test $r_n(x) = \\frac{x^n}{n}$ on $[0, 1]$, where $0 \\le r_n(x) \\le \\frac{1}{n}$ (at $n = 100$, $|r_{100}(x)| \\le 0.01$ everywhere), so $r_n \\to r \\equiv 0$ uniformly and $r$ IS differentiable everywhere with $r'(x) = 0$.\n\nCompute $r'_n(x) = x^{n-1}$:\n- At $x = 0.5$: $n = 2 \\implies 0.5$, $n = 5 \\implies 0.0625$, $n = 10 \\implies 0.00195 \\to 0$.\n- At $x = 0.9$: $n = 2 \\implies 0.9$, $n = 10 \\implies 0.9^9 \\approx 0.387$, $n = 50 \\implies 0.9^{49} \\approx 0.0057 \\to 0$.\n- At $x = 1$: $r'_n(1) = 1^{n-1} = 1$ for every $n$, so $\\lim r'_n(1) = 1 \\neq 0 = r'(1)$.\n\nHere $(r'_n)$ converges pointwise at every point of $[0, 1]$, yet fails to converge uniformly on $[0, 1]$ (at $x_n = (0.5)^{1/(n-1)} < 1$, we have $r'_n(x_n) = 0.5$, staying $0.5$ away from the pointwise limit $0$). And at $x = 1$, $r'(1) \\neq \\lim r'_n(1)$.",
+   "why": "In R1 the limit had a corner and in R2 the derivatives did not converge pointwise, so we test an example where $f$ is differentiable and $(f'_n)$ converges pointwise everywhere, failing only uniform convergence."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1",
+    "R2",
+    "R3"
+   ],
+   "see": "In all three examples, $(f_n)$ converges uniformly to $f$, yet either $f$ fails to be differentiable or $f' \\neq \\lim f'_n$; in every single case, the sequence of derivatives $(f'_n)$ fails to converge uniformly (in R2 it diverges pointwise, and in R1 and R3 it converges pointwise but not uniformly).",
+   "why": "Uniform convergence of the heights $f_n(x)$ says nothing about how fast the slopes $f'_n(x)$ can wiggle or jump in shrinking neighborhoods, so if $(f'_n)$ does not converge uniformly, the slopes can pile up into a corner or disagree with the derivative of the limit."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "Uniform convergence of $(f_n)$—even together with pointwise convergence of $(f'_n)$—does not guarantee that $f$ is differentiable with $f' = \\lim f'_n$. To control the derivative of the limit, we must assume that $(f'_n)$ converges uniformly on $[a, b]$ to some function $g$."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1"
+   ],
+   "we can": "Test whether uniform convergence of $(f'_n)$ on $[a, b]$ is already enough on its own to force $(f_n)$ to converge, or what extra hypothesis on $(f_n)$ is still needed."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": [
+    "I1"
+   ],
+   "work": "Test two sequences on $[0, 1]$ whose derivatives converge uniformly (in fact are constant in $n$):\n\n1. Let $f_n(x) = x^2 + n$. Then $f'_n(x) = 2x$ for all $n$, so $f'_n \\to 2x$ uniformly with error $0$. Yet:\n   - At $x = 0$: $f_1(0) = 1, f_2(0) = 2, f_{100}(0) = 100 \\to \\infty$.\n   - At $x = 0.5$: $f_1(0.5) = 1.25, f_2(0.5) = 2.25, f_{100}(0.5) = 100.25 \\to \\infty$.\n\n2. Let $f_n(x) = x^2 + (-1)^n$. Again $f'_n(x) = 2x$ converges uniformly, yet:\n   - At $x = 0$: $f_n(0)$ alternates $-1, 1, -1, 1, \\dots$.\n   - At $x = 1$: $f_n(1)$ alternates $0, 2, 0, 2, \\dots$.\n\nIn both cases $(f_n)$ diverges at every point of $[0, 1]$.",
+   "why": "We check simple examples where $f'_n$ converges uniformly to see how $(f_n)$ can still fail to converge."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R4"
+   ],
+   "see": "Even when $(f'_n)$ converges uniformly on $[a, b]$, $(f_n)$ can diverge everywhere by shifting vertically by arbitrary constants $c_n$.",
+   "why": "Derivatives ignore additive constants, so knowing only $(f'_n)$ leaves the vertical position of each $f_n$ completely unconstrained unless we anchor $(f_n)$ at least at one point."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "Uniform convergence of $(f'_n)$ on $[a, b]$ alone cannot guarantee convergence of $(f_n)$; we must also assume that $(f_n(x_0))$ converges for at least one point $x_0 \\in [a, b]$."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C1",
+    "C2"
+   ],
+   "we can": "Check whether anchoring $(f_n)$ at just one point $x_0 \\in [a, b]$, together with uniform convergence of $(f'_n)$ on $[a, b]$, is already strong enough to force $(f_n)$ to converge uniformly on all of $[a, b]$."
+  },
+  {
+   "id": "I3",
+   "kind": "idea",
+   "from": [
+    "I2"
+   ],
+   "we can": "Because we do not yet know a limit function $f$, we can use the Cauchy Criterion for Uniform Convergence (Theorem 6.2.5) and measure how far the vertical gap $|f_m(x) - f_n(x)|$ can drift away from the gap $|f_m(x_0) - f_n(x_0)|$ when the slopes $f'_m$ and $f'_n$ are uniformly close."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": [
+    "I3"
+   ],
+   "work": "Take $f_n(x) = x^2 + \\frac{\\sin(x) + 1}{n}$ on $[0, 2]$, anchored at $x_0 = 1$, and compare $n = 10$ with $m = 20$.\n\n- Slope difference: $|f'_{20}(x) - f'_{10}(x)| = \\frac{|\\cos(x)|}{20} \\le 0.05$ for all $x \\in [0, 2]$.\n- Gap at $x_0 = 1$: $|f_{20}(1) - f_{10}(1)| = \\frac{\\sin(1) + 1}{20} \\approx \\frac{1.8415}{20} \\approx 0.0921$.\n\nNow check the change in the gap $f_{20} - f_{10}$ between $x_0 = 1$ and several points $x \\in [0, 2]$:\n- $x = 0$: $|(f_{20}(0) - f_{10}(0)) - (f_{20}(1) - f_{10}(1))| = \\frac{|\\sin(0) - \\sin(1)|}{20} \\approx 0.0421$. Divided by $|0 - 1| = 1$ gives $0.0421 \\le 0.05$. Total gap: $|f_{20}(0) - f_{10}(0)| = 0.0500 \\le 0.0921 + 0.05(1) = 0.1421$.\n- $x = 0.5$: gap change $= \\frac{|0.4794 - 0.8415|}{20} \\approx 0.0181$. Divided by $|0.5 - 1| = 0.5$ gives $0.0362 \\le 0.05$. Total gap: $0.0740 \\le 0.0921 + 0.05(0.5) = 0.1171$.\n- $x = 1.5$: gap change $= \\frac{|0.9975 - 0.8415|}{20} = 0.0078$. Divided by $|1.5 - 1| = 0.5$ gives $0.0156 \\le 0.05$. Total gap: $0.0999 \\le 0.0921 + 0.05(0.5) = 0.1171$.\n- $x = 2$: gap change $= \\frac{|0.9093 - 0.8415|}{20} \\approx 0.0034$. Divided by $|2 - 1| = 1$ gives $0.0034 \\le 0.05$. Total gap: $0.0955 \\le 0.0921 + 0.05(1) = 0.1421$.\n\nAt every $x \\in [0, 2]$, $|f_{20}(x) - f_{10}(x)| \\le 0.0921 + 0.05 \\cdot (2 - 0) = 0.1921$.",
+   "why": "We compute concrete Cauchy gaps $|f_m(x) - f_n(x)|$ relative to the anchor $x_0 = 1$ to see how the uniform bound on $|f'_m - f'_n|$ controls the gap everywhere."
+  },
+  {
+   "id": "R6",
+   "kind": "rough",
+   "from": [
+    "I3"
+   ],
+   "work": "Take $f_n(x) = \\frac{x}{n}$ anchored at $x_0 = 0$ (where $f_n(0) = 0$ for all $n$), with $n = 10$ and $m = 20$.\n\n- Gap at $x_0 = 0$: $|f_{20}(0) - f_{10}(0)| = 0$.\n- Slope difference: $|f'_{20}(x) - f'_{10}(x)| = |0.05 - 0.10| = 0.05$ everywhere.\n\nCheck the maximum gap $|f_{20}(x) - f_{10}(x)|$ on intervals of different lengths:\n- On $[0, 2]$: max at $x = 2$ is $|0.10 - 0.20| = 0.10 = 0.05 \\times 2$.\n- On $[0, 10]$: max at $x = 10$ is $|0.50 - 1.00| = 0.50 = 0.05 \\times 10$.\n- On $[0, 100]$: max at $x = 100$ is $|5.00 - 10.00| = 5.00 = 0.05 \\times 100$.\n\nThe gap grows proportionally to the horizontal distance $|x - x_0| \\le b - a$. On any bounded interval $[a, b]$, $b - a$ is fixed, so shrinking $|f'_m - f'_n|$ below $\\frac{\\epsilon}{2(b - a)}$ keeps the added drift below $\\frac{\\epsilon}{2}$ everywhere.",
+   "why": "We test how the domain length affects the gap bound, since even a tiny constant slope error accumulates over long distances."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R5",
+    "R6"
+   ],
+   "see": "Between $x_0$ and any $x \\in [a, b]$, the change in the gap $f_m - f_n$ per unit horizontal distance never exceeds the maximum slope difference $\\sup |f'_m - f'_n|$, so $|f_m(x) - f_n(x)|$ is always bounded by $|f_m(x_0) - f_n(x_0)|$ plus $(b - a)$ times $\\sup |f'_m - f'_n|$.",
+   "why": "The function $f_m - f_n$ starts at height $f_m(x_0) - f_n(x_0)$ and can change no faster than its derivative $f'_m - f'_n$, because if its average rate of change between $x_0$ and $x$ ever exceeded that bound, the Mean Value Theorem would force $|f'_m - f'_n|$ to exceed the bound at some point in between."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "**Theorem 6.3.2.** Let $(f_n)$ be a sequence of differentiable functions on $[a, b]$ such that $(f'_n)$ converges uniformly on $[a, b]$ and $(f_n(x_0))$ converges for some $x_0 \\in [a, b]$. Then $(f_n)$ converges uniformly on $[a, b]$.\n\n*Proof.* Let $\\epsilon > 0$. Since $(f_n(x_0))$ converges, it is Cauchy, so choose $N_1$ with $|f_m(x_0) - f_n(x_0)| < \\frac{\\epsilon}{2}$ for all $m, n \\ge N_1$. Since $(f'_n)$ converges uniformly on $[a, b]$, by the Cauchy Criterion (Theorem 6.2.5) choose $N_2$ such that $|f'_m(t) - f'_n(t)| < \\frac{\\epsilon}{2(b - a)}$ for all $t \\in [a, b]$ and all $m, n \\ge N_2$. Set $N = \\max\\{N_1, N_2\\}$. For any $x \\in [a, b]$ and $m, n \\ge N$, if $x = x_0$ then $|f_m(x) - f_n(x)| < \\frac{\\epsilon}{2} < \\epsilon$; if $x \\neq x_0$, applying the Mean Value Theorem to $f_m - f_n$ between $x_0$ and $x$ produces $\\alpha$ between $x_0$ and $x$ with\n$$(f_m(x) - f_n(x)) - (f_m(x_0) - f_n(x_0)) = (f'_m(\\alpha) - f'_n(\\alpha))(x - x_0).$$\nBy the triangle inequality,\n$$|f_m(x) - f_n(x)| \\le |f_m(x_0) - f_n(x_0)| + |f'_m(\\alpha) - f'_n(\\alpha)|\\,|x - x_0| < \\frac{\\epsilon}{2} + \\frac{\\epsilon}{2(b - a)}(b - a) = \\epsilon.$$\nBy Theorem 6.2.5, $(f_n)$ converges uniformly on $[a, b]$."
+  },
+  {
+   "id": "I4",
+   "kind": "idea",
+   "from": [
+    "C1",
+    "C3"
+   ],
+   "we can": "Now tackle the heart of the problem: given $f_n \\to f$ (even just pointwise on $[a, b]$) and $f'_n \\to g$ uniformly on $[a, b]$, show that $f'(c) = g(c)$ for any fixed $c \\in [a, b]$. Just as in the Continuous Limit Theorem where we bridged $f(x)$ to $f(c)$ through a single $f_N$, we can bridge the difference quotient $\\frac{f(x) - f(c)}{x - c}$ to $g(c)$ through a single $f_N$: compare $\\frac{f(x) - f(c)}{x - c}$ to $\\frac{f_N(x) - f_N(c)}{x - c}$, then to $f'_N(c)$, then to $g(c)$."
+  },
+  {
+   "id": "R7",
+   "kind": "rough",
+   "from": [
+    "I4"
+   ],
+   "work": "Take $f_n(x) = x^2 + \\frac{\\sin(x)}{n}$ on $[0, 2]$, so $f(x) = x^2$, $f'_n(x) = 2x + \\frac{\\cos(x)}{n}$, and $g(x) = 2x$. Fix $c = 1$ (so $g(1) = 2$) and $N = 10$ (so $f'_{10}(1) = 2 + \\frac{\\cos(1)}{10} \\approx 2.0540$).\n\nLook at the three pieces in the triangle inequality for $\\left|\\frac{f(x) - f(1)}{x - 1} - g(1)\\right|$:\n- Term 3: $|f'_{10}(1) - g(1)| = \\frac{|\\cos(1)|}{10} \\approx 0.0540$ (constant, independent of $x$).\n- Term 2: $\\left|\\frac{f_{10}(x) - f_{10}(1)}{x - 1} - f'_{10}(1)\\right|$.\n- Term 1: $\\left|\\frac{f(x) - f(1)}{x - 1} - \\frac{f_{10}(x) - f_{10}(1)}{x - 1}\\right| = \\frac{1}{10}\\left|\\frac{\\sin(x) - \\sin(1)}{x - 1}\\right|$.\n- Naive height bound for Term 1 using $\\sup |f - f_{10}| = 0.1$: $\\frac{2(0.1)}{|x - 1|} = \\frac{0.2}{|x - 1|}$.\n\nEvaluate as $x \\to 1$:\n- $x = 1.5$: Term 1 $\\approx 0.0312$ (naive bound $0.4$), Term 2 $\\approx 0.4772$.\n- $x = 1.1$: Term 1 $\\approx 0.0497$ (naive bound $2.0$), Term 2 $\\approx 0.0957$.\n- $x = 1.01$: Term 1 $\\approx 0.0536$ (naive bound $20.0$), Term 2 $\\approx 0.0096$.\n- $x = 1.001$: Term 1 $\\approx 0.0540$ (naive bound $200.0$), Term 2 $\\approx 0.0010$.\n\nAs $x \\to 1$, Term 2 shrinks to $0$, Term 3 stays fixed at $0.0540$, and while the naive height bound explodes ($0.4 \\to 2 \\to 20 \\to 200$), the actual Term 1 stays bounded by $\\sup |f'_{10} - g| = 0.1$ for every $x \\neq 1$.",
+   "why": "We plug numbers into the three-term bridge as $x \\to c$ to see how each term behaves and whether Term 1 can be bounded uniformly in $x$."
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "from": [
+    "R7"
+   ],
+   "see": "With $N = 10$ fixed, Term 3 is constant and small, Term 2 goes to $0$ as $x \\to 1$ because $f_{10}$ is differentiable at $1$, and Term 1 stays uniformly bounded (around $0.054$, well below $\\sup |f'_{10} - g| = 0.1$) for all $x \\neq 1$ instead of blowing up like the naive height bound $\\frac{2\\sup|f - f_{10}|}{|x - 1|}$.",
+   "why": "Bounding the heights $f - f_N$ directly divides a fixed error by a shrinking denominator $x - c$, whereas Term 1 is actually the difference quotient of $f - f_N$ and must be controlled uniformly in $x$ by the slope error before we choose $\\delta$ for Term 2."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O4"
+   ],
+   "so": "To prove $\\left|\\frac{f(x) - f(c)}{x - c} - g(c)\\right| < \\epsilon$ for $0 < |x - c| < \\delta$, we should choose $N$ first so that $|f'_N(c) - g(c)| < \\frac{\\epsilon}{3}$ and $\\left|\\frac{f(x) - f(c)}{x - c} - \\frac{f_N(x) - f_N(c)}{x - c}\\right| \\le \\frac{\\epsilon}{3}$ holds simultaneously for all $x \\neq c$; once $N$ is fixed, differentiability of $f_N$ at $c$ yields $\\delta > 0$ making $\\left|\\frac{f_N(x) - f_N(c)}{x - c} - f'_N(c)\\right| < \\frac{\\epsilon}{3}$ for $0 < |x - c| < \\delta$."
+  },
+  {
+   "id": "I5",
+   "kind": "idea",
+   "from": [
+    "C4"
+   ],
+   "we can": "We cannot apply the Mean Value Theorem directly to $f - f_N$ to bound Term 1, because we have not proved $f$ is differentiable yet. Instead, replace $f$ temporarily by $f_m$ (which is differentiable), bound $\\left|\\frac{f_m(x) - f_m(c)}{x - c} - \\frac{f_N(x) - f_N(c)}{x - c}\\right|$ uniformly in $x$ using the Mean Value Theorem on $f_m - f_N$ and the Cauchy Criterion on $(f'_n)$, and then let $m \\to \\infty$ for each fixed $x \\neq c$."
+  },
+  {
+   "id": "R8",
+   "kind": "rough",
+   "from": [
+    "I5"
+   ],
+   "work": "Using $f_n(x) = x^2 + \\frac{\\sin(x)}{n}$ on $[0, 2]$ with $c = 1$ and $N = 10$, note that for all $m \\ge 10$ and all $t \\in [0, 2]$,\n$$|f'_m(t) - f'_{10}(t)| = \\left(\\frac{1}{10} - \\frac{1}{m}\\right)|\\cos(t)| < 0.1.$$\nCompute $Q_m(x) = \\left|\\frac{f_m(x) - f_m(1)}{x - 1} - \\frac{f_{10}(x) - f_{10}(1)}{x - 1}\\right| = \\left(\\frac{1}{10} - \\frac{1}{m}\\right)\\left|\\frac{\\sin(x) - \\sin(1)}{x - 1}\\right|$:\n\n- At $x = 1.1$ (where $\\left|\\frac{\\sin(1.1) - \\sin(1)}{0.1}\\right| \\approx 0.4974$):\n  - $m = 20$: $0.0249 < 0.1$\n  - $m = 50$: $0.0398 < 0.1$\n  - $m = 100$: $0.0448 < 0.1$\n  - $m = 1000$: $0.0492 < 0.1$\n  - Limit as $m \\to \\infty$: $0.0497 \\le 0.1$.\n- At $x = 1.001$ (where $\\left|\\frac{\\sin(1.001) - \\sin(1)}{0.001}\\right| \\approx 0.5399$):\n  - $m = 20$: $0.0270 < 0.1$\n  - $m = 50$: $0.0432 < 0.1$\n  - $m = 100$: $0.0486 < 0.1$\n  - $m = 1000$: $0.0535 < 0.1$\n  - Limit as $m \\to \\infty$: $0.0540 \\le 0.1$.\n\nFor both $x = 1.1$ and $x = 1.001$, every $Q_m(x)$ stays below $0.1$, and taking $m \\to \\infty$ uses only pointwise convergence of $f_m(x)$ and $f_m(1)$.",
+   "why": "We test the two-step strategy (MVT on $f_m - f_N$, then $m \\to \\infty$) numerically to verify that the uniform Cauchy bound survives in the limit independently of $x$."
+  },
+  {
+   "id": "R9",
+   "kind": "rough",
+   "from": [
+    "I5"
+   ],
+   "work": "Take $f_n(x) = \\left(1 - \\frac{1}{n}\\right)x$ on $[0, 1]$, with $c = 0$ and $N = 10$. For all $m \\ge 10$ and all $t \\in [0, 1]$,\n$$|f'_m(t) - f'_{10}(t)| = \\frac{1}{10} - \\frac{1}{m} < 0.1.$$\nFor any fixed $x \\in (0, 1]$ (such as $x = 0.5$ or $x = 0.001$),\n$$Q_m(x) = \\left|\\frac{f_m(x) - f_m(0)}{x - 0} - \\frac{f_{10}(x) - f_{10}(0)}{x - 0}\\right| = \\frac{1}{10} - \\frac{1}{m}:$$\n- $m = 20$: $0.05 < 0.1$\n- $m = 50$: $0.08 < 0.1$\n- $m = 100$: $0.09 < 0.1$\n- $m = 1000$: $0.099 < 0.1$\n- Limit as $m \\to \\infty$ (since $f_m(x) \\to x = f(x)$): $\\left|\\frac{f(x) - f(0)}{x} - \\frac{f_{10}(x) - f_{10}(0)}{x}\\right| = 0.1 \\le 0.1$.\n\nHere the strict inequality $<$ becomes $\\le$ in the limit, hitting $0.1$ exactly.",
+   "why": "We check a tight example to see whether the strict inequality $< \\frac{\\epsilon}{3}$ remains strict or relaxes to $\\le \\frac{\\epsilon}{3}$ when taking $m \\to \\infty$."
+  },
+  {
+   "id": "O5",
+   "kind": "observation",
+   "from": [
+    "R8",
+    "R9"
+   ],
+   "see": "For every fixed $x \\neq c$ and every $m \\ge N$, the difference between the difference quotients of $f_m$ and $f_N$ equals $f'_m(\\alpha) - f'_N(\\alpha)$ for some $\\alpha$ between $c$ and $x$, so it stays strictly below the uniform Cauchy bound on $(f'_n)$ regardless of $x$; letting $m \\to \\infty$ using only pointwise convergence $f_m \\to f$ preserves the bound for $f$ and $f_N$ as a non-strict inequality ($\\le$), which R9 shows can be attained.",
+   "why": "With $x$ and $c$ held fixed, the difference quotients of $f_m$ form an ordinary sequence of real numbers converging to the difference quotient of $f$, and a sequence strictly below a bound can reach the bound in the limit but can never exceed it."
+  },
+  {
+   "id": "C5",
+   "kind": "conclusion",
+   "from": [
+    "O5"
+   ],
+   "so": "**Theorem 6.3.1 (Differentiable Limit Theorem).** Let $f_n \\to f$ pointwise on $[a, b]$ with each $f_n$ differentiable, and assume $(f'_n)$ converges uniformly on $[a, b]$ to a function $g$. Then $f$ is differentiable on $[a, b]$ and $f' = g$.\n\n*Proof.* Fix $c \\in [a, b]$ and $\\epsilon > 0$. Since $f'_n(c) \\to g(c)$, choose $N_1$ such that $|f'_m(c) - g(c)| < \\frac{\\epsilon}{3}$ for all $m \\ge N_1$. Since $(f'_n)$ converges uniformly on $[a, b]$, by the Cauchy Criterion (Theorem 6.2.5) choose $N_2$ such that $|f'_m(t) - f'_n(t)| < \\frac{\\epsilon}{3}$ for all $t \\in [a, b]$ and all $m, n \\ge N_2$. Set $N = \\max\\{N_1, N_2\\}$. Since $f_N$ is differentiable at $c$, there exists $\\delta > 0$ such that\n$$\\left|\\frac{f_N(x) - f_N(c)}{x - c} - f'_N(c)\\right| < \\frac{\\epsilon}{3} \\quad \\text{whenever } 0 < |x - c| < \\delta.$$\nNow fix any $x \\in [a, b]$ with $0 < |x - c| < \\delta$. For each $m \\ge N$, applying the Mean Value Theorem to $f_m - f_N$ between $c$ and $x$ yields $\\alpha$ between $c$ and $x$ such that\n$$\\left|\\frac{f_m(x) - f_m(c)}{x - c} - \\frac{f_N(x) - f_N(c)}{x - c}\\right| = |f'_m(\\alpha) - f'_N(\\alpha)| < \\frac{\\epsilon}{3}.$$\nHolding $x$ and $c$ fixed and letting $m \\to \\infty$, pointwise convergence $f_m \\to f$ and the Order Limit Theorem give\n$$\\left|\\frac{f(x) - f(c)}{x - c} - \\frac{f_N(x) - f_N(c)}{x - c}\\right| \\le \\frac{\\epsilon}{3}.$$\nBy the triangle inequality, for all $x \\in [a, b]$ with $0 < |x - c| < \\delta$,\n$$\\left|\\frac{f(x) - f(c)}{x - c} - g(c)\\right| \\le \\left|\\frac{f(x) - f(c)}{x - c} - \\frac{f_N(x) - f_N(c)}{x - c}\\right| + \\left|\\frac{f_N(x) - f_N(c)}{x - c} - f'_N(c)\\right| + |f'_N(c) - g(c)| < \\frac{\\epsilon}{3} + \\frac{\\epsilon}{3} + \\frac{\\epsilon}{3} = \\epsilon.$$\nHence $f'(c)$ exists and equals $g(c)$."
+  },
+  {
+   "id": "I6",
+   "kind": "idea",
+   "from": [
+    "C3",
+    "C5"
+   ],
+   "we can": "Notice that Theorem 6.3.1 (C5) assumes pointwise convergence of $(f_n)$ everywhere on $[a, b]$, whereas Theorem 6.3.2 (C3) already produces uniform (hence pointwise) convergence of $(f_n)$ from convergence at just one point $x_0$. Combine them into a single stronger theorem and test these minimal hypotheses on a sequence whose limit $f$ is not known in advance."
+  },
+  {
+   "id": "R10",
+   "kind": "rough",
+   "from": [
+    "I6"
+   ],
+   "work": "Test $f_n(x) = \\sum_{k=1}^n \\frac{x^k}{k}$ on $[-0.5, 0.5]$ without assuming we know its limit beforehand.\n\n1. Check convergence at one point $x_0 = 0$: $f_n(0) = 0$ for every $n$, so $(f_n(0))$ converges to $0$.\n2. Compute $f'_n(x) = \\sum_{k=1}^n x^{k-1} = \\frac{1 - x^n}{1 - x}$ and compare with $g(x) = \\frac{1}{1 - x}$ on $[-0.5, 0.5]$:\n   $$|f'_n(x) - g(x)| = \\frac{|x|^n}{|1 - x|} \\le \\frac{(0.5)^n}{0.5} = (0.5)^{n-1}.$$\n   - $n = 5$: error $\\le (0.5)^4 = 0.0625$ everywhere (at $x = 0.5$, $f'_5(0.5) = 1.9375$ vs $g(0.5) = 2$; at $x = -0.5$, $f'_5(-0.5) = 0.6875$ vs $g(-0.5) \\approx 0.6667$).\n   - $n = 10$: error $\\le (0.5)^9 \\approx 0.00195$ everywhere.\n   - $n = 20$: error $\\le (0.5)^{19} \\approx 0.0000019$ everywhere.\n   So $f'_n \\to g$ uniformly on $[-0.5, 0.5]$.\n\nBy Theorem 6.3.2, $(f_n)$ must converge uniformly (and therefore pointwise) on $[-0.5, 0.5]$ to some function $f$:\n- At $x = 0.5$: $f_1 = 0.5$, $f_2 = 0.625$, $f_3 \\approx 0.6667$, $f_4 \\approx 0.6823$, $f_5 \\approx 0.6885$ (approaching $\\ln 2 \\approx 0.69315$).\n- At $x = -0.5$: $f_1 = -0.5$, $f_2 = -0.375$, $f_3 \\approx -0.4167$, $f_4 \\approx -0.4010$, $f_5 \\approx -0.4073$ (approaching $-\\ln 1.5 \\approx -0.40547$).\n\nThen Theorem 6.3.1 immediately applies and yields $f'(x) = \\frac{1}{1 - x}$ (which, with $f(0) = 0$, even identifies $f(x) = -\\ln(1 - x)$).",
+   "why": "We apply the two minimal hypotheses to a concrete sequence of partial sums to see Theorem 6.3.2 feed directly into Theorem 6.3.1."
+  },
+  {
+   "id": "O6",
+   "kind": "observation",
+   "from": [
+    "R10"
+   ],
+   "see": "Checking just two conditions—convergence of $(f_n(x_0))$ at a single point $x_0 = 0$ and uniform convergence of $(f'_n)$ on $[-0.5, 0.5]$—already lets Theorem 6.3.2 establish uniform (and hence pointwise) convergence of $(f_n)$ to a limit $f$, which immediately satisfies every hypothesis of Theorem 6.3.1 and yields $f' = g$.",
+   "why": "Because uniform convergence of $(f_n)$ automatically implies pointwise convergence at every point of $[a, b]$, assuming pointwise convergence everywhere in Theorem 6.3.1 is completely unnecessary once we have uniform convergence of $(f'_n)$ and convergence of $(f_n(x_0))$ at one point."
+  },
+  {
+   "id": "C6",
+   "kind": "conclusion",
+   "from": [
+    "O6"
+   ],
+   "so": "**Theorem 6.3.3 (Stronger Differentiable Limit Theorem).** Let $(f_n)$ be a sequence of differentiable functions on $[a, b]$ such that $(f'_n)$ converges uniformly on $[a, b]$ to a function $g$, and suppose there exists at least one point $x_0 \\in [a, b]$ for which $(f_n(x_0))$ converges. Then $(f_n)$ converges uniformly on $[a, b]$ to a differentiable function $f$ satisfying $f' = g$.\n\n*Proof.* By Theorem 6.3.2 (C3), $(f_n)$ converges uniformly on $[a, b]$ to some function $f$. Since uniform convergence implies pointwise convergence on $[a, b]$, all hypotheses of Theorem 6.3.1 (C5) hold, so $f$ is differentiable on $[a, b]$ and $f' = g$."
+  }
+ ],
+ "prompt": "L3",
+ "shape_problems": []
+}

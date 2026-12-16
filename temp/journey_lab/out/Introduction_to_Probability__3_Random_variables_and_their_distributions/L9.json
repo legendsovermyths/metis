@@ -1,0 +1,167 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Let $n = 3$ and $p = 1/3$, with $X_1, X_2, X_3$ i.i.d. $\\text{Bern}(1/3)$, and set $S = X_1 + X_2 + X_3$. By independence, $P(X_1=x_1, X_2=x_2, X_3=x_3) = P(X_1=x_1)P(X_2=x_2)P(X_3=x_3)$.\n\n- $S = 0$: $(0,0,0)$ has probability $(2/3)^3 = 8/27$.\n- $S = 1$: $(1,0,0), (0,1,0), (0,0,1)$ each have probability $(1/3)(2/3)^2 = 4/27$; total $= 3 \\cdot 4/27 = 12/27$.\n- $S = 2$: $(1,1,0), (1,0,1), (0,1,1)$ each have probability $(1/3)^2(2/3) = 2/27$; total $= 3 \\cdot 2/27 = 6/27$.\n- $S = 3$: $(1,1,1)$ has probability $(1/3)^3 = 1/27$.\n\nComparing with $\\text{Bin}(3, 1/3)$: $\\binom{3}{k}(1/3)^k(2/3)^{3-k}$ gives $8/27, 12/27, 6/27, 1/27$ for $k = 0, 1, 2, 3$ — an exact match.",
+   "why": "Testing a small case with $p \\neq 1/2$ lets us see how individual $0/1$ outcomes combine into the PMF of the sum."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Try $n = 4$ and $p = 1/2$, with $X_1, X_2, X_3, X_4$ i.i.d. $\\text{Bern}(1/2)$, and $S = X_1 + X_2 + X_3 + X_4$. Each of the $2^4 = 16$ tuples $(x_1, x_2, x_3, x_4) \\in \\{0, 1\\}^4$ has probability $(1/2)^4 = 1/16$.\n\nGrouping by the sum $S = k$ (which just counts how many $1$s appear in the tuple):\n- $k = 0$: $\\binom{4}{0} = 1$ tuple $\\implies P(S=0) = 1/16$.\n- $k = 1$: $\\binom{4}{1} = 4$ tuples $\\implies P(S=1) = 4/16$.\n- $k = 2$: $\\binom{4}{2} = 6$ tuples $\\implies P(S=2) = 6/16$.\n- $k = 3$: $\\binom{4}{3} = 4$ tuples $\\implies P(S=3) = 4/16$.\n- $k = 4$: $\\binom{4}{4} = 1$ tuple $\\implies P(S=4) = 1/16$.\n\nAgain, this matches the $\\text{Bin}(4, 1/2)$ PMF exactly.",
+   "why": "Checking a second size and probability confirms the pattern is structural rather than a coincidence."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1",
+    "R2"
+   ],
+   "see": "In both examples, every tuple with $k$ ones and $n-k$ zeros has the exact same probability $p^k(1-p)^{n-k}$, and adding up the $0/1$ variables $X_1, \\dots, X_n$ simply counts how many trials succeeded, reproducing the $\\text{Bin}(n, p)$ PMF $\\binom{n}{k}p^k(1-p)^{n-k}$.",
+   "why": "Each $X_i$ acts as a $0/1$ counter for whether the $i$th independent trial succeeded, so adding them up just counts total successes, whereas if the trials were dependent or had different success probabilities, outcomes with the same number of $1$s would not all have probability $p^k(1-p)^{n-k}$."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "If $X_1, \\dots, X_n$ are i.i.d. $\\text{Bern}(p)$, then $X = X_1 + \\dots + X_n \\sim \\text{Bin}(n, p)$, because each of the $\\binom{n}{k}$ disjoint binary tuples with $k$ ones and $n-k$ zeros has probability $p^k(1-p)^{n-k}$ by independence, giving $P(X = k) = \\binom{n}{k}p^k(1-p)^{n-k}$ for $k = 0, 1, \\dots, n$. Conversely (Theorem 3.8.8), any $X \\sim \\text{Bin}(n, p)$ — viewed as the number of successes in $n$ independent $\\text{Bern}(p)$ trials — can be written as $X = X_1 + \\dots + X_n$, where $X_i$ is the indicator of success on trial $i$, so $X_1, \\dots, X_n$ are i.i.d. $\\text{Bern}(p)$."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1"
+   ],
+   "we can": "Now that we know a Binomial r.v. is just a sum of i.i.d. $\\text{Bern}(p)$ indicators, let's investigate the sum $X + Y$ of two independent Binomials $X \\sim \\text{Bin}(n, p)$ and $Y \\sim \\text{Bin}(m, p)$ in two ways on a small concrete example: by computing the PMF of $X + Y$ directly, and by unpacking $X$ and $Y$ into individual $\\text{Bern}(p)$ trials."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": "I1",
+   "work": "Take $n = 2$, $m = 3$, $p = 1/3$, with $X \\sim \\text{Bin}(2, 1/3)$ and $Y \\sim \\text{Bin}(3, 1/3)$ independent.\n\nPMF of $X$: $P(X=0)=4/9$, $P(X=1)=4/9$, $P(X=2)=1/9$.\nPMF of $Y$: $P(Y=0)=8/27$, $P(Y=1)=12/27$, $P(Y=2)=6/27$, $P(Y=3)=1/27$.\n\nCompute $P(X + Y = k) = \\sum_j P(X = j)P(Y = k - j)$ using independence:\n- $k = 0$: $(4/9)(8/27) = 32/243$.\n- $k = 1$: $(4/9)(12/27) + (4/9)(8/27) = 80/243$.\n- $k = 2$: $(4/9)(6/27) + (4/9)(12/27) + (1/9)(8/27) = (24 + 48 + 8)/243 = 80/243$.\n- $k = 3$: $(4/9)(1/27) + (4/9)(6/27) + (1/9)(12/27) = (4 + 24 + 12)/243 = 40/243$.\n- $k = 4$: $(4/9)(1/27) + (1/9)(6/27) = 10/243$.\n- $k = 5$: $(1/9)(1/27) = 1/243$.\n\nCompare with $\\text{Bin}(5, 1/3)$: $\\binom{5}{k}(1/3)^k(2/3)^{5-k}$ gives $32/243, 80/243, 80/243, 40/243, 10/243, 1/243$ — exact match!\n\nLooking at $k = 2$ before multiplying out:\n$$\\binom{2}{0}\\left(\\frac{1}{3}\\right)^0\\left(\\frac{2}{3}\\right)^2\\binom{3}{2}\\left(\\frac{1}{3}\\right)^2\\left(\\frac{2}{3}\\right)^1 + \\binom{2}{1}\\left(\\frac{1}{3}\\right)^1\\left(\\frac{2}{3}\\right)^1\\binom{3}{1}\\left(\\frac{1}{3}\\right)^1\\left(\\frac{2}{3}\\right)^2 + \\binom{2}{2}\\left(\\frac{1}{3}\\right)^2\\left(\\frac{2}{3}\\right)^0\\binom{3}{0}\\left(\\frac{1}{3}\\right)^0\\left(\\frac{2}{3}\\right)^3$$\n$$= \\left(\\frac{1}{3}\\right)^2\\left(\\frac{2}{3}\\right)^3\\left[\\binom{2}{0}\\binom{3}{2} + \\binom{2}{1}\\binom{3}{1} + \\binom{2}{2}\\binom{3}{0}\\right] = \\left(\\frac{1}{3}\\right)^2\\left(\\frac{2}{3}\\right)^3 (3 + 6 + 1) = \\binom{5}{2}\\left(\\frac{1}{3}\\right)^2\\left(\\frac{2}{3}\\right)^3.$$",
+   "why": "Computing the PMF directly lets us check the distribution of $X + Y$ and see the algebra that makes the sum collapse."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": "I1",
+   "work": "For the same example ($n = 2, m = 3, p = 1/3$), unpack $X$ and $Y$ using C1:\n- $X = X_1 + X_2$, where $X_1, X_2$ are i.i.d. $\\text{Bern}(1/3)$ (first $2$ trials).\n- $Y = Y_1 + Y_2 + Y_3$, where $Y_1, Y_2, Y_3$ are i.i.d. $\\text{Bern}(1/3)$ (next $3$ trials), independent of $X_1, X_2$.\n\nThen $X + Y = X_1 + X_2 + Y_1 + Y_2 + Y_3$ is simply the sum of $2 + 3 = 5$ i.i.d. $\\text{Bern}(1/3)$ indicators — which by C1 has distribution $\\text{Bin}(5, 1/3)$.",
+   "why": "Unpacking $X$ and $Y$ into indicator variables tests whether the Bernoulli representation makes the sum immediate."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R4"
+   ],
+   "see": "Unpacking $X$ into $2$ independent $\\text{Bern}(1/3)$ trials and $Y$ into $3$ more independent $\\text{Bern}(1/3)$ trials turns $X + Y$ directly into the sum of $2 + 3 = 5$ i.i.d. $\\text{Bern}(1/3)$ indicators — literally the Binomial story for $5$ trials.",
+   "why": "Counting successes in a first batch of independent trials and adding the successes from a separate second batch with the same success probability is the exact same experiment as counting successes in one combined batch, which would break down if the two batches interacted or had different success probabilities."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R3"
+   ],
+   "see": "In the direct PMF calculation for $P(X + Y = k)$, independence lets us multiply $P(X = j)$ and $P(Y = k - j)$, and because both variables share $p = 1/3$, the probability factor $(1/3)^k(2/3)^{5-k}$ is identical in every term and pulls out of the sum, leaving the Vandermonde sum $\\sum_{j=0}^{k} \\binom{2}{j}\\binom{3}{k-j} = \\binom{5}{k}$.",
+   "why": "Every sequence of $n + m$ trials with $k$ total successes has the same probability $p^k(1-p)^{n+m-k}$ regardless of how those $k$ successes split between the first $n$ and last $m$ trials, whereas if the two parts had different success probabilities, the probability factor would depend on $j$ and could not be pulled outside the sum."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O2",
+    "O3"
+   ],
+   "so": "Theorem 3.8.9: If $X \\sim \\text{Bin}(n, p)$ and $Y \\sim \\text{Bin}(m, p)$ are independent, then $X + Y \\sim \\text{Bin}(n + m, p)$. We have three proofs:\n1. **Representation**: Write $X = X_1 + \\dots + X_n$ and $Y = Y_1 + \\dots + Y_m$ with all $n + m$ indicators i.i.d. $\\text{Bern}(p)$; then $X + Y$ is the sum of $n + m$ i.i.d. $\\text{Bern}(p)$ r.v.s, so $X + Y \\sim \\text{Bin}(n + m, p)$ by C1.\n2. **Story**: $X$ counts successes in $n$ independent $\\text{Bern}(p)$ trials and $Y$ counts successes in $m$ additional independent $\\text{Bern}(p)$ trials, so $X + Y$ counts total successes in $n + m$ independent $\\text{Bern}(p)$ trials.\n3. **Algebra (LOTP + Vandermonde)**: Letting $q = 1 - p$ and using the convention $\\binom{a}{b} = 0$ outside $0 \\le b \\le a$, for $k = 0, 1, \\dots, n + m$:\n$$P(X + Y = k) = \\sum_{j=0}^{k} P(X + Y = k \\mid X = j)P(X = j) = \\sum_{j=0}^{k} P(Y = k - j)P(X = j)$$\n(dropping the conditioning by independence), which equals\n$$\\sum_{j=0}^{k} \\binom{m}{k-j} p^{k-j} q^{m-k+j} \\binom{n}{j} p^j q^{n-j} = p^k q^{n+m-k} \\sum_{j=0}^{k} \\binom{m}{k-j}\\binom{n}{j} = \\binom{n+m}{k} p^k q^{n+m-k}.$$"
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C2"
+   ],
+   "we can": "Every proof of Theorem 3.8.9 leaned on independence between $X$ and $Y$. To check whether $X + Y$ still has to be Binomial when $m = n$ and we drop independence, let's test the simplest extreme dependencies between two $\\text{Bin}(n, p)$ variables: setting $Y = X$, and (for $p = 1/2$) setting $Y = n - X$."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": "I2",
+   "work": "Take $n = m = 2$ and $p = 1/2$, with $X \\sim \\text{Bin}(2, 1/2)$ and $Y = X$ (so $Y \\sim \\text{Bin}(2, 1/2)$ too, but $X$ and $Y$ are completely dependent).\n\nSince $P(X=0)=1/4$, $P(X=1)=1/2$, $P(X=2)=1/4$, the sum $X + Y = 2X$ stretches the support horizontally by $2$:\n- $P(2X = 0) = P(X = 0) = 1/4$\n- $P(2X = 1) = 0$\n- $P(2X = 2) = P(X = 1) = 1/2$\n- $P(2X = 3) = 0$\n- $P(2X = 4) = P(X = 2) = 1/4$\n\nThe support of $2X$ is $\\{0, 2, 4\\}$, with gaps at $1$ and $3$. For any $\\text{Bin}(N, r)$ with $0 < r < 1$, we have $P(\\text{Bin}(N, r) = 1) = N r (1-r)^{N-1} > 0$, so $2X$ cannot match any $\\text{Bin}(N, r)$.",
+   "why": "Setting $Y = X$ is the simplest possible way to break independence while keeping $X$ and $Y$ identically distributed $\\text{Bin}(n, p)$."
+  },
+  {
+   "id": "R6",
+   "kind": "rough",
+   "from": "I2",
+   "work": "Again take $n = m = 2$ and $p = 1/2$. Let $X$ be the number of Heads in $2$ fair coin tosses and $Y = 2 - X$ be the number of Tails in the same $2$ tosses.\n\nBy Theorem 3.3.7, $Y = 2 - X \\sim \\text{Bin}(2, 1 - 1/2) = \\text{Bin}(2, 1/2)$, so both $X$ and $Y$ are $\\text{Bin}(2, 1/2)$.\n\nHowever, $X + Y = X + (2 - X) = 2$ with probability $1$:\n- $P(X + Y = 2) = 1$\n- $P(X + Y = 0) = 0$ and $P(X + Y = 1) = 0$.\n\nFor any $\\text{Bin}(N, r)$ with $0 < r < 1$, $P(\\text{Bin}(N, r) = 0) = (1 - r)^N > 0$, so the constant $2$ is not $\\text{Bin}(N, r)$.",
+   "why": "Testing negative dependence ($Y = n - X$) checks another natural failure mode where the two variables cancel each other's randomness."
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "from": [
+    "R5",
+    "R6"
+   ],
+   "see": "Without independence, the support of $X + Y$ can fail to be a full set of consecutive integers $\\{0, 1, \\dots, N\\}$: $X + X = 2X$ skips every odd value (giving $P(2X = 1) = 0$ while taking $0, 2, 4$), and $X + (2 - X) = 2$ collapses to a single point (giving $P(X + Y = 0) = 0$).",
+   "why": "Every non-degenerate Binomial distribution puts strictly positive probability on every integer from $0$ up to $N$, so whenever dependence creates gaps in the support or collapses the sum to a single number, no Binomial distribution can possibly match it."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O4"
+   ],
+   "so": "Independence is essential: dropping it can take $X + Y$ outside the Binomial family. For any $n \\ge 1$ and $0 < p < 1$, choosing $X \\sim \\text{Bin}(n, p)$ and $Y = X$ gives two $\\text{Bin}(n, p)$ r.v.s whose sum $X + Y = 2X$ has support $\\{0, 2, \\dots, 2n\\}$; since $P(2X = 1) = 0$ while $P(2X = 0) = (1-p)^n \\in (0, 1)$ and $P(2X = 2n) = p^n \\in (0, 1)$, $2X$ cannot follow $\\text{Bin}(N, r)$ for any $N \\ge 1$ and $0 < r < 1$ (nor even degenerate $r \\in \\{0, 1\\}$, which are point masses). Likewise, when $p = 1/2$, taking $Y = n - X \\sim \\text{Bin}(n, 1/2)$ gives the constant $X + Y = n$, which has $P(X + Y = 0) = 0$ and is not $\\text{Bin}(N, r)$ for any $0 < r < 1$."
+  },
+  {
+   "id": "I3",
+   "kind": "idea",
+   "from": [
+    "C2"
+   ],
+   "we can": "Our proof of Theorem 3.8.9 also required both variables to share the same success probability $p$. To test whether $X + Y$ can still belong to the Binomial family when $p_1 \\neq p_2$, let's compute the exact PMF for independent $X \\sim \\text{Bern}(1/4)$ and $Y \\sim \\text{Bern}(3/4)$ and try to match it to a $\\text{Bin}(N, r)$ PMF."
+  },
+  {
+   "id": "R7",
+   "kind": "rough",
+   "from": "I3",
+   "work": "Let $X \\sim \\text{Bern}(1/4)$ and $Y \\sim \\text{Bern}(3/4)$ be independent, and let $S = X + Y$. Using independence $P(X = x, Y = y) = P(X = x)P(Y = y)$:\n- $P(S = 0) = P(X=0)P(Y=0) = \\frac{3}{4} \\cdot \\frac{1}{4} = \\frac{3}{16}$.\n- $P(S = 1) = P(X=1)P(Y=0) + P(X=0)P(Y=1) = \\frac{1}{4}\\cdot\\frac{1}{4} + \\frac{3}{4}\\cdot\\frac{3}{4} = \\frac{1}{16} + \\frac{9}{16} = \\frac{10}{16}$.\n- $P(S = 2) = P(X=1)P(Y=1) = \\frac{1}{4} \\cdot \\frac{3}{4} = \\frac{3}{16}$.\n\nCheck: $3/16 + 10/16 + 3/16 = 1$. Unlike the dependent examples, the support is the full set $\\{0, 1, 2\\}$, with no gaps.",
+   "why": "Finding the exact PMF of $X + Y$ gives us concrete numbers to test against every possible Binomial distribution."
+  },
+  {
+   "id": "R8",
+   "kind": "rough",
+   "from": "R7",
+   "work": "Try to match $P(S = 0) = 3/16$, $P(S = 1) = 10/16$, $P(S = 2) = 3/16$ to some $\\text{Bin}(N, r)$ with $0 < r < 1$.\n\n1. Since the support of $\\text{Bin}(N, r)$ is $\\{0, 1, \\dots, N\\}$ and the support of $S$ is $\\{0, 1, 2\\}$, we must have $N = 2$.\n2. Matching $k = 0$ and $k = 2$ requires:\n   - $(1 - r)^2 = 3/16 \\implies 1 - r = \\sqrt{3}/4$,\n   - $r^2 = 3/16 \\implies r = \\sqrt{3}/4$.\n3. From $(1 - r)^2 = r^2$ with $0 < r < 1$, we would need $1 - r = r$, i.e., $r = 1/2$.\n4. Yet $\\text{Bin}(2, 1/2)$ has PMF $(1/4, 1/2, 1/4) = (4/16, 8/16, 4/16) \\neq (3/16, 10/16, 3/16)$.\n\nEquivalently, adding the two equations in step 2 gives $1 = (1 - r) + r = \\frac{\\sqrt{3}}{4} + \\frac{\\sqrt{3}}{4} = \\frac{\\sqrt{3}}{2} \\approx 0.866 \\neq 1$, a contradiction.",
+   "why": "Solving directly for the parameters $(N, r)$ checks whether any Binomial distribution at all — not just $\\text{Bin}(2, 1/2)$ — can reproduce this PMF."
+  },
+  {
+   "id": "O5",
+   "kind": "observation",
+   "from": [
+    "R7",
+    "R8"
+   ],
+   "see": "Even though $S = X + Y$ has the full support $\\{0, 1, 2\\}$ (forcing $N = 2$ for any candidate $\\text{Bin}(N, r)$), its symmetric extreme probabilities $P(S = 0) = P(S = 2) = 3/16$ force $1 - r = r = \\sqrt{3}/4$, which fails because $r + (1 - r) = \\sqrt{3}/2 < 1$ (and the only symmetric candidate $\\text{Bin}(2, 1/2)$ gives $(4/16, 8/16, 4/16)$ instead of $(3/16, 10/16, 3/16)$).",
+   "why": "Because $X$ is likely to be $0$ while $Y$ is likely to be $1$, their sum piles up extra probability on the middle value $1$ at the expense of $0$ and $2$, making the square roots of the two tail probabilities add up to less than $1$ instead of $(1-r) + r = 1$ as any $\\text{Bin}(2, r)$ would require."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O5"
+   ],
+   "so": "Equal success probability is also essential. If $X \\sim \\text{Bern}(1/4)$ and $Y \\sim \\text{Bern}(3/4)$ are independent, then $S = X + Y$ has PMF $P(S = 0) = 3/16$, $P(S = 1) = 10/16$, $P(S = 2) = 3/16$. For any $\\text{Bin}(N, r)$ with $0 < r < 1$, matching the support $\\{0, 1, 2\\}$ forces $N = 2$, and then $P(S = 0) = (1 - r)^2 = 3/16$ and $P(S = 2) = r^2 = 3/16$ imply $1 = (1 - r) + r = \\sqrt{3}/2$, a contradiction (and degenerate $r \\in \\{0, 1\\}$ are point masses). Thus $X + Y$ does not belong to the Binomial family."
+  }
+ ],
+ "prompt": "L9",
+ "shape_problems": []
+}

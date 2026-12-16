@@ -1,0 +1,168 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Multiply $A(x) = 1 + 2x + 3x^2$ and $B(x) = 4 + 5x + 6x^2$ in coefficient form by grouping powers of $x$:\n\n- $x^0$: $1 \\cdot 4 = 4$\n- $x^1$: $1 \\cdot 5 + 2 \\cdot 4 = 13$\n- $x^2$: $1 \\cdot 6 + 2 \\cdot 5 + 3 \\cdot 4 = 28$\n- $x^3$: $2 \\cdot 6 + 3 \\cdot 5 = 27$\n- $x^4$: $3 \\cdot 6 = 18$\n\nSo $C(x) = A(x) \\cdot B(x) = 4 + 13x + 28x^2 + 27x^3 + 18x^4$. Every one of the $3$ coefficients of $A$ was multiplied by every one of the $3$ coefficients of $B$, giving $1 + 2 + 3 + 2 + 1 = 9$ multiplications.",
+   "why": "Let's carry out the concrete multiplication first to see exactly why coefficient form forces $3 \\times 3 = 9$ multiplications."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": [
+    "R1"
+   ],
+   "work": "Instead of listing coefficients, evaluate $A(x)$, $B(x)$, and $C(x) = 4 + 13x + 28x^2 + 27x^3 + 18x^4$ at a few specific inputs $x$:\n\n- At $x = 0$: $A(0) = 1$, $B(0) = 4$, and $C(0) = 4 = 1 \\cdot 4$.\n- At $x = 1$: $A(1) = 1 + 2 + 3 = 6$, $B(1) = 4 + 5 + 6 = 15$, and $C(1) = 4 + 13 + 28 + 27 + 18 = 90 = 6 \\cdot 15$.\n- At $x = 2$: $A(2) = 1 + 4 + 12 = 17$, $B(2) = 4 + 10 + 24 = 38$, and $C(2) = 4 + 26 + 112 + 216 + 288 = 646 = 17 \\cdot 38$.\n- At $x = -1$: $A(-1) = 1 - 2 + 3 = 2$, $B(-1) = 4 - 5 + 6 = 5$, and $C(-1) = 4 - 13 + 28 - 27 + 18 = 10 = 2 \\cdot 5$.\n\nSo from the lists $(1, 6, 17, 2)$ and $(4, 15, 38, 5)$, the list for $C$ is simply $(4, 90, 646, 10)$—just $1$ multiplication per entry.",
+   "why": "A polynomial is also a function, so a natural alternative list of numbers to represent it is its values at several chosen inputs $x$."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1",
+    "R2"
+   ],
+   "see": "In coefficient form, every coefficient of $A$ interacts with every coefficient of $B$, causing $9$ cross-multiplications. When we instead list the values of $A$ and $B$ at specific points $x = 0, 1, 2, -1$, each entry of $C$'s list is just the single product $A(x) \\cdot B(x)$ at that same point, with no cross-terms between different entries.",
+   "why": "Evaluating a product of two polynomials at a number $x$ must give the same answer as evaluating each polynomial at $x$ first and multiplying those two numbers, otherwise algebraic expansion would change the value of an expression."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "Representing a polynomial $P(x)$ by its **point-value representation** $(P(x_0), P(x_1), \\dots, P(x_{m-1}))$ at $m$ fixed points turns polynomial multiplication into pairwise multiplication: because $(A \\cdot B)(x_k) = A(x_k) \\cdot B(x_k)$ for each $k$, computing the point-value list of $A \\cdot B$ takes exactly one multiplication per entry, or $O(m)$ time in total."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1"
+   ],
+   "we can": "Check whether a list of point-values actually determines a polynomial uniquely, and find out how many points we need—especially for our degree-$4$ product $C(x)$, since $A$ and $B$ each only had degree $2$."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": [
+    "I1"
+   ],
+   "work": "Test small degrees to see how many points lock down a polynomial:\n\n- **Degree $1$** ($c_0 + c_1 x$): Through one point $(0, 4)$, infinitely many lines pass ($4 + x$, $4 + 2x$, $4 - 5x$, etc.). Adding a second distinct point $(1, 6)$ gives $c_0 = 4$ and $4 + c_1 = 6 \\implies c_1 = 2$, uniquely determining $4 + 2x$.\n- **Degree $2$** ($c_0 + c_1 x + c_2 x^2$): Using $3$ distinct points $(0, 1)$, $(1, 6)$, $(2, 17)$ gives:\n  - $c_0 = 1$\n  - $1 + c_1 + c_2 = 6 \\implies c_1 + c_2 = 5$\n  - $1 + 2c_1 + 4c_2 = 17 \\implies c_1 + 2c_2 = 8$\n  Subtracting gives $c_2 = 3$ and $c_1 = 2$, uniquely recovering $A(x) = 1 + 2x + 3x^2$.",
+   "why": "Trying lines and parabolas is the easiest way to see the relationship between a polynomial's degree and the number of points needed to uniquely fix it."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": [
+    "I1"
+   ],
+   "work": "First try to reconstruct $C(x) = 4 + 13x + 28x^2 + 27x^3 + 18x^4$ using only $3$ points from R2: $(0, 4)$, $(1, 90)$, $(2, 646)$.\n\n- The degree-$2$ polynomial $Q(x) = 4 - 149x + 235x^2$ matches all three: $Q(0) = 4$, $Q(1) = 4 - 149 + 235 = 90$, $Q(2) = 4 - 298 + 940 = 646$.\n- Even among degree-$4$ polynomials, $C(x) + x(x-1)(x-2) = 4 + 15x + 25x^2 + 28x^3 + 18x^4$ gives the exact same three values $(4, 90, 646)$.\n\nNow evaluate at $5$ distinct points, adding $x = -2$ where $A(-2) = 9$, $B(-2) = 18$, so $C(-2) = 9 \\cdot 18 = 162$. For $c_0 + c_1 x + c_2 x^2 + c_3 x^3 + c_4 x^4$ matching $(0, 4), (1, 90), (-1, 10), (2, 646), (-2, 162)$:\n\n- From $x = 0$: $c_0 = 4$.\n- From $x = \\pm 1$: $c_1 + c_2 + c_3 + c_4 = 86$ and $-c_1 + c_2 - c_3 + c_4 = 6$, so $c_2 + c_4 = 46$ and $c_1 + c_3 = 40$.\n- From $x = \\pm 2$: $2c_1 + 4c_2 + 8c_3 + 16c_4 = 642$ and $-2c_1 + 4c_2 - 8c_3 + 16c_4 = 158$, so $c_2 + 4c_4 = 100$ and $c_1 + 4c_3 = 121$.\n- Subtracting gives $3c_4 = 54 \\implies c_4 = 18, c_2 = 28$ and $3c_3 = 81 \\implies c_3 = 27, c_1 = 13$.\n\nAll $5$ coefficients $(4, 13, 28, 27, 18)$ are uniquely recovered.",
+   "why": "Since $A$ and $B$ each only needed $3$ points, we should test whether $3$ points suffice for $C = A \\cdot B$, and if not, see what happens with $5$ points."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R3",
+    "R4"
+   ],
+   "see": "A degree-$1$ polynomial needed $2$ points, a degree-$2$ polynomial needed $3$ points, and our degree-$4$ product $C(x)$ failed to be uniquely determined by $3$ points (both $4 - 149x + 235x^2$ and $C(x) + x(x-1)(x-2)$ fit them) but was uniquely recovered from $5$ distinct points. In every case, the required number of distinct points equals degree $+ 1$, which is the number of coefficients.",
+   "why": "If two different polynomials of degree at most $d$ agreed at $d + 1$ distinct points, their difference would be a nonzero degree-at-most-$d$ polynomial with $d + 1$ roots, which is impossible; with fewer than $d + 1$ points, there are fewer equations than unknown coefficients so multiple polynomials always fit."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "A polynomial of degree at most $d$ is uniquely determined by its values at any $d + 1$ distinct points."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "The product of two degree-$(n - 1)$ polynomials has degree $(n - 1) + (n - 1) = 2n - 2$, so each point-value list must contain at least $2n - 1$ distinct points for the product to be uniquely determined."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C1",
+    "C3"
+   ],
+   "we can": "Trace the entire algorithm from coefficient input to coefficient output on our example $A$ and $B$—handling the size jump from $n = 3$ coefficients to at least $2n - 1 = 5$ points—and see where the time is actually spent."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": [
+    "I2"
+   ],
+   "work": "Walk through multiplying $A(x) = 1 + 2x + 3x^2$ and $B(x) = 4 + 5x + 6x^2$ ($n = 3$) end-to-end:\n\n1. **Padding**: Both polynomials start with $3$ coefficients, but the product needs at least $2(3) - 1 = 5$ values. Append trailing zeros so both have the same length $M \\ge 5$ (even if $A$ and $B$ had different degrees, this makes their lengths match without changing either polynomial):\n   - At $M = 5$: $A = (1, 2, 3, 0, 0)$ and $B = (4, 5, 6, 0, 0)$.\n   - Conventionally rounding up to the next power of $2$ gives $M = 8$: $A = (1, 2, 3, 0, 0, 0, 0, 0)$ and $B = (4, 5, 6, 0, 0, 0, 0, 0)$. Since $M < 4n$, the padded length is still $O(n)$, and the extra product coefficients $c_5, c_6, c_7$ simply turn out to be $0$.\n2. **Evaluation** (coefficients $\\to$ values): Pick $M$ distinct points—we are completely free to choose convenient ones (just as $\\pm 1, \\pm 2$ simplified R4). For $M = 5$ at $x = 0, 1, -1, 2, -2$, we get $A \\mapsto (1, 6, 2, 17, 9)$ and $B \\mapsto (4, 15, 5, 38, 18)$. Computing each value naively takes $O(M)$ operations, so $M$ points take $O(M^2)$ time.\n3. **Pointwise multiplication**: $(1 \\cdot 4, 6 \\cdot 15, 2 \\cdot 5, 17 \\cdot 38, 9 \\cdot 18) = (4, 90, 10, 646, 162)$. This takes only $M = 5$ multiplications, i.e., $O(M) = O(n)$ time.\n4. **Interpolation** (values $\\to$ coefficients): Recover $(4, 13, 28, 27, 18)$ from $(4, 90, 10, 646, 162)$. Solving a general $M \\times M$ system or using standard interpolation naively takes $O(M^3)$ or $O(M^2)$ time.",
+   "why": "Seeing all four stages side by side on concrete vectors shows how padding aligns the lengths and exposes which steps still prevent an $O(n \\log n)$ total runtime."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R5"
+   ],
+   "see": "Padding both polynomials with trailing zeros to the same length $M \\ge 2n - 1$ (even rounding up to the next power of $2$) leaves the polynomials unchanged, keeps $M = O(n)$, and makes the middle pointwise-multiplication step take only $O(n)$ time. The only remaining slow parts are converting $M$ coefficients into $M$ values at a chosen set of points, and converting $M$ values back into $M$ coefficients.",
+   "why": "Adding zero terms does not alter a polynomial's values or product, and because pointwise multiplication is already linear-time, the overall complexity is completely controlled by how fast we can switch into and out of point-value form."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "Before transforming, both degree-$(n - 1)$ polynomials are padded with trailing zeros to the same length $M \\ge 2n - 1$ (conventionally the next power of $2$, so $M = O(n)$), ensuring the degree-$(2n - 2)$ product is uniquely determined and all vectors in the pipeline have the same length $M$."
+  },
+  {
+   "id": "C5",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "Multiplying two polynomials reduces to the **evaluation–multiply–interpolation** pipeline of length $M = O(n)$. Since pointwise multiplication already takes $O(n)$ time, the two computational problems that remain to achieve $O(n \\log n)$ polynomial multiplication are:\n\n1. **Fast evaluation**: evaluating a length-$M$ polynomial at a carefully chosen set of $M$ distinct points in $O(M \\log M)$ time.\n2. **Fast interpolation**: recovering the $M$ coefficients from those $M$ point-values in $O(M \\log M)$ time."
+  },
+  {
+   "id": "I3",
+   "kind": "idea",
+   "from": [
+    "C5"
+   ],
+   "we can": "Check how multiplying two $n$-digit integers relates to multiplying polynomials by noticing that our polynomials $A(x) = 1 + 2x + 3x^2$ and $B(x) = 4 + 5x + 6x^2$ look just like the digits of $321$ and $654$ when $x = 10$."
+  },
+  {
+   "id": "R6",
+   "kind": "rough",
+   "from": [
+    "I3"
+   ],
+   "work": "Plug $x = 10$ into $A(x)$, $B(x)$, and their polynomial product $C(x) = 4 + 13x + 28x^2 + 27x^3 + 18x^4$ from R1:\n\n- $A(10) = 1 + 2(10) + 3(10^2) = 321$\n- $B(10) = 4 + 5(10) + 6(10^2) = 654$\n- True integer product: $321 \\times 654 = 209{,}934$\n- Evaluating $C(10)$: $4 + 13(10) + 28(100) + 27(1000) + 18(10000) = 4 + 130 + 2800 + 27000 + 180000 = 209{,}934$.\n\nThe coefficients $(4, 13, 28, 27, 18)$ aren't single base-$10$ digits yet, so normalize them by propagating carries from lowest power to highest:\n\n- $c_0 = 4 \\implies$ digit $4$, carry $0$\n- $c_1 = 13 + 0 = 13 \\implies$ digit $3$, carry $1$\n- $c_2 = 28 + 1 = 29 \\implies$ digit $9$, carry $2$\n- $c_3 = 27 + 2 = 29 \\implies$ digit $9$, carry $2$\n- $c_4 = 18 + 2 = 20 \\implies$ digit $0$, carry $2$\n- Remaining carry $2 \\implies$ leading digit $2$\n\nReading from highest place to lowest gives $209{,}934$ in a single pass of $5$ steps.",
+   "why": "Testing $x = 10$ on our existing example shows concretely how integer multiplication differs from polynomial multiplication only in handling base-$10$ carries."
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "from": [
+    "R6"
+   ],
+   "see": "Treating the base-$10$ digits of $321$ and $654$ as polynomial coefficients gives a polynomial product $(4, 13, 28, 27, 18)$ whose value at $x = 10$ is already the exact product $209{,}934$; turning those coefficients into valid base-$10$ digits takes just one low-to-high pass of carry propagation.",
+   "why": "Base-$10$ notation is literally a polynomial evaluated at $x = 10$, so polynomial multiplication computes all place-value contributions automatically, and fixing digits $\\ge 10$ only requires visiting each position once to carry into the next."
+  },
+  {
+   "id": "C6",
+   "kind": "conclusion",
+   "from": [
+    "O4"
+   ],
+   "so": "Multiplying two $n$-digit integers reduces directly to multiplying two degree-$(n - 1)$ polynomials whose coefficients are their base-$10$ digits, followed by an $O(n)$ carry-normalization pass. Therefore, solving the same two computational problems—$O(n \\log n)$ evaluation and $O(n \\log n)$ interpolation at a chosen set of points—also yields $O(n \\log n)$ integer multiplication."
+  }
+ ],
+ "shape_problems": []
+}

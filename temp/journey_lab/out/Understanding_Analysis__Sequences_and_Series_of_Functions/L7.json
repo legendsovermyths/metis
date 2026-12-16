@@ -1,0 +1,177 @@
+{
+ "nodes": [
+  {
+   "id": "R1",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Start with the geometric series from the problem, $\\sum_{n=0}^{\\infty} x^n$ (radius of convergence $R = 1$), and its term-by-term derivative $\\sum_{n=1}^{\\infty} n x^{n-1}$. Test concrete points:\n- At $x = 1/2$: terms of $\\sum n x^{n-1}$ are $1,\\; 2(1/2) = 1,\\; 3(1/4) = 0.75,\\; 4(1/8) = 0.5,\\; \\dots,\\; 10(1/512) \\approx 0.0195$. They shrink rapidly, and the series converges to $4 = \\frac{1}{(1-1/2)^2}$.\n- At $x = 0.9$ (very close to $R = 1$): $n(0.9)^{n-1}$ rises at first ($n=1 \\Rightarrow 1$, $n=2 \\Rightarrow 1.8$, $n=10 \\Rightarrow 10(0.9)^9 \\approx 3.874$), then collapses: $n=50 \\Rightarrow 50(0.9)^{49} \\approx 0.286$, $n=100 \\Rightarrow 100(0.9)^{99} \\approx 0.00295$. It still converges!\n- At $x = \\pm 1$: $|n(\\pm 1)^{n-1}| = n \\to \\infty$, so the differentiated series diverges.",
+   "why": "Let's watch the differentiated geometric series at interior points (including one close to the boundary) and at the endpoints to see where it survives."
+  },
+  {
+   "id": "R2",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Test two power series with $R = 1$ that *do* converge at endpoints:\n1. $\\sum_{n=1}^{\\infty} \\frac{x^n}{n}$ converges on $[-1, 1)$ (at $x = -1$ it is $-1 + \\frac{1}{2} - \\frac{1}{3} + \\frac{1}{4} - \\cdots$). Differentiating term by term gives $\\sum_{n=1}^{\\infty} x^{n-1}$:\n   - At $x = 0.9$: terms are $0.9^{n-1}$, so for $n=100$ the term is $0.9^{99} \\approx 0.0000295$; still converges.\n   - At $x = -1$: terms are $1 - 1 + 1 - 1 + \\cdots$, which **diverges** even though the original series converged at $x = -1$.\n2. $\\sum_{n=1}^{\\infty} \\frac{x^n}{n^2}$ converges on $[-1, 1]$ (at both endpoints). Differentiating term by term gives $\\sum_{n=1}^{\\infty} \\frac{x^{n-1}}{n}$:\n   - At $x = 0.9$: terms are $0.9^{n-1}/n$ ($n=100 \\Rightarrow 2.95 \\times 10^{-7}$); still converges.\n   - At $x = 1$: becomes $1 + \\frac{1}{2} + \\frac{1}{3} + \\cdots$, which **diverges**.\n   - At $x = -1$: becomes $1 - \\frac{1}{2} + \\frac{1}{3} - \\frac{1}{4} + \\cdots$, which **still converges**.",
+   "why": "The geometric series diverged at both endpoints already, so we need series that actually converge at $x = \\pm R$ to see what happens to endpoints under differentiation."
+  },
+  {
+   "id": "R3",
+   "kind": "rough",
+   "from": "problem",
+   "work": "Test a series with a different radius of convergence, $\\sum_{n=0}^{\\infty} \\frac{x^n}{2^n}$ ($R = 2$). Its term-by-term derivative is $\\sum_{n=1}^{\\infty} \\frac{n}{2^n} x^{n-1} = \\sum_{n=1}^{\\infty} \\frac{n}{2} \\left(\\frac{x}{2}\\right)^{n-1}$.\n- At $x = 1.9$ (close to $R = 2$): terms are $\\frac{n}{2}(0.95)^{n-1}$:\n  - $n = 1$: $0.5$\n  - $n = 20$: $10(0.95)^{19} \\approx 3.774$\n  - $n = 100$: $50(0.95)^{99} \\approx 0.312$\n  - $n = 200$: $100(0.95)^{199} \\approx 0.00369$\n  The terms peak and then plummet to $0$, and the series converges.\n- At $x = 2$: terms are $n/2 \\to \\infty$, so it diverges.",
+   "why": "Let's check a radius other than $R = 1$ to make sure the interior convergence behavior isn't special to $R = 1$."
+  },
+  {
+   "id": "O1",
+   "kind": "observation",
+   "from": [
+    "R1",
+    "R2",
+    "R3"
+   ],
+   "see": "In all three examples, differentiating term by term produces another power series (shifted by one index, with coefficients multiplied by $n$), and this new series still converges at every interior point $x \\in (-R, R)$ we tested—even very close to the boundary, like $x = 0.9$ (for $R=1$) or $x = 1.9$ (for $R=2$).",
+   "why": "Inside $(-R, R)$, the powers shrink geometrically fast enough to eventually crush the linear factor $n$, whereas at $|x| = R$ there is no leftover geometric decay to absorb multiplying by $n$."
+  },
+  {
+   "id": "O2",
+   "kind": "observation",
+   "from": [
+    "R2"
+   ],
+   "see": "At an endpoint $x = \\pm R$ where the original series converges, the differentiated series may diverge (as with $\\sum x^n/n$ at $x = -1$ and $\\sum x^n/n^2$ at $x = 1$), or it may still converge (as with $\\sum x^n/n^2$ at $x = -1$).",
+   "why": "Differentiating multiplies the $n$-th term by $n$, which pushes a borderline convergent endpoint series over the edge into divergence, while a faster-decaying endpoint series can absorb losing a factor of $n$."
+  },
+  {
+   "id": "C1",
+   "kind": "conclusion",
+   "from": [
+    "O1"
+   ],
+   "so": "For any power series $f(x) = \\sum_{n=0}^{\\infty} a_n x^n$, the differentiated series $\\sum_{n=1}^{\\infty} n a_n x^{n-1} = \\sum_{k=0}^{\\infty} (k+1) a_{k+1} x^k$ is itself a power series. To apply the Term-by-term Differentiability Theorem (Theorem 6.4.3) on a closed subinterval $[-c, c] \\subseteq (-R, R)$, we need uniform convergence of $\\sum_{n=1}^{\\infty} n a_n x^{n-1}$ on $[-c, c]$ (and convergence of the original series at one point, which holds at $x_0 = 0$). Because any power series that converges pointwise on $(-R, R)$ automatically converges uniformly on every compact subset $K \\subseteq (-R, R)$ by Theorem 6.5.5 (and Theorem 6.5.2), proving $f'(x) = \\sum_{n=1}^{\\infty} n a_n x^{n-1}$ on $(-R, R)$ reduces completely to proving *pointwise* convergence of $\\sum_{n=1}^{\\infty} n a_n x^{n-1}$ at each $x \\in (-R, R)$."
+  },
+  {
+   "id": "C2",
+   "kind": "conclusion",
+   "from": [
+    "O2"
+   ],
+   "so": "Convergence at an endpoint $x = \\pm R$ need not survive differentiation: $f$ itself remains continuous at any convergent endpoint (Theorem 6.5.5), yet the differentiated series can diverge there (proved by $\\sum_{n=1}^{\\infty} \\frac{x^n}{n}$ at $x = -1$ and $\\sum_{n=1}^{\\infty} \\frac{x^n}{n^2}$ at $x = 1$). On the other hand, if the differentiated power series *does* converge at an endpoint $x = R$ (or $x = -R$), as happens for $\\sum_{n=1}^{\\infty} \\frac{x^n}{n^2}$ at $x = -1$, then Abel's Theorem (Theorem 6.5.4) implies the differentiated series converges uniformly on $[0, R]$ (or $[-R, 0]$), so Theorem 6.4.3 justifies $f'(x) = \\sum_{n=1}^{\\infty} n a_n x^{n-1}$ all the way up to that endpoint."
+  },
+  {
+   "id": "I1",
+   "kind": "idea",
+   "from": [
+    "C1"
+   ],
+   "we can": "To prove $\\sum_{n=1}^{\\infty} n a_n x^{n-1}$ converges at an arbitrary $x \\in (-R, R)$ without knowing any formula for $a_n$, we need to extract a geometric decay factor from the convergence of the original series $\\sum_{n=0}^{\\infty} a_n t^n$. Let's try bounding $|n a_n x^{n-1}|$ first using convergence at $x$ itself, and then using convergence at a slightly larger point $y$ tucked strictly between $|x|$ and $R$."
+  },
+  {
+   "id": "R4",
+   "kind": "rough",
+   "from": "I1",
+   "work": "Suppose $\\sum_{n=0}^{\\infty} a_n t^n$ converges on $(-1, 1)$ ($R = 1$), and fix $x = 0.8$.\n- **Attempt 1 (using only $t = 0.8$):** Since $\\sum a_n (0.8)^n$ converges, its terms are bounded: $|a_n (0.8)^n| \\le M$. Then $|n a_n (0.8)^{n-1}| = \\frac{n}{0.8} |a_n (0.8)^n| \\le 1.25 M n$. For $n = 10, 100, 1000$, this bound is $12.5 M, 125 M, 1250 M \\to \\infty$ — completely useless.\n- **Attempt 2 (stepping outward to $y = 0.9$, between $0.8$ and $1$):** Since $0.9 < 1$, $\\sum a_n (0.9)^n$ still converges, so $|a_n (0.9)^n| \\le M$ for all $n$. Insert $0.9^n$ into the differentiated term:\n  $$|n a_n (0.8)^{n-1}| = \\frac{1}{0.9} |a_n (0.9)^n| \\cdot n \\left(\\frac{0.8}{0.9}\\right)^{n-1} \\le \\frac{M}{0.9} \\cdot n \\left(\\frac{8}{9}\\right)^{n-1}.$$\n  Check the numbers for $n(8/9)^{n-1}$:\n  - $n = 1 \\Rightarrow 1$\n  - $n = 10 \\Rightarrow 3.464$\n  - $n = 50 \\Rightarrow 0.156$\n  - $n = 100 \\Rightarrow 0.000863$\n  The ratio of consecutive terms is $\\frac{(n+1)(8/9)^n}{n(8/9)^{n-1}} = \\frac{n+1}{n} \\cdot \\frac{8}{9}$, which is $0.978$ at $n=10$, $0.907$ at $n=50$, and approaches $8/9 \\approx 0.889 < 1$.\n- Notice also that at $x = 0$, the same rewrite $\\frac{1}{0.9} |a_n (0.9)^n| \\cdot n (0/0.9)^{n-1}$ avoids dividing by $x$ and vanishes for all $n \\ge 2$.",
+   "why": "Let's test directly why bounding at $x$ fails and how borrowing a little room between $|x|$ and $R$ creates a convergent comparison series."
+  },
+  {
+   "id": "R5",
+   "kind": "rough",
+   "from": "I1",
+   "work": "Test the same trick for a negative point very close to the boundary: $R = 2$, $x = -1.96$. Pick $y = 1.98$ (halfway between $|x| = 1.96$ and $R = 2$). Since $1.98 < 2$, $\\sum a_n (1.98)^n$ converges, so $|a_n (1.98)^n| \\le M$ for all $n$.\nThen with $r = \\frac{1.96}{1.98} = \\frac{98}{99} \\approx 0.9899 < 1$:\n$$|n a_n (-1.96)^{n-1}| = \\frac{1}{1.98} |a_n (1.98)^n| \\cdot n r^{n-1} \\le \\frac{M}{1.98} n r^{n-1}.$$\nCheck the ratio of consecutive terms $\\frac{n+1}{n} r$:\n- $n = 10$: $\\frac{11}{10} \\cdot \\frac{98}{99} \\approx 1.089 > 1$ (terms grow initially)\n- $n = 100$: $\\frac{101}{100} \\cdot \\frac{98}{99} \\approx 0.9998 < 1$\n- $n \\ge 200$: $\\frac{n+1}{n} \\cdot \\frac{98}{99} \\le \\frac{201}{200} \\cdot \\frac{98}{99} \\approx 0.9948 < 1$.\nSo from $n = 200$ onward, every term shrinks by at least a factor of $0.995$, meaning the tail is bounded by a convergent geometric series!",
+   "why": "Let's verify that the room-borrowing trick still works even when $|x|$ is extremely close to $R$ and the ratio $r$ is very close to $1$."
+  },
+  {
+   "id": "O3",
+   "kind": "observation",
+   "from": [
+    "R4",
+    "R5"
+   ],
+   "see": "Using convergence at $x$ alone fails to control the factor $n$, whereas choosing any $y$ strictly between $|x|$ and $R$ lets us group $a_n$ with $y^n$ (so $|a_n y^n| \\le M$) and leaves $\\frac{M}{y} n r^{n-1}$ with $r = |x|/y < 1$. Even when $r$ is very close to $1$, the consecutive-term ratio $\\frac{n+1}{n} r$ eventually drops and stays strictly below $1$ (approaching $r < 1$), forcing $\\sum n r^{n-1}$ to converge.",
+   "why": "Stepping outward from $|x|$ to $y < R$ keeps $|a_n y^n|$ bounded while creating a ratio $r = |x|/y < 1$ whose exponential decay always overtakes the linear growth of $n$; if $|x|$ were equal to $R$, there would be no room to fit $y$ between $|x|$ and $R$."
+  },
+  {
+   "id": "C3",
+   "kind": "conclusion",
+   "from": [
+    "O3"
+   ],
+   "so": "**Theorem 6.5.6.** If $\\sum_{n=0}^{\\infty} a_n x^n$ converges for all $x \\in (-R, R)$, then $\\sum_{n=1}^{\\infty} n a_n x^{n-1}$ also converges (in fact, absolutely) for every $x \\in (-R, R)$, and consequently converges uniformly on every compact subset $K \\subseteq (-R, R)$. *Proof:* Fix $x \\in (-R, R)$ and choose $y$ with $|x| < y < R$ (for example, $y = \\frac{|x|+R}{2}$ if $R < \\infty$, or $y = |x|+1$ if $R = \\infty$). Since $\\sum_{n=0}^{\\infty} a_n y^n$ converges, its terms go to $0$ and are therefore bounded: there exists $M > 0$ with $|a_n y^n| \\le M$ for all $n \\ge 0$. Letting $r = |x|/y \\in [0, 1)$, we have for every $n \\ge 1$, $$|n a_n x^{n-1}| = \\frac{1}{y} |a_n y^n| \\cdot n r^{n-1} \\le \\frac{M}{y} n r^{n-1}.$$ If $x = 0$, the differentiated series is simply $a_1$ and converges trivially. If $0 < r < 1$, then $\\lim_{n\\to\\infty} \\frac{(n+1)r^n}{n r^{n-1}} = r < 1$, so $\\sum_{n=1}^{\\infty} n r^{n-1}$ converges by the Ratio Test (equivalently, choosing $q \\in (r, 1)$, for large $n$ we have $\\frac{n+1}{n} r < q$, so the tail is bounded by a convergent geometric series with ratio $q$). By the Comparison Test, $\\sum_{n=1}^{\\infty} n a_n x^{n-1}$ converges absolutely for each $x \\in (-R, R)$. Being a power series converging pointwise on $(-R, R)$, it converges uniformly on every compact subset $K \\subseteq (-R, R)$ by Theorem 6.5.5."
+  },
+  {
+   "id": "C4",
+   "kind": "conclusion",
+   "from": [
+    "O1",
+    "O3"
+   ],
+   "so": "**First-derivative part of Theorem 6.5.7.** If $f(x) = \\sum_{n=0}^{\\infty} a_n x^n$ converges on an interval $A \\subseteq \\mathbb{R}$, then $f$ is continuous on $A$ (by Theorem 6.5.5) and differentiable on every open interval $(-R, R) \\subseteq A$ with $f'(x) = \\sum_{n=1}^{\\infty} n a_n x^{n-1}$. Indeed, for any $x \\in (-R, R)$, pick $c$ with $|x| < c < R$; by Theorem 6.5.6 (C3), $\\sum_{n=1}^{\\infty} n a_n t^{n-1}$ converges uniformly on $[-c, c]$, and $\\sum_{n=0}^{\\infty} a_n t^n$ converges at $0 \\in [-c, c]$, so Theorem 6.4.3 yields $f'(t) = \\sum_{n=1}^{\\infty} n a_n t^{n-1}$ on $[-c, c]$, and in particular at $x$."
+  },
+  {
+   "id": "I2",
+   "kind": "idea",
+   "from": [
+    "C3",
+    "C4"
+   ],
+   "we can": "Since $f'(x) = \\sum_{n=1}^{\\infty} n a_n x^{n-1}$ is *again* a power series converging on the exact same open interval $(-R, R)$, let's try differentiating concrete series twice, three times, and more to see whether this process can be repeated indefinitely."
+  },
+  {
+   "id": "R6",
+   "kind": "rough",
+   "from": "I2",
+   "work": "1. Differentiate $f(x) = \\sum_{n=0}^{\\infty} x^n = \\frac{1}{1-x}$ on $(-1, 1)$ repeatedly:\n   - $f'(x) = 1 + 2x + 3x^2 + 4x^3 + \\cdots = \\sum_{n=1}^{\\infty} n x^{n-1} = \\frac{1}{(1-x)^2}$ on $(-1, 1)$\n   - $f''(x) = 2 + 6x + 12x^2 + 20x^3 + \\cdots = \\sum_{n=2}^{\\infty} n(n-1) x^{n-2} = \\frac{2}{(1-x)^3}$ on $(-1, 1)$\n   - $f'''(x) = 6 + 24x + 60x^2 + \\cdots = \\sum_{n=3}^{\\infty} n(n-1)(n-2) x^{n-3} = \\frac{6}{(1-x)^4}$ on $(-1, 1)$\n   Check $f''$ at $x = 1/2$: $\\frac{2}{(1-1/2)^3} = 16$, and the first six terms of the series sum to $2 + 3 + 3 + 2.5 + 1.875 + 1.3125 = 13.6875$ (approaching $16$).\n2. Differentiate $g(x) = \\sum_{n=1}^{\\infty} \\frac{x^n}{n^2}$ on $[-1, 1]$ repeatedly:\n   - $g'(x) = \\sum_{n=1}^{\\infty} \\frac{x^{n-1}}{n}$ (loses $x = 1$, still converges on $[-1, 1)$)\n   - $g''(x) = \\sum_{n=2}^{\\infty} \\frac{n-1}{n} x^{n-2}$ (now loses $x = -1$ too, still converges on $(-1, 1)$)\n   - $g'''(x) = \\sum_{n=3}^{\\infty} \\frac{(n-1)(n-2)}{n} x^{n-3}$ (still a power series converging on all of $(-1, 1)$).",
+   "why": "Let's test repeated differentiation on both examples to check whether the open interval $(-R, R)$ ever shrinks or breaks down."
+  },
+  {
+   "id": "O4",
+   "kind": "observation",
+   "from": [
+    "R6"
+   ],
+   "see": "Each differentiation turns a power series on $(-R, R)$ into another power series that still converges on the exact same open interval $(-R, R)$, even if convergence at the endpoints $x = \\pm R$ is lost along the way.",
+   "why": "Every step restores the exact same hypotheses (a power series converging on $(-R, R)$) with no shrinkage of the open interval, so nothing can ever prevent us from applying the differentiation theorem again."
+  },
+  {
+   "id": "C5",
+   "kind": "conclusion",
+   "from": [
+    "O4"
+   ],
+   "so": "**Theorem 6.5.7 (Infinite differentiability).** Because $f'(x) = \\sum_{n=1}^{\\infty} n a_n x^{n-1}$ is itself a power series converging on $(-R, R)$ (in fact, its radius of convergence is still $R$: it is at least $R$ by Theorem 6.5.6, and if it converged at some $x_0$ with $|x_0| > R$, then for $R < |x| < |x_0|$ we would have $|a_n x^n| = \\frac{|x|}{n}|n a_n x^{n-1}| \\le |x||n a_n x^{n-1}|$, forcing $\\sum a_n x^n$ to converge outside $(-R, R)$, a contradiction), applying C3 and C4 by induction proves that $f$ is infinitely differentiable on $(-R, R)$, with all successive derivatives given by term-by-term differentiation: $$f^{(k)}(x) = \\sum_{n=k}^{\\infty} n(n-1)\\cdots(n-k+1) a_n x^{n-k} \\quad (x \\in (-R, R)).$$"
+  },
+  {
+   "id": "I3",
+   "kind": "idea",
+   "from": [
+    "C5"
+   ],
+   "we can": "Now that Theorem 6.5.7 lets us differentiate any power series term by term on $(-R, R)$, we can rigorously justify both the problem's formula for $\\frac{1}{(1-x)^2}$ and term-by-term *antidifferentiation* of geometric-type series—such as deriving a power series for $\\arctan(x)$ from $\\frac{1}{1+x^2}$—by forming the term-by-term antiderivative series and differentiating it via Theorem 6.5.7."
+  },
+  {
+   "id": "R7",
+   "kind": "rough",
+   "from": "I3",
+   "work": "Starting from $\\frac{1}{1-t} = \\sum_{n=0}^{\\infty} t^n$ for $|t| < 1$, substitute $t = -x^2$ (since $|-x^2| < 1 \\iff |x| < 1$):\n$$\\frac{1}{1+x^2} = 1 - x^2 + x^4 - x^6 + \\cdots = \\sum_{n=0}^{\\infty} (-1)^n x^{2n} \\quad (|x| < 1).$$\nWrite the term-by-term antiderivative:\n$$g(x) = x - \\frac{x^3}{3} + \\frac{x^5}{5} - \\frac{x^7}{7} + \\cdots = \\sum_{n=0}^{\\infty} \\frac{(-1)^n x^{2n+1}}{2n+1}.$$\nCheck concrete values:\n- At $x = 0$: $g(0) = 0 = \\arctan(0)$.\n- At $x = 1/2$: $|\\text{term } n| = \\frac{(1/2)^{2n+1}}{2n+1} \\le (1/2)^{2n+1}$, so it converges by geometric comparison. Partial sums: $0.5$, $0.45833$, $0.46458$, $0.46347$, closing in on $\\arctan(1/2) \\approx 0.46365$.\n- Differentiating $g(x)$ term by term yields $1 - x^2 + x^4 - x^6 + \\cdots = \\frac{1}{1+x^2} = \\frac{d}{dx}\\arctan(x)$.\n- At $x = \\pm 1$: $g(\\pm 1) = \\pm\\left(1 - \\frac{1}{3} + \\frac{1}{5} - \\frac{1}{7} + \\cdots\\right)$, which converges by the Alternating Series Test.",
+   "why": "Let's test the term-by-term antiderivative of $\\frac{1}{1+x^2}$ at $x = 0$, $x = 1/2$, and the endpoints $x = \\pm 1$ to see all the pieces we need for a rigorous proof."
+  },
+  {
+   "id": "O5",
+   "kind": "observation",
+   "from": [
+    "R7"
+   ],
+   "see": "The term-by-term antiderivative series $g(x) = \\sum_{n=0}^{\\infty} \\frac{(-1)^n x^{2n+1}}{2n+1}$ converges for every $|x| < 1$ (its terms are smaller in magnitude than the geometric terms $|x|^{2n+1}$), differentiates term by term back to $\\frac{1}{1+x^2} = \\arctan'(x)$, agrees with $\\arctan(x)$ at $x = 0$, and also converges at $x = \\pm 1$.",
+   "why": "Two differentiable functions on $(-1, 1)$ with the same derivative and the same value at $0$ must be equal on $(-1, 1)$, and convergence at $x = \\pm 1$ makes the power series continuous up to the endpoints so the equality extends to $[-1, 1]$."
+  },
+  {
+   "id": "C6",
+   "kind": "conclusion",
+   "from": [
+    "O5"
+   ],
+   "so": "**Example 6.6.1.** Applying Theorem 6.5.7 directly to $\\frac{1}{1-x} = \\sum_{n=0}^{\\infty} x^n$ ($|x| < 1$) rigorously proves $\\frac{1}{(1-x)^2} = \\sum_{n=1}^{\\infty} n x^{n-1}$ for all $|x| < 1$. For $\\arctan(x)$, define $g(x) = \\sum_{n=0}^{\\infty} \\frac{(-1)^n x^{2n+1}}{2n+1}$. For any $|x| < 1$, $\\left|\\frac{(-1)^n x^{2n+1}}{2n+1}\\right| \\le |x|^{2n+1}$, so $g(x)$ converges on $(-1, 1)$ by comparison with the geometric series. By Theorem 6.5.7, $g$ is differentiable on $(-1, 1)$ with $g'(x) = \\sum_{n=0}^{\\infty} (-1)^n x^{2n} = \\frac{1}{1+x^2} = \\frac{d}{dx}\\arctan(x)$. Hence $g(x) - \\arctan(x)$ is constant on $(-1, 1)$; since $g(0) = 0 = \\arctan(0)$, we obtain $$\\arctan(x) = \\sum_{n=0}^{\\infty} \\frac{(-1)^n x^{2n+1}}{2n+1} \\quad \\text{for all } x \\in (-1, 1).$$ Finally, because the series converges at $x = \\pm 1$ by the Alternating Series Test, Theorem 6.5.5 (Abel's Theorem) implies $g$ is continuous on $[-1, 1]$, and since $\\arctan$ is also continuous on $[-1, 1]$, the equality extends to all $x \\in [-1, 1]$."
+  }
+ ],
+ "prompt": "L7",
+ "shape_problems": []
+}
