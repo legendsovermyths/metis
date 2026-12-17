@@ -197,25 +197,6 @@ export interface Explanation {
   lessons: Lesson[];
 }
 
-/** Graph nodes in teaching order; one step per node. */
-export function lessonSteps(lesson: Lesson): DiscoveryNode[] {
-  const byId = new Map(lesson.nodes.map((n) => [n.id, n]));
-  return lesson.order.map((id) => byId.get(id)).filter((n): n is DiscoveryNode => !!n);
-}
-
-export function nodeHeadline(n: DiscoveryNode): string {
-  switch (n.kind) {
-    case "rough":
-      return n.why ?? "";
-    case "observation":
-      return n.see ?? "";
-    case "conclusion":
-      return n.so ?? "";
-    case "idea":
-      return n["we can"] ?? "";
-  }
-}
-
 /** Row from `explanations` table (API). */
 export interface ExplanationRow {
   id: number;

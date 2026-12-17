@@ -21,30 +21,20 @@ export interface StudyItem {
   subtitle: string | null;
   folderId: number | null;
   createdAt: number;
-  completed: number;
-  total: number;
-  /** Rail fills, one per cell (0..1). Rendered as equal-width tracks. */
-  segments: number[];
+  /** How far through, 0..1. */
+  progress: number;
+  /** Where the reader is, in the study's own terms ("lesson 2 of 9"); null when not begun. */
+  position: string | null;
 }
 
-/** Arc-by-arc fill of a journey's topic progress. */
-function arcFillRatios(row: JourneyRow): number[] {
-  let remaining = journeyCounts(row).completed;
-  return row.journey.arcs.map((arc) => {
-    const size = arc.topics.length;
-    if (size === 0) return 0;
-    if (remaining >= size) {
-      remaining -= size;
-      return 1;
-    }
-    const pct = remaining / size;
-    remaining = 0;
-    return pct;
-  });
+function ratio(completed: number, total: number): number {
+  return total > 0 ? Math.min(completed / total, 1) : 0;
 }
 
 export function journeyToStudy(row: JourneyRow): StudyItem {
   const { completed, total } = journeyCounts(row);
+  const arcs = row.journey.arcs.length;
+  const done = total > 0 && completed >= total;
   return {
     key: `journey-${row.id}`,
     kind: "Journey",
@@ -54,9 +44,8 @@ export function journeyToStudy(row: JourneyRow): StudyItem {
     subtitle: row.chapter_title ? `from ${row.chapter_title}` : null,
     folderId: row.folder_id ?? null,
     createdAt: row.created_at,
-    completed,
-    total,
-    segments: arcFillRatios(row),
+    progress: ratio(completed, total),
+    position: done ? "finished" : completed > 0 ? `arc ${row.progress.arc_idx + 1} of ${arcs}` : null,
   };
 }
 
@@ -64,30 +53,23 @@ export function explanationToStudy(row: ExplanationRow): StudyItem {
   const { completed, total } = explanationCounts(row);
   const concept = row.explanation.source !== "problem";
   const lessons = row.explanation.lessons.length;
+  const done = row.progress.is_complete;
   return {
     key: `explanation-${row.id}`,
     kind: "Explanation",
     id: row.id,
     title: row.title || (concept ? "Untitled concept" : "Untitled explanation"),
-    kindLabel: concept ? "Concept" : "Explainer",
-    subtitle: concept
-      ? `${lessons} ${lessons === 1 ? "lesson" : "lessons"}, ${total} ${total === 1 ? "step" : "steps"}`
-      : `a route of ${total} ${total === 1 ? "step" : "steps"}`,
+    kindLabel: concept ? "Concept" : "Explanation",
+    subtitle: concept ? `${lessons} ${lessons === 1 ? "lesson" : "lessons"}` : "a worked problem",
     folderId: row.folder_id ?? null,
     createdAt: row.created_at,
-    completed,
-    total,
-    segments: multiLessonSegments(row) ?? Array.from({ length: Math.max(total, 0) }, (_, idx) =>
-      idx < completed ? 1 : 0,
-    ),
+    progress: ratio(completed, total),
+    position: done
+      ? "finished"
+      : concept && completed > 0
+        ? `lesson ${row.progress.lesson_idx + 1} of ${lessons}`
+        : completed > 0
+          ? "under way"
+          : null,
   };
-}
-
-function multiLessonSegments(row: ExplanationRow): number[] | null {
-  const { lessons } = row.explanation;
-  if (lessons.length < 2) return null;
-  const p = row.progress;
-  return lessons.map((l, i) =>
-    p.is_complete || i < p.lesson_idx ? 1 : i === p.lesson_idx && l.order.length ? p.step_idx / l.order.length : 0,
-  );
 }

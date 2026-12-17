@@ -6,9 +6,9 @@ import { cn } from "@/lib/utils";
 import { journeyGlyph, useMasthead, mastheadStyle } from "@/lib/editorial";
 import { useTasks } from "@/context/TasksContext";
 import { useJourneyCreation } from "@/context/JourneyCreationContext";
-import { TaskRail, ThinkingDots } from "@/components/tasks/TaskRail";
+import { ThinkingDots } from "@/components/tasks/TaskRail";
 import { useSubjectLookup } from "@/components/tasks/hooks";
-import { runningPhrase, taskSubject } from "@/components/tasks/taskMeta";
+import { taskSubject } from "@/components/tasks/taskMeta";
 import type { BackgroundTask } from "@/lib/service";
 import {
   deleteExplanation,
@@ -123,8 +123,6 @@ export default function StudiesPage() {
     () => items.filter((s) => s.folderId === shelf.currentFolderId),
     [items, shelf.currentFolderId],
   );
-  const viewCompleted = currentItems.reduce((a, s) => a + s.completed, 0);
-  const viewTotal = currentItems.reduce((a, s) => a + s.total, 0);
 
   const confirmDeleteItem = useCallback(async () => {
     if (!deleteItem) return;
@@ -234,11 +232,6 @@ export default function StudiesPage() {
             {currentItems.length > 0 && (
               <span className="label-whisper shrink-0 text-text-tertiary/70 tabular-nums">
                 {currentItems.length} {currentItems.length === 1 ? "study" : "studies"}
-                {viewTotal > 0 && (
-                  <span className="ml-1 text-text-tertiary/50">
-                    · {viewCompleted}/{viewTotal} steps
-                  </span>
-                )}
               </span>
             )}
             <div className="h-px flex-1 bg-border/30" />
@@ -344,8 +337,6 @@ export default function StudiesPage() {
                       key={j.tempId}
                       kindLabel="Journey"
                       title={task ? taskSubject(task, lookup).title : null}
-                      fallback="charting the journey…"
-                      task={task}
                     />
                   );
                 })}
@@ -356,20 +347,18 @@ export default function StudiesPage() {
                   key={task.id}
                   kindLabel={
                     (task.params.source as { kind?: string } | undefined)?.kind === "problem"
-                      ? "Explainer"
+                      ? "Explanation"
                       : "Concept"
                   }
                   title={taskSubject(task, lookup).title}
-                  fallback="charting the route…"
-                  task={task}
                 />
               ))}
 
               {/* Studies */}
               {currentItems.map((item, i) => {
                 const glyph = journeyGlyph(item.id);
-                const started = item.completed > 0;
-                const complete = item.total > 0 && item.completed >= item.total;
+                const started = item.progress > 0;
+                const complete = item.progress >= 1;
                 return (
                   <div
                     key={item.key}
@@ -412,10 +401,11 @@ export default function StudiesPage() {
                           <p className="font-display text-sm italic text-foreground leading-snug">
                             {item.title}
                           </p>
-                          <span className="flex shrink-0 items-center gap-1.5 label-whisper text-text-tertiary tabular-nums">
-                            {complete && <span className="h-1 w-1 rounded-full bg-amber/60" aria-hidden />}
-                            {item.completed}/{item.total}
-                          </span>
+                          {item.position && (
+                            <span className="shrink-0 font-display text-xs italic text-text-tertiary">
+                              {item.position}
+                            </span>
+                          )}
                         </div>
 
                         <p className="mt-1 flex items-center gap-2 leading-snug">
@@ -432,26 +422,15 @@ export default function StudiesPage() {
                           )}
                         </p>
 
-                        <div className="mt-3 flex gap-[3px]">
-                          {item.segments.length > 0 ? (
-                            item.segments.map((fill, idx) => (
-                              <div
-                                key={idx}
-                                className="h-[3px] flex-1 overflow-hidden rounded-full bg-border/25"
-                              >
-                                <div
-                                  className="h-full rounded-full transition-all duration-500 [transition-timing-function:cubic-bezier(0.34,1.56,0.64,1)]"
-                                  style={{
-                                    width: `${fill * 100}%`,
-                                    backgroundColor: "hsl(var(--amber))",
-                                    opacity: 0.75,
-                                  }}
-                                />
-                              </div>
-                            ))
-                          ) : (
-                            <div className="h-[3px] flex-1 rounded-full bg-border/15" />
-                          )}
+                        <div className="mt-3 h-px w-full bg-border/30">
+                          <div
+                            className="h-px transition-[width] duration-500 ease-out"
+                            style={{
+                              width: `${item.progress * 100}%`,
+                              backgroundColor: "hsl(var(--amber))",
+                              opacity: 0.75,
+                            }}
+                          />
                         </div>
                       </div>
                     </div>
@@ -556,66 +535,35 @@ export default function StudiesPage() {
   );
 }
 
-/** A study still being made: its live task rail, and what Metis is doing right now. */
-function PendingStudy({
-  kindLabel,
-  title,
-  fallback,
-  task,
-}: {
-  kindLabel: string;
-  title: string | null;
-  fallback: string;
-  task: BackgroundTask | undefined;
-}) {
-  const navigate = useNavigate();
-  const phrase = task ? runningPhrase(task) : null;
+/** A study still being made. What Metis is doing behind the page stays behind it. */
+function PendingStudy({ kindLabel, title }: { kindLabel: string; title: string | null }) {
   return (
-    <div
-      role={task ? "button" : undefined}
-      tabIndex={task ? 0 : undefined}
-      onClick={() => task && navigate(`/tasks/${task.id}`)}
-      onKeyDown={(e) => {
-        if (task && (e.key === "Enter" || e.key === " ")) {
-          e.preventDefault();
-          navigate(`/tasks/${task.id}`);
-        }
-      }}
-      title={task ? "Watch it being made" : undefined}
-      className={cn(
-        "-mx-2 flex w-full items-start gap-5 rounded-lg border-b border-border/20 px-2 py-7 animate-blur-in",
-        task && "cursor-pointer transition-colors duration-200 hover:bg-surface-hover/40",
-      )}
-    >
+    <div className="-mx-2 flex w-full items-start gap-5 border-b border-border/20 px-2 py-7 animate-blur-in">
       <span
-        className="w-8 shrink-0 pt-0.5 font-display text-3xl italic leading-none select-none animate-pulse-soft"
+        className="w-8 shrink-0 pt-0.5 font-display text-3xl italic leading-none select-none"
         style={{ color: "hsl(var(--amber))", opacity: 0.35 }}
         aria-hidden
       >
         ∴
       </span>
       <div className="min-w-0 flex-1 pr-12">
-        <div className="mb-1 flex items-baseline justify-between gap-4">
+        <div className="flex items-baseline justify-between gap-4">
           {title ? (
             <p className="truncate font-display text-sm italic leading-snug text-foreground/80">{title}</p>
           ) : (
-            <div className="h-3.5 w-48 animate-pulse rounded bg-surface" />
+            <div className="h-3.5 w-48 rounded bg-surface" />
           )}
           <ThinkingDots amber className="mt-1.5 shrink-0" />
         </div>
-        <p className="mb-3 flex items-center gap-2 leading-snug">
+        <p className="mt-1 flex items-center gap-2 leading-snug">
           <span className="label-whisper text-text-tertiary/90">{kindLabel}</span>
           <span className="text-text-tertiary/40" aria-hidden>
             ·
           </span>
-          <span className="font-display text-xs italic text-text-tertiary">
-            {phrase ? `${phrase}…` : fallback}
-          </span>
+          <span className="font-display text-xs italic text-text-tertiary">being prepared</span>
         </p>
-        <TaskRail nodes={task?.nodes ?? EMPTY_COUNTS} pending />
+        <div className="mt-3 h-px w-full bg-border/30" />
       </div>
     </div>
   );
 }
-
-const EMPTY_COUNTS = { total: 0, waiting: 0, queued: 0, running: 0, done: 0, skipped: 0, failed: 0 };

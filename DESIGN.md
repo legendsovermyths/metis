@@ -176,9 +176,11 @@ Decorative extras seen on cover/conversation surfaces: a giant low-opacity Lora 
 - Routing and the global provider stack live in [`App.tsx`](src/App.tsx). The chrome is
   [`AppNav`](src/components/AppNav.tsx), with the global
   [`AgentInputDialog`](src/components/AgentInputDialog.tsx) mounted alongside.
-- Background work lives in **the Scriptorium** (`/tasks`, `/tasks/:id`, ⌘⇧T). The nav's quill,
-  [`ScriptoriumIndicator`](src/components/tasks/ScriptoriumIndicator.tsx), pulses amber while
-  anything runs and shows a hover card of the work in progress.
+- Background work lives in **the Scriptorium** (`/tasks`, `/tasks/:id`), a hidden workbench
+  reached only by ⌘⇧T — it is never in the nav. It is the one tool screen: full width under the
+  nav, a task list on the left (`w-80`), the selected task filling the rest, its graph in its
+  own scrolling pane with the node inspector beside it. The learner never sees pipeline
+  internals anywhere else; a study being built just reads "being prepared".
 - `AppNav` is **responsive by inversion**: a fixed bottom bar on mobile (icons + amber active
   dot) and a static top bar on desktop (`md:`) with text labels and an **amber bottom-border**
   on the active link. Both use `bg-*/opacity` + `backdrop-blur-xl` rather than a solid fill.
@@ -219,7 +221,7 @@ Metis-styled dialog — match it:
   (`font-display italic text-sm`), as the journey delete flow does.
 
 Use `Dialog` for "Metis is asking" / focused input, `AlertDialog` for confirmations, and a
-`HoverCard` (see the Scriptorium indicator) for ambient/background status — `align="end" p-0`,
+`HoverCard` for ambient status — `align="end" p-0`,
 a whisper-eyebrow header, then divided rows and a `bg-surface/40` footer link.
 
 ---
@@ -281,7 +283,8 @@ path** — and nothing else. When you add kind #3, you do *not* add a route.
 - **Projection.** [`src/lib/studies.ts`](src/lib/studies.ts) defines `StudyItem` and one
   adapter per kind (`journeyToStudy`, `explanationToStudy`). Each adapter collapses a
   backend row (`JourneyRow` / `ExplanationRow`) into the common shape: `title`, `kindLabel`,
-  `subtitle`, `folderId`, `createdAt`, `completed`/`total`, and `segments`. The library only
+  `subtitle`, `folderId`, `createdAt`, `progress` (0..1) and `position` (`lesson 2 of 9`,
+  `arc 2 of 5`, `finished`). The library only
   ever renders `StudyItem`s.
 - **The page** ([`StudiesPage.tsx`](src/pages/StudiesPage.tsx)) is the folder shell — nested
   folders, pointer-based drag-and-drop (see [reference: Tauri DnD]), breadcrumbs, inline
@@ -289,13 +292,12 @@ path** — and nothing else. When you add kind #3, you do *not* add a route.
   kinds**. That interleaving is the whole thesis made visible: they are one class of thing.
 - **Kind reads as a byline, not a badge.** The meta line is `KIND · source` — the kind in
   `label-whisper` (tertiary), a middot, then the source in serif italic
-  (`from Chapter 4` / `a route of 5 steps`). The **identity glyph stays per-item**
+  (`from Chapter 4` / `9 lessons` / `a worked problem`). The **identity glyph stays per-item**
   (`journeyGlyph(id)`, amber, opacity tied to progress) — kind is carried by the byline and
   the rail, never by swapping the glyph.
-- **One rail, two signatures.** The progress rail is equal-width `flex-1` tracks, each with
-  an inner amber fill of `width: fill*100%`. Cells are a journey's *arcs* (partial fills) or
-  an explainer's *steps* (binary fills) — same renderer, kind-specific segmentation, so each
-  kind keeps its natural texture without a second code path.
+- **One line of progress.** Each study has a single amber hairline filled to its `progress`,
+  with its `position` as a quiet italic note on the right. Never step counts, never one track
+  per step — how a study is built is not the learner's business.
 - **Folders are shelves, and hold any kind.** Membership is a nullable `folder_id` on each
   kind's row, all referencing the one `folders` table. A per-kind `move*` handler
   (`moveJourney`, `moveExplanation`) files an item; folder deletion reparents every kind's
@@ -308,39 +310,30 @@ the same row (`ExplanationRow`), with `explanation.source` of `topic` or `docume
 than one entry in `explanation.lessons`. It reads as its own kind ("Concept" in the byline,
 "A concept" on the title page) but adds no route — it opens on the explanation folio.
 
-- **One lesson renders exactly as an explainer.** Everything below appears only when there
-  is more than one.
-- **The Lessons** is a contents list above the Route | Map: a tertiary serif numeral, the
-  lesson title in italic serif, and a right-aligned state (`walked` with an amber check,
-  `you are here` in amber, or the step count). The chosen lesson's numeral is amber and its
-  **question** opens beneath its title — the question is the lesson's hook, so it is shown,
-  not hidden behind a click. Choosing a lesson swaps the Route | Map below it.
-- **Progress counts lessons.** The title page and the fixed bar read `lesson 2 of 9`; the
-  Studies rail has one track per lesson with a partial fill, like a journey's arcs.
-- **The teaching drawer** names the lesson in its eyebrow (`Lesson 2 of 9 · …`); the
-  hall's group label reads `Lesson 2 · Observation · O1`.
+- The explanation folio is a **title page**: eyebrow, title, one line on what it is, a
+  progress hairline with the position, and Continue. No graph, no steps, no node kinds.
+- A concept adds **The lessons**: a tertiary serif numeral, the lesson title in italic serif,
+  an amber check when walked and `you are here` in amber on the current one, whose **question**
+  opens beneath its title. Lessons are not clickable; the reader goes through them in order.
 - **The material** (the written article, or the uploaded document) opens in a right-hand
-  drawer from "Read the material →" on the title page: the same sheet as "Where we are",
-  wider (`max-w-[44rem]`), with the material in `PROSE_CLASSES`.
+  drawer from "Read the material →" (`max-w-[44rem]`, `PROSE_CLASSES`).
+- In the teaching hall a concept's rail has one track per lesson and the masthead reads
+  `Lesson 2 · <passage heading>`; a single-lesson explanation shows just the heading.
 
 ## 9. Graphs
 
-Two graphs share one vocabulary: the task graph (`TaskGraph`, left to right) and the discovery
-map (`DiscoveryMap`, top to bottom). Both lay out with `layoutDag` + `flowPath` from
-[`src/lib/dag.ts`](src/lib/dag.ts) and sit in a `FitCanvas`, which scales to the column and
-scrolls beyond a minimum scale.
+Graphs belong to the Scriptorium only. The task graph (`TaskGraph`) reads top to bottom, laid
+out with `layoutDag` + `flowPath` from [`src/lib/dag.ts`](src/lib/dag.ts) in a `FitCanvas` at
+full scale, scrolling inside its pane rather than shrinking.
 
 - **Nodes are paper slips**: `rounded-lg border`, `bg-card shadow-soft` when settled, a dashed
   `border-border/70` on a translucent ground when not yet reached.
-- **State is ink, never hue.** Done is inked, pending is pencilled (dashed). The one node that
-  is *live* — at work, or "you are here" — takes amber (`border-amber/45 bg-amber-soft/50`).
-  Failure is the only other colour (`destructive`, faint).
-- **Kind is shape.** Discovery kinds are `KindMark`s: rough work a dashed ring, observation an
-  open ring, conclusion a disc, idea a diamond.
+- **State is ink, never hue.** Done is inked, pending is pencilled (dashed). The node at work
+  takes amber (`border-amber/45 bg-amber-soft/50`). Failure is the only other colour
+  (`destructive`, faint).
 - **Edges** are soft S-curves ending in a small dot, coloured by the state of the node they
   enter; the live edge uses `.edge-flow`.
-- A legend of whisper labels sits under every graph; selecting a node opens its account beside
-  (or below) the graph.
+- A legend sits under the graph; selecting a node opens it in the inspector beside the graph.
 
 ## 10. Checklist for a new screen or modal
 

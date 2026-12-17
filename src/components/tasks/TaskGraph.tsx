@@ -58,7 +58,7 @@ function Marker({ state }: { state: NodeState }) {
 }
 
 /**
- * A task's node graph, read left to right. Nodes are small paper slips keyed by
+ * A task's node graph, read top to bottom. Nodes are small paper slips keyed by
  * state; the edge into a node at work flows in amber.
  */
 export function TaskGraph({
@@ -77,7 +77,7 @@ export function TaskGraph({
     return layoutDag(
       keys.map((id) => ({ id, width: NODE_W, height: NODE_H })),
       keys.flatMap((k) => graph.nodes[k].parents.map((p) => ({ from: p, to: k }))),
-      { rankdir: "LR", nodesep: 18, ranksep: 56, margin: 12 },
+      { rankdir: "TB", nodesep: 28, ranksep: 44, margin: 12 },
     );
   }, [graph]);
 
@@ -88,7 +88,7 @@ export function TaskGraph({
   }, [graph]);
 
   return (
-    <FitCanvas width={layout.width} height={layout.height} minScale={0.8}>
+    <FitCanvas width={layout.width} height={layout.height} minScale={1}>
       <svg
         width={layout.width}
         height={layout.height}
@@ -98,7 +98,7 @@ export function TaskGraph({
         {layout.edges.map(({ from, to }) => {
           const f = layout.nodes.get(from)!;
           const t = layout.nodes.get(to)!;
-          const { d, ex, ey } = flowPath(f, t, "LR");
+          const { d, ex, ey } = flowPath(f, t, "TB");
           const tone = edgeTone(states.get(to) ?? "waiting");
           const touchesSelection = selected === from || selected === to;
           return (

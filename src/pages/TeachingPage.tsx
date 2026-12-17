@@ -11,8 +11,6 @@ import {
   getNextDialogue,
   journeyRef,
   explanationRef,
-  lessonSteps,
-  nodeHeadline,
   sendMessage,
   setDialogue,
   commitAttempt,
@@ -29,8 +27,6 @@ import QuaestioColumn from "@/components/teaching/QuaestioColumn";
 import { useTasks } from "@/context/TasksContext";
 import { useNoteAnchor } from "@/context/NoteAnchorContext";
 import { ContentNotes } from "@/components/notes/ContentNotes";
-import { RouteMapSheet } from "@/components/explanation/RouteMapSheet";
-import { KIND_LABEL } from "@/components/explanation/discovery";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
@@ -387,13 +383,14 @@ function Frontispiece({
 
   const arcs = isJourney ? artifact.journey.journey.arcs : [];
   const lessons = isJourney ? [] : artifact.explanation.explanation.lessons;
-  const steps = lessons.flatMap(lessonSteps);
   const topicCount = arcs.reduce((n, a) => n + a.topics.length, 0);
   const source = isJourney && artifact.journey.chapter_title ? artifact.journey.chapter_title : null;
 
   const meta = isJourney
     ? `${arcs.length} ${arcs.length === 1 ? "arc" : "arcs"}, ${topicCount} ${topicCount === 1 ? "topic" : "topics"}${source ? ` · from ${source}` : ""}`
-    : `${lessons.length > 1 ? `${lessons.length} lessons, ` : ""}${steps.length} ${steps.length === 1 ? "step" : "steps"} along the route`;
+    : lessons.length > 1
+      ? `${lessons.length} lessons`
+      : "From the problem to the solution";
 
   const invocation = isJourney
     ? "Find your seat. When you're ready, we'll set out on the first step together."
@@ -673,46 +670,31 @@ export default function TeachingPage() {
     const lessons = a.explanation.lessons;
     const multi = lessons.length > 1;
     const concept = a.explanation.source !== "problem";
-    const offsets = lessons.map((_, i) => lessons.slice(0, i).reduce((n, l) => n + l.order.length, 0));
-    const steps = lessons.flatMap(lessonSteps);
-    const lessonOfStep = lessons.flatMap((l, i) => l.order.map(() => i));
-    const flat = (lessonIdx: number, stepIdx: number) => (offsets[lessonIdx] ?? 0) + stepIdx;
-    const stepIdx = a.progress.is_complete ? steps.length : flat(a.progress.lesson_idx, a.progress.step_idx);
+    const lessonIdx = a.progress.is_complete ? lessons.length - 1 : a.progress.lesson_idx;
     return {
       kind: "Explanation" as const,
       backLink: parentId != null ? `/explanations/${parentId}` : "/studies",
-      backLabel: "the Route",
+      backLabel: concept ? "the Concept" : "the Problem",
       completeTitle: concept ? "Concept complete." : "Explanation complete.",
       completeSubtitle: multi
-        ? `You've walked all ${lessons.length} lessons, ${steps.length} steps in all.`
-        : `You've walked all ${steps.length} steps of the route.`,
+        ? `You've walked all ${lessons.length} lessons.`
+        : "You've walked it from the problem to the solution.",
       completeThanks: "Thank you for walking it through.",
       glyphSeed: parentId ?? 0,
-      segments: multi
-        ? lessons.map((l, i) =>
-            a.progress.is_complete || i < a.progress.lesson_idx
-              ? 1
-              : i === a.progress.lesson_idx && l.order.length
-                ? a.progress.step_idx / l.order.length
-                : 0,
-          )
-        : steps.map((_, idx) => (idx < stepIdx ? 1 : 0)),
-      groupOf: (d: Dialogue) => {
-        const ref = explanationRef(d.reference);
-        return ref ? flat(ref.lesson_idx, ref.step_idx) : 0;
-      },
+      segments: lessons.map((l, i) =>
+        a.progress.is_complete || i < a.progress.lesson_idx
+          ? 1
+          : i === a.progress.lesson_idx && l.order.length
+            ? a.progress.step_idx / l.order.length
+            : 0,
+      ),
+      groupOf: (d: Dialogue) => explanationRef(d.reference)?.lesson_idx ?? 0,
       groupLabel: (d: Dialogue | undefined) => {
-        const ref = d ? explanationRef(d.reference) : null;
-        const idx = ref ? flat(ref.lesson_idx, ref.step_idx) : stepIdx;
-        const step = steps[idx];
-        if (!step) return "";
-        const label = `${KIND_LABEL[step.kind]} · ${step.id}`;
-        return multi ? `Lesson ${(lessonOfStep[idx] ?? 0) + 1} · ${label}` : label;
+        if (!multi) return "";
+        const idx = (d && explanationRef(d.reference)?.lesson_idx) ?? lessonIdx;
+        return `Lesson ${idx + 1}`;
       },
-      headingFallback:
-        (steps[stepIdx] && nodeHeadline(steps[stepIdx])) ||
-        (steps[0] && nodeHeadline(steps[0])) ||
-        "A passage waits…",
+      headingFallback: lessons[lessonIdx]?.title || "A passage waits…",
     };
   }, [artifact, parentId]);
 
@@ -1317,19 +1299,6 @@ export default function TeachingPage() {
 
           {/* The hall — playback & stage controls */}
           <div className="flex w-24 items-center justify-end gap-0.5">
-            {artifact?.kind === "Explanation" && (
-              <RouteMapSheet
-                artifact={artifact.explanation}
-                readerLesson={
-                  (currentDialogue && explanationRef(currentDialogue.reference)?.lesson_idx) ??
-                  artifact.explanation.progress.lesson_idx
-                }
-                readerStep={
-                  (currentDialogue && explanationRef(currentDialogue.reference)?.step_idx) ??
-                  artifact.explanation.progress.step_idx
-                }
-              />
-            )}
             <Popover>
               <PopoverTrigger asChild>
                 <button
